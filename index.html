@@ -26,7 +26,7 @@ canvas{height:100%;object-fit:contain;border-radius:0;touch-action:none}
 .linha{display:flex;gap:8px;width:100%;max-width:520px;align-items:center;justify-content:center}
 .b{flex:1;border:0;border-radius:14px;min-height:46px;padding:0 10px;background:#222;color:#fff;font:600 15px -apple-system,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 .b[aria-pressed=true]{background:#fff;color:#000}
-#ajustes{gap:5px}#ajustes .b{font-size:13px;padding:0 4px;flex:1 1 auto;justify-content:center}
+#ajustes{gap:5px}#ajustes .b{font-size:12.5px;padding:0 3px;flex:1 1 auto;justify-content:center}
 .b.post{min-height:58px;font-size:18px;background:#fff;color:#000}
 .b:disabled{opacity:.35}
 .hora{flex:0 0 auto;position:relative;overflow:hidden}
@@ -40,9 +40,12 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 .cor[aria-pressed=true] i{box-shadow:0 0 0 2px #000,0 0 0 4px #fff}
 .cor input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0}
 #dica{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);padding:8px 14px;border-radius:12px;font-size:13px;text-align:center;pointer-events:none;max-width:80%}
+.fonte{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+.gravando .linha:not(#barra){opacity:.3;pointer-events:none}
+.gravando canvas{pointer-events:none}
 [hidden]{display:none!important}
 #reserva{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;z-index:9}
-#reserva img{max-height:74dvh;max-width:100%;border-radius:14px;-webkit-touch-callout:default}
+#reserva img,#reserva video{max-height:74dvh;max-width:100%;border-radius:14px;-webkit-touch-callout:default}
 #reserva .b{flex:none;width:100%;max-width:420px}
 </style>
 </head>
@@ -50,6 +53,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 <div class="palco">
   <button class="vazio" id="vazio"><i>✱</i>Tirar foto</button>
   <canvas id="c" width="1080" height="1920" hidden aria-label="Prévia do Story"></canvas>
+  <canvas id="g" width="1080" height="1920" hidden aria-label="Prévia do vídeo"></canvas>
   <div id="dica" role="status" hidden></div>
 </div>
 
@@ -59,6 +63,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
   <button class="b" data-fx="grao" aria-pressed="true">Grão</button>
   <button class="b" data-fx="pb" aria-pressed="false">P&amp;B</button>
   <button class="b" data-fx="original" aria-pressed="false">Original</button>
+  <button class="b" id="rec" aria-pressed="false" aria-label="Câmera analógica"><span style="color:#ff3b30">●</span> REC</button>
   <button class="b" id="cabe" aria-pressed="false">Horizontal</button>
   <label class="b hora" style="display:flex;align-items:center"><span id="horaTxt"></span><input type="time" id="hora" aria-label="Mudar o horário"></label>
 </div>
@@ -70,7 +75,8 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
   <label class="cor" id="outra" style="--c:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)"><i></i><input type="color" id="livre" value="#ffffff" aria-label="Outra cor"></label>
 </div>
 <div class="linha">
-  <button class="b" id="camera">Câmera</button>
+  <button class="b" id="camera">Foto</button>
+  <button class="b" id="filmar">Vídeo</button>
   <button class="b" id="galeria">Galeria</button>
 </div>
 <div class="linha" id="barra" hidden>
@@ -78,10 +84,13 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 </div>
 
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
-<input type="file" id="fGal" accept="image/*" hidden>
+<input type="file" id="fVid" accept="video/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*,video/*" hidden>
 
 <div id="reserva" hidden>
   <img id="rImg" alt="Seu Story pronto">
+  <video id="rVid" controls playsinline hidden></video>
+  <a class="b" id="rBaixar" download="michel-tv.mp4" hidden style="display:grid;place-items:center;text-decoration:none">Baixar vídeo</a>
   <p class="aviso" id="rTxt"></p>
   <button class="b" id="rFechar">Voltar</button>
 </div>
@@ -101,6 +110,7 @@ const SOMBRAS = [[.38, 16, 1], [.55, 4, 1]];
 const TOPO = 60, FUNDO = 1890;
 let base = BASE, cor = '#ffffff';
 const fundo = document.createElement('canvas'); fundo.width = W; fundo.height = H;   // foto tratada, sem texto
+let video = null, rec = null, cam = false;
 let foto = null, quando = null, fx = 'grao', horizontal = false, px = 0, py = 0, arquivo = null, vez = 0;
 
 const horaTxt = d => { const h = d.getHours(); return (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2,'0') + (h < 12 ? 'AM' : 'PM'); };
@@ -141,7 +151,7 @@ const L1 = lut(1), LR = lut(1.04), LB = lut(.93);
 const FORCA = Float32Array.from({length:256}, (_, v) => { const l = v / 255; return 9.2 * (.38 + .62 * Math.pow(4 * l * (1 - l), .8)); });
 
 function caixa(){
-  const iw = foto.naturalWidth, ih = foto.naturalHeight;
+  const iw = video ? video.videoWidth : foto.naturalWidth, ih = video ? video.videoHeight : foto.naturalHeight;
   const bh = horizontal ? Math.min(H, Math.round(Math.min(ih / iw, .75) * W)) : H;   // vertical: tela toda; horizontal: faixa deitada (até 4:3)
   const e = Math.max(W / iw, bh / ih), w = iw * e, h = ih * e;
   const sx = (w - W) / 2, sy = (h - bh) / 2, Y = Math.round((H - bh) / 2);
@@ -156,23 +166,52 @@ function desenha(tratar){
   if (tratar && fx !== 'original'){
     // Só dentro da foto: a faixa preta do horizontal fica chapada.
     const im = ctx.getImageData(X, Y, w2, h2), d = im.data, n = pegaRuido();
-    const pb = fx === 'pb';
+    const pb = fx === 'pb', o = cam ? d.slice() : null;
     for (let j = 0, i = 0; j < h2; j++) for (let k = (j + Y) * W + X, f = k + w2; k < f; k++, i += 4){
+      if (cam){ d[i] = o[i - (k % W > 2 ? 12 : 0)]; d[i+2] = o[i + 2 + (k % W < W - 3 ? 12 : 0)]; }   // cor desalinhada de leve
       const l = .2126 * d[i] + .7152 * d[i+1] + .0722 * d[i+2], z = n[k] * FORCA[l | 0];
       if (pb) d[i] = d[i+1] = d[i+2] = L1[l | 0] + z;
       else { d[i] = LR[d[i]] + z; d[i+1] = L1[d[i+1]] + z; d[i+2] = LB[d[i+2]] + z; }
     }
     ctx.putImageData(im, X, Y);
   }
-  // Cantos arredondados na própria imagem (vertical e horizontal).
+  if (tratar && cam) linhas(ctx, Y, bh);
+  cantos(ctx, Y, bh);
+  fundo.getContext('2d').drawImage(c, 0, 0);
+  if (tratar) sugere(Y, bh);
+  carimbo();
+}
+
+// Cantos arredondados na própria imagem (vertical e horizontal).
+function cantos(ctx, Y, bh){
   ctx.fillStyle = '#000'; ctx.beginPath(); ctx.rect(0, Y, W, bh);
   ctx.moveTo(RAIO, Y);
   ctx.arcTo(W, Y, W, Y + bh, RAIO); ctx.arcTo(W, Y + bh, 0, Y + bh, RAIO);
   ctx.arcTo(0, Y + bh, 0, Y, RAIO); ctx.arcTo(0, Y, W, Y, RAIO);
   ctx.closePath(); ctx.fill('evenodd');
-  fundo.getContext('2d').drawImage(c, 0, 0);
-  if (tratar) sugere(Y, bh);
-  carimbo();
+}
+// Linhas finas de tela de filmadora.
+function linhas(ctx, Y, bh){ ctx.fillStyle = 'rgba(0,0,0,.07)'; for (let y = Y; y < Y + bh; y += 4) ctx.fillRect(0, y, W, 2); }
+
+// Visor de câmera analógica: cantoneiras, REC, bateria, contador e data.
+const MESES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+function visor(ctx, seg, aceso){
+  const {Y, bh} = caixa(), m = horizontal ? 44 : 72;
+  const x0 = m, x1 = W - m, y0 = horizontal ? Y + 44 : 275, y1 = horizontal ? Y + bh - 44 : 1570, L = 64;
+  const topo = y0 + (horizontal ? 74 : 165), pe = y1 - 48, e = x0 + 54, d = x1 - 54, dois = n => String(n).padStart(2, '0');
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.globalAlpha = .9; ctx.beginPath();
+  for (const [x, y, a, b] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]){ ctx.moveTo(x + a * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y + b * L); }
+  ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.font = '600 34px ui-monospace, "SF Mono", Menlo, monospace'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  if (aceso){ ctx.fillStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(e + 13, topo - 12, 13, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.fillText('REC', e + 40, topo);
+  ctx.lineWidth = 3.5; ctx.strokeRect(d - 66, topo - 26, 58, 28); ctx.fillRect(d - 6, topo - 18, 6, 12);
+  for (let i = 0; i < 3; i++) ctx.fillRect(d - 60 + i * 16, topo - 20, 12, 16);
+  ctx.fillText('SP ' + dois(Math.floor(seg / 3600)) + ':' + dois(Math.floor(seg / 60) % 60) + ':' + dois(Math.floor(seg) % 60), e, pe);
+  ctx.textAlign = 'right'; ctx.fillText(dois(quando.getDate()) + ' ' + MESES[quando.getMonth()] + ' ' + quando.getFullYear(), d, pe);
+  ctx.restore();
 }
 
 // Sugestões de cor tiradas da própria foto: as mais presentes e vivas, diferentes entre si.
@@ -205,7 +244,12 @@ function sugere(Y, bh){
 
 // Texto por cima, sem filtro, com sombra pequena para aparecer sempre (clara quando a letra é escura).
 function carimbo(){
+  if (video){ sobSuja = true; if (!rec) quadro(); return; }
   ctx.drawImage(fundo, 0, 0);
+  if (cam) visor(ctx, 0, true);
+  texto(ctx);
+}
+function texto(ctx){
   const v = [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16));
   const s = .2126 * v[0] + .7152 * v[1] + .0722 * v[2] < 70 ? '255,255,255' : '0,0,0';
   ctx.save();
@@ -224,6 +268,12 @@ function carimbo(){
 function pronto(soTexto){
   const v = ++vez; arquivo = null; $('postar').disabled = true;
   $('horaTxt').textContent = horaTxt(quando);
+  if (video){
+    if (!soTexto) pedeCores = true;
+    $('postar').textContent = 'Preparar vídeo'; $('postar').disabled = false;
+    sobSuja = true; quadro(); return;
+  }
+  $('postar').textContent = 'Postar no Story';
   requestAnimationFrame(() => {
     if (v !== vez) return;
     if (soTexto) carimbo(); else desenha(true);
@@ -238,14 +288,15 @@ function pronto(soTexto){
 
 function abre(f){
   if (!f) return;
-  aviso('');
+  aviso(''); fechaVideo();
+  if (/^video\//.test(f.type) || /\.(mov|mp4|m4v)$/i.test(f.name)) return abreVideo(f);
   const u = URL.createObjectURL(f), i = new Image();
   const minha = ++vez;
   i.onload = () => {
     if (minha !== vez) return URL.revokeObjectURL(u);
     foto = i; px = py = 0; horizontal = false; $('cabe').setAttribute('aria-pressed', false); quando = new Date();
     $('hora').value = String(quando.getHours()).padStart(2,'0') + ':' + String(quando.getMinutes()).padStart(2,'0');
-    $('vazio').hidden = true; c.hidden = $('cores').hidden = $('ajustes').hidden = $('barra').hidden = false;
+    $('vazio').hidden = true; c.hidden = $('cores').hidden = $('ajustes').hidden = $('barra').hidden = false; $('g').hidden = true;
     pronto();
   };
   i.onerror = () => { URL.revokeObjectURL(u); aviso('Não consegui abrir essa foto. Tente outra.'); };
@@ -255,8 +306,9 @@ function abre(f){
 let escolhendo = false, compartilhando = false, saiu = false;
 const escolhe = id => { escolhendo = true; $(id).click(); };
 $('vazio').onclick = $('camera').onclick = () => escolhe('fCam');
+$('filmar').onclick = () => escolhe('fVid');
 $('galeria').onclick = () => escolhe('fGal');
-for (const id of ['fCam','fGal']) {
+for (const id of ['fCam','fVid','fGal']) {
   $(id).onchange = e => { escolhendo = saiu = false; abre(e.target.files[0]); e.target.value = ''; };
   $(id).oncancel = () => { escolhendo = false; };
 }
@@ -265,13 +317,13 @@ addEventListener('pointerdown', () => { escolhendo = false; }, true);
 
 // Saiu do app e voltou: começa do zero. Abrir a câmera ou a galeria não conta como sair.
 function zera(){
-  vez++; foto = arquivo = ini = null; fx = 'grao'; horizontal = false; px = py = 0; base = BASE; cor = '#ffffff';
+  vez++; fechaVideo(); foto = arquivo = ini = null; fx = 'grao'; horizontal = cam = false; $('rec').setAttribute('aria-pressed', false); px = py = 0; base = BASE; cor = '#ffffff';
   ctx.clearRect(0, 0, W, H); fundo.getContext('2d').clearRect(0, 0, W, H);
   if (!$('reserva').hidden) $('rFechar').onclick();
   document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fx === fx));
   $('cabe').setAttribute('aria-pressed', false); $('daFoto').replaceChildren(); marca(); dica(); aviso('');
   $('postar').disabled = true; $('vazio').hidden = false;
-  c.hidden = $('cores').hidden = $('ajustes').hidden = $('barra').hidden = true;
+  c.hidden = $('g').hidden = $('cores').hidden = $('ajustes').hidden = $('barra').hidden = true;
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){ saiu = !escolhendo; return; }
@@ -282,11 +334,12 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pageshow', e => { if (e.persisted) zera(); });
 
 $('ajustes').onclick = e => {
-  const b = e.target.closest('[data-fx]'); if (!b || !foto) return;
+  const b = e.target.closest('[data-fx]'); if (!b || !(foto || video)) return;
   fx = b.dataset.fx;
   document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x === b));
   pronto();
 };
+$('rec').onclick = () => { cam = !cam; $('rec').setAttribute('aria-pressed', cam); pronto(); };
 $('cabe').onclick = () => { horizontal = !horizontal; px = py = 0; $('cabe').setAttribute('aria-pressed', horizontal); pronto(); };
 $('hora').onchange = e => {
   if (!e.target.value) return;
@@ -299,7 +352,7 @@ function marca(){
   document.querySelectorAll('[data-cor]').forEach(b => { const eh = b.dataset.cor === cor; achou = achou || eh; b.setAttribute('aria-pressed', eh); });
   $('outra').setAttribute('aria-pressed', !achou); $('livre').value = cor;
 }
-function pinta(nova){ cor = nova; marca(); if (foto) pronto(true); }
+function pinta(nova){ cor = nova; marca(); if (foto || video) pronto(true); }
 $('cores').onclick = e => { const b = e.target.closest('[data-cor]'); if (b) pinta(b.dataset.cor); };
 $('livre').oninput = e => pinta(e.target.value);
 marca();
@@ -307,14 +360,15 @@ marca();
 // Arrastar: pegou na linha, move a linha; fora dela, move o corte da foto.
 let ini = null;
 const dica = t => { $('dica').textContent = t || ''; $('dica').hidden = !t; };
-c.onpointerdown = e => {
-  if (!foto || ini) return;
-  const q = c.getBoundingClientRect(), k = 1 / Math.min(q.width / W, q.height / H);   // px da tela -> px da imagem
+for (const tela of [c, $('g')]){
+tela.onpointerdown = e => {
+  if (!(foto || video) || rec || ini) return;
+  const q = tela.getBoundingClientRect(), k = 1 / Math.min(q.width / W, q.height / H);   // px da tela -> px da imagem
   const y = (e.clientY - q.top - (q.height - H / k) / 2) * k;
   ini = {id: e.pointerId, x: e.clientX, y: e.clientY, k, px, py, base, linha: Math.abs(y - (base - 11)) < 80, mexeu: false};
-  try { c.setPointerCapture(e.pointerId); } catch (x) {}
+  try { tela.setPointerCapture(e.pointerId); } catch (x) {}
 };
-c.onpointermove = e => {
+tela.onpointermove = e => {
   if (!ini || e.pointerId !== ini.id) return;
   const dx = (e.clientX - ini.x) * ini.k, dy = (e.clientY - ini.y) * ini.k;
   if (!ini.mexeu && Math.hypot(dx, dy) < 12) return;
@@ -324,29 +378,187 @@ c.onpointermove = e => {
     if (Math.abs(base - BASE) < 14) base = BASE;                     // gruda na posição padrão
     dica(base < 270 ? 'Aqui seu nome no Instagram pode cobrir' : base > 1580 ? 'Aqui a barra de resposta pode cobrir' : '');
     carimbo();
-  } else { px = ini.px + dx; py = ini.py + dy; desenha(false); }
+  } else { px = ini.px + dx; py = ini.py + dy; if (video) quadro(); else desenha(false); }
 };
-c.onpointerup = c.onpointercancel = e => {
+tela.onpointerup = tela.onpointercancel = e => {
   if (!ini || e.pointerId !== ini.id) return;
   const {linha, mexeu} = ini; ini = null; dica();
   if (!mexeu) return;
   pronto(linha);
 };
+}
 
-function reserva(t){ $('rImg').src = URL.createObjectURL(arquivo); $('rTxt').textContent = t; $('reserva').hidden = false; }
-$('rFechar').onclick = () => { $('reserva').hidden = true; URL.revokeObjectURL($('rImg').src); };
+function reserva(t){
+  const u = URL.createObjectURL(arquivo), v = !!video;
+  $('rImg').hidden = v; $('rVid').hidden = $('rBaixar').hidden = !v;
+  if (v){ $('rVid').src = u; $('rBaixar').href = u; } else $('rImg').src = u;
+  $('rTxt').textContent = t; $('reserva').hidden = false;
+  $('rFechar').onclick = () => { $('reserva').hidden = true; $('rVid').removeAttribute('src'); $('rVid').load(); URL.revokeObjectURL(u); };
+}
 
 $('postar').onclick = async () => {
-  if (!arquivo) return;
+  if (rec){ rec.cancela(); return; }
+  if (!arquivo){ if (video) grava(); return; }
   const d = {files:[arquivo]};                       // só o arquivo: com texto junto o Instagram some da lista
   if (!navigator.canShare || !navigator.canShare(d)){
-    reserva('Este navegador não deixa compartilhar. Abra este endereço no Safari, ou segure o dedo na foto e toque em Compartilhar.'); return;
+    reserva(video ? 'Este navegador não deixa compartilhar. Baixe o vídeo, ou abra este endereço no Safari.' : 'Este navegador não deixa compartilhar. Abra este endereço no Safari, ou segure o dedo na foto e toque em Compartilhar.'); return;
   }
   compartilhando = true;
   try { await navigator.share(d); }
-  catch (e){ if (e.name !== 'AbortError' && arquivo) reserva('O compartilhar não abriu. Segure o dedo na foto e toque em Compartilhar.'); }
+  catch (e){ if (e.name !== 'AbortError' && arquivo) reserva(video ? 'O compartilhar não abriu. Baixe o vídeo e poste pelo Instagram.' : 'O compartilhar não abriu. Segure o dedo na foto e toque em Compartilhar.'); }
   finally { compartilhando = false; }
 };
+
+// ---------------------------------------------------------------- VÍDEO
+// Mesmo tratamento da foto, feito na placa de vídeo do celular, quadro a quadro.
+const LIMITE = 60, ATRASO = .13, g = $('g');
+const sob = document.createElement('canvas'); sob.width = W; sob.height = H;       // texto + visor + cantos
+const sx2 = sob.getContext('2d');
+let gl = null, U = {}, sobSuja = true, sobChave = '', pedeCores = false, ac = null;
+const VS = `#version 300 es
+in vec2 a; out vec2 q; void main(){ q = vec2(a.x * .5 + .5, .5 - a.y * .5); gl_Position = vec4(a, 0., 1.); }`;
+const FS = `#version 300 es
+precision highp float; in vec2 q; out vec4 cor;
+uniform sampler2D v, n, o; uniform vec4 caixa; uniform vec2 faixa, pulo; uniform int fx, cam;
+vec3 curva(vec3 c){
+  c = (c - 128.) * 1.08 + 128.;
+  c = mix(c, 224. + 31. * (1. - exp(-(c - 224.) / 31.)), step(224., c));
+  return mix(c, 24. - 19. * (1. - exp(-(24. - c) / 19.)), step(c, vec3(24.)));
+}
+void main(){
+  vec2 p = q * vec2(1080., 1920.); vec3 c = vec3(0.);
+  if (p.y >= faixa.x && p.y < faixa.x + faixa.y){
+    vec2 u = (p - caixa.xy) / caixa.zw; c = texture(v, u).rgb * 255.;
+    if (cam == 1){ float s = 3. / caixa.z; c.r = texture(v, u - vec2(s, 0.)).r * 255.; c.b = texture(v, u + vec2(s, 0.)).b * 255.; }
+    if (fx < 2){
+      float l = dot(c, vec3(.2126, .7152, .0722)), k = l / 255.;
+      float z = (texture(n, (p + pulo) / vec2(1080., 1920.)).r * 255. - 128.) / 36. * 8. * (.38 + .62 * pow(max(4. * k * (1. - k), 0.), .8));
+      c = fx == 1 ? curva(vec3(l)) : curva(c * vec3(1.04, 1., .93));
+      c += z;
+    }
+    if (cam == 1 && mod(p.y - faixa.x, 4.) < 2.) c *= .93;
+  }
+  vec4 t = texture(o, q); cor = vec4(clamp(c / 255., 0., 1.) * (1. - t.a) + t.rgb, 1.);
+}`;
+function ligaGL(){
+  if (gl) return true;
+  gl = g.getContext('webgl2', {alpha:false, antialias:false, preserveDrawingBuffer:true});
+  if (!gl) return false;
+  const P = gl.createProgram();
+  for (const [tp, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]){ const h = gl.createShader(tp); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(P, h); }
+  gl.linkProgram(P);
+  if (!gl.getProgramParameter(P, gl.LINK_STATUS)){ gl = null; return false; }
+  gl.useProgram(P);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  for (const k of ['v', 'n', 'o', 'caixa', 'faixa', 'pulo', 'fx', 'cam']) U[k] = gl.getUniformLocation(P, k);
+  ['v', 'n', 'o'].forEach((k, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.uniform1i(U[k], i);
+    const f = k === 'n' ? gl.NEAREST : gl.LINEAR, w = k === 'n' ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
+  });
+  const n = pegaRuido(), b = new Uint8Array(n.length);
+  for (let i = 0; i < n.length; i++) b[i] = Math.max(0, Math.min(255, 128 + n[i] * 36));
+  gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, W, H, 0, gl.RED, gl.UNSIGNED_BYTE, b);
+  gl.viewport(0, 0, W, H);
+  return true;
+}
+function quadro(){
+  if (!video || !gl || video.readyState < 2) return;
+  const {x, y, w, h, Y, bh} = caixa(), s = video.currentTime, aceso = Math.floor(s * 2) % 2 === 0;
+  const chave = cam ? Math.floor(s) + '|' + aceso : '';
+  if (sobSuja || chave !== sobChave){
+    sobSuja = false; sobChave = chave;
+    sx2.clearRect(0, 0, W, H); cantos(sx2, Y, bh); if (cam) visor(sx2, s, aceso); texto(sx2);
+    gl.activeTexture(gl.TEXTURE2); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sob);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  }
+  gl.activeTexture(gl.TEXTURE0);
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video); } catch (e) { return; }
+  gl.uniform4f(U.caixa, x, y, w, h); gl.uniform2f(U.faixa, Y, bh);
+  gl.uniform2f(U.pulo, Math.floor(Math.random() * W), Math.floor(Math.random() * H));
+  gl.uniform1i(U.fx, fx === 'grao' ? 0 : fx === 'pb' ? 1 : 2); gl.uniform1i(U.cam, cam ? 1 : 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (pedeCores){ pedeCores = false; fundo.getContext('2d').drawImage(g, 0, 0); sugere(Y, bh); }
+  if (rec) rec.andamento();
+}
+function laco(v){
+  const f = () => { if (video !== v) return; quadro(); laco(v); };
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(f); else requestAnimationFrame(f);
+}
+function abreVideo(f){
+  if (!ligaGL()){ aviso('Este aparelho não consegue tratar vídeo aqui.'); return; }
+  const u = URL.createObjectURL(f), v = document.createElement('video'), minha = ++vez;
+  v.className = 'fonte'; v.muted = v.loop = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = u;
+  document.body.append(v);
+  const fora = () => { v.remove(); URL.revokeObjectURL(u); };
+  v.onerror = () => { if (v.getAttribute('src')){ fora(); if (minha === vez) aviso('Não consegui abrir esse vídeo. Tente outro.'); } };
+  v.onloadeddata = () => {
+    v.onloadeddata = null;
+    if (minha !== vez) return fora();
+    video = v; foto = null; px = py = 0; horizontal = false; $('cabe').setAttribute('aria-pressed', false); quando = new Date();
+    $('hora').value = String(quando.getHours()).padStart(2,'0') + ':' + String(quando.getMinutes()).padStart(2,'0');
+    $('vazio').hidden = c.hidden = true; g.hidden = $('cores').hidden = $('ajustes').hidden = $('barra').hidden = false;
+    if (v.duration > LIMITE) aviso('Story aceita até 60 segundos: vou usar só o começo.');
+    laco(v); pronto();
+    v.play().catch(() => {});
+  };
+  v.load(); v.play().catch(() => {});                  // no iPhone o quadro só carrega depois do play
+}
+function fechaVideo(){
+  if (rec) rec.cancela();
+  if (!video) return;
+  const v = video; video = null; v.pause(); const u = v.src; v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(u);
+}
+// Grava em tempo real, com o som original. Precisa do toque para o iPhone liberar o áudio.
+async function grava(){
+  const v = video, tipo = window.MediaRecorder && g.captureStream &&
+    ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4'].find(x => MediaRecorder.isTypeSupported(x));
+  if (!tipo){ aviso('Este navegador não grava vídeo. Abra no Safari do iPhone, atualizado.'); return; }
+  let morto = false, parou = false, valendo = false, mr = null, trava = null, relogio = 0;
+  const fim = Math.min(v.duration || LIMITE, LIMITE), mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const para = () => { if (parou) return; parou = true; clearInterval(relogio); if (mr && mr.state !== 'inactive') mr.stop(); else limpa(); };
+  const limpa = () => {
+    rec = null; document.body.classList.remove('gravando'); if (trava) trava.release().catch(() => {});
+    if (video === v){ v.onended = null; v.muted = v.loop = true; v.play().catch(() => {}); $('postar').textContent = arquivo ? 'Postar no Story' : 'Preparar vídeo'; }
+  };
+  rec = {
+    cancela(){ morto = true; para(); },
+    andamento(){ if (!parou && valendo){ if (mr.state === 'inactive' && v.currentTime > .02) mr.start();   // começa junto com o primeiro quadro em movimento
+      $('postar').textContent = 'Preparando ' + mmss(v.currentTime) + ' de ' + mmss(fim) + ' (cancelar)'; if (v.currentTime >= fim) para(); } }
+  };
+  document.body.classList.add('gravando'); $('postar').textContent = 'Preparando…';
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const acordou = ac.resume();
+    v.loop = false; v.muted = false; const tocou = v.play();          // dentro do toque
+    if (!v.saida){ v.saida = ac.createMediaStreamDestination(); 
+      // O som sai direto, a imagem passa pela tela: atrasa o som um tiquinho para a boca bater com a fala.
+      const atraso = ac.createDelay(1); atraso.delayTime.value = ATRASO; ac.createMediaElementSource(v).connect(atraso); atraso.connect(v.saida); }
+    await Promise.all([acordou, tocou]); v.pause();
+    if (v.currentTime > 0) await new Promise(ok => { v.addEventListener('seeked', ok, {once:true}); v.currentTime = 0; setTimeout(ok, 1500); });
+    if (morto) return limpa();
+    try { trava = await navigator.wakeLock.request('screen'); } catch (e) {}
+    const fita = g.captureStream(), partes = [], minha = vez;
+    v.saida.stream.getAudioTracks().forEach(x => fita.addTrack(x));
+    mr = new MediaRecorder(fita, {mimeType: tipo, videoBitsPerSecond: 6e6, audioBitsPerSecond: 160e3});
+    mr.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
+    mr.onerror = () => { morto = true; aviso('A gravação falhou. Toque em Preparar vídeo de novo.'); para(); };
+    mr.onstop = () => {
+      fita.getVideoTracks().forEach(x => x.stop());
+      if (!morto && video === v && minha === vez && partes.length) arquivo = new File(partes, 'michel-tv.mp4', {type:'video/mp4'});
+      limpa();
+    };
+    quadro();
+    v.onended = para; relogio = setInterval(() => { if (v.ended || v.currentTime >= fim) para(); }, 100);
+    valendo = true;
+    await v.play();
+  } catch (e) { morto = true; aviso('Não consegui preparar o vídeo. Toque de novo.'); para(); }
+}
 })();
 </script>
 </body>
