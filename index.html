@@ -34,6 +34,12 @@ canvas{height:100%;object-fit:contain;border-radius:0;touch-action:none}
 .aviso{margin:0;font-size:14px;line-height:1.35;text-align:center;color:#c9c9c9;max-width:520px}
 .aviso:empty{display:none}
 button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset:2px}
+#cores{gap:4px}
+.cor{flex:0 1 40px;height:40px;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer;position:relative}
+.cor i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #666}
+.cor[aria-pressed=true] i{box-shadow:0 0 0 2px #000,0 0 0 4px #fff}
+.cor input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0}
+#dica{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);padding:8px 14px;border-radius:12px;font-size:13px;text-align:center;pointer-events:none;max-width:80%}
 [hidden]{display:none!important}
 #reserva{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;z-index:9}
 #reserva img{max-height:74dvh;max-width:100%;border-radius:14px;-webkit-touch-callout:default}
@@ -44,6 +50,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 <div class="palco">
   <button class="vazio" id="vazio"><i>✱</i>Tirar foto</button>
   <canvas id="c" width="1080" height="1920" hidden aria-label="Prévia do Story"></canvas>
+  <div id="dica" role="status" hidden></div>
 </div>
 
 <p class="aviso" id="aviso" role="status"></p>
@@ -56,6 +63,12 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
   <label class="b hora" style="display:flex;align-items:center"><span id="horaTxt"></span><input type="time" id="hora" aria-label="Mudar o horário"></label>
 </div>
 
+<div class="linha" id="cores" hidden>
+  <button class="cor" data-cor="#ffffff" aria-label="Branco" style="--c:#fff"><i></i></button>
+  <button class="cor" data-cor="#000000" aria-label="Preto" style="--c:#000"><i></i></button>
+  <span id="daFoto" style="display:contents"></span>
+  <label class="cor" id="outra" style="--c:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)"><i></i><input type="color" id="livre" value="#ffffff" aria-label="Outra cor"></label>
+</div>
 <div class="linha">
   <button class="b" id="camera">Câmera</button>
   <button class="b" id="galeria">Galeria</button>
@@ -84,7 +97,10 @@ const FONTE = `600 ${CORPO}px -apple-system, system-ui, sans-serif`;   // SF: a 
 // O ✱ do iPhone (Zapf Dingbats) vai como desenho: alguns navegadores trocam por um asterisco fino.
 const AST = new Path2D('M711 -241L633 -105L444 -222L450 0L294 0L300 -222L111 -105L33 -241L229 -347L33 -453L111 -589L300 -472L294 -694L450 -694L444 -472L633 -589L711 -453L515 -347Z'), AST_AV = 0.7441;
 
-const SOMBRAS = [['rgba(0,0,0,.38)', 16, 1], ['rgba(0,0,0,.55)', 4, 1]];
+const SOMBRAS = [[.38, 16, 1], [.55, 4, 1]];
+const TOPO = 60, FUNDO = 1890;
+let base = BASE, cor = '#ffffff';
+const fundo = document.createElement('canvas'); fundo.width = W; fundo.height = H;   // foto tratada, sem texto
 let foto = null, quando = null, fx = 'grao', horizontal = false, px = 0, py = 0, arquivo = null, vez = 0;
 
 const horaTxt = d => { const h = d.getHours(); return (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2,'0') + (h < 12 ? 'AM' : 'PM'); };
@@ -154,26 +170,63 @@ function desenha(tratar){
   ctx.arcTo(W, Y, W, Y + bh, RAIO); ctx.arcTo(W, Y + bh, 0, Y + bh, RAIO);
   ctx.arcTo(0, Y + bh, 0, Y, RAIO); ctx.arcTo(0, Y, W, Y, RAIO);
   ctx.closePath(); ctx.fill('evenodd');
-  // Texto por cima, sem filtro, com sombra pequena para aparecer sempre.
+  fundo.getContext('2d').drawImage(c, 0, 0);
+  if (tratar) sugere(Y, bh);
+  carimbo();
+}
+
+// Sugestões de cor tiradas da própria foto: as mais presentes e vivas, diferentes entre si.
+const mini = document.createElement('canvas'); mini.width = 72; mini.height = 128;
+const mx = mini.getContext('2d', {willReadFrequently:true});
+function sugere(Y, bh){
+  mx.imageSmoothingQuality = 'high'; mx.drawImage(fundo, 40, Y + 40, W - 80, bh - 80, 0, 0, 72, 128);
+  const d = mx.getImageData(0, 0, 72, 128).data, m = new Map();
+  for (let i = 0; i < d.length; i += 4){
+    const k = (d[i] >> 5) << 10 | (d[i+1] >> 5) << 5 | d[i+2] >> 5, o = m.get(k) || [0, 0, 0, 0];
+    o[0] += d[i]; o[1] += d[i+1]; o[2] += d[i+2]; o[3]++; m.set(k, o);
+  }
+  const l = [...m.values()].filter(o => o[3] > 3).map(o => {
+    const v = [o[0] / o[3], o[1] / o[3], o[2] / o[3]], croma = Math.max(...v) - Math.min(...v);
+    const y = .299 * v[0] + .587 * v[1] + .114 * v[2];
+    return {v, y, b: (v[2] - y) * .56, r: (v[0] - y) * .71, nota: Math.pow(o[3], .3) * (12 + croma) * (y < 45 ? .15 : 1)};
+  }).sort((p, q) => q.nota - p.nota);
+  // Diferença pesa mais o tom do que o claro/escuro; preto e branco já estão na fileira.
+  const dist = (p, q) => Math.hypot((p.y - q.y) * .45, (p.b - q.b) * 2, (p.r - q.r) * 2), s = [];
+  const extremo = o => o.y < 28 || (o.y > 240 && Math.abs(o.b) + Math.abs(o.r) < 8);
+  for (const min of [34, 24, 16, 10]) for (const o of l) if (s.length < 5 && !extremo(o) && !s.includes(o) && s.every(q => dist(q, o) > min)) s.push(o);
+  const hex = o => '#' + o.v.map(n => Math.round(n).toString(16).padStart(2, '0')).join('');
+  s.sort((a, b) => b.v[1] + b.v[0] - a.v[1] - a.v[0]);
+  $('daFoto').replaceChildren(...s.map(o => {
+    const b = document.createElement('button'), h = hex(o); b.className = 'cor'; b.dataset.cor = h; b.setAttribute('aria-label', 'Cor da foto ' + h);
+    b.style.setProperty('--c', h); b.append(document.createElement('i')); return b;
+  }));
+  marca();
+}
+
+// Texto por cima, sem filtro, com sombra pequena para aparecer sempre (clara quando a letra é escura).
+function carimbo(){
+  ctx.drawImage(fundo, 0, 0);
+  const v = [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16));
+  const s = .2126 * v[0] + .7152 * v[1] + .0722 * v[2] < 70 ? '255,255,255' : '0,0,0';
   ctx.save();
-  ctx.font = FONTE; ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  ctx.font = FONTE; ctx.fillStyle = cor; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   const e = ctx.measureText(' ').width, tv = W - MARGEM - ctx.measureText('TV').width;
   const ast = tv - e - AST_AV * CORPO, mi = ast - e - ctx.measureText('MICHEL').width;
-  for (const [cor, raio, dy] of SOMBRAS){
-    ctx.shadowColor = cor; ctx.shadowBlur = raio; ctx.shadowOffsetY = dy;
-    ctx.fillText(horaTxt(quando), MARGEM, BASE); ctx.fillText('MICHEL', mi, BASE); ctx.fillText('TV', tv, BASE);
-    ctx.save(); ctx.translate(ast, BASE); ctx.scale(CORPO / 1000, CORPO / 1000); ctx.fill(AST); ctx.restore();
+  for (const [op, raio, dy] of SOMBRAS){
+    ctx.shadowColor = `rgba(${s},${op})`; ctx.shadowBlur = raio; ctx.shadowOffsetY = dy;
+    ctx.fillText(horaTxt(quando), MARGEM, base); ctx.fillText('MICHEL', mi, base); ctx.fillText('TV', tv, base);
+    ctx.save(); ctx.translate(ast, base); ctx.scale(CORPO / 1000, CORPO / 1000); ctx.fill(AST); ctx.restore();
   }
   ctx.restore();
 }
 
 // Desenha e já deixa o arquivo pronto: o iPhone só abre o compartilhar se for no toque, sem espera.
-function pronto(){
+function pronto(soTexto){
   const v = ++vez; arquivo = null; $('postar').disabled = true;
   $('horaTxt').textContent = horaTxt(quando);
   requestAnimationFrame(() => {
     if (v !== vez) return;
-    desenha(true);
+    if (soTexto) carimbo(); else desenha(true);
     c.toBlob(b => {
       if (v !== vez) return;
       if (!b){ aviso('Não consegui gerar a imagem. Toque em Câmera e tente de novo.'); return; }
@@ -187,19 +240,46 @@ function abre(f){
   if (!f) return;
   aviso('');
   const u = URL.createObjectURL(f), i = new Image();
+  const minha = ++vez;
   i.onload = () => {
+    if (minha !== vez) return URL.revokeObjectURL(u);
     foto = i; px = py = 0; horizontal = false; $('cabe').setAttribute('aria-pressed', false); quando = new Date();
     $('hora').value = String(quando.getHours()).padStart(2,'0') + ':' + String(quando.getMinutes()).padStart(2,'0');
-    $('vazio').hidden = true; c.hidden = $('ajustes').hidden = $('barra').hidden = false;
+    $('vazio').hidden = true; c.hidden = $('cores').hidden = $('ajustes').hidden = $('barra').hidden = false;
     pronto();
   };
   i.onerror = () => { URL.revokeObjectURL(u); aviso('Não consegui abrir essa foto. Tente outra.'); };
   i.src = u;
 }
 
-$('vazio').onclick = $('camera').onclick = () => $('fCam').click();
-$('galeria').onclick = () => $('fGal').click();
-for (const id of ['fCam','fGal']) $(id).onchange = e => { abre(e.target.files[0]); e.target.value = ''; };
+let escolhendo = false, compartilhando = false, saiu = false;
+const escolhe = id => { escolhendo = true; $(id).click(); };
+$('vazio').onclick = $('camera').onclick = () => escolhe('fCam');
+$('galeria').onclick = () => escolhe('fGal');
+for (const id of ['fCam','fGal']) {
+  $(id).onchange = e => { escolhendo = saiu = false; abre(e.target.files[0]); e.target.value = ''; };
+  $(id).oncancel = () => { escolhendo = false; };
+}
+// Se o aparelho não avisar que a escolha foi cancelada, o próximo toque na página avisa.
+addEventListener('pointerdown', () => { escolhendo = false; }, true);
+
+// Saiu do app e voltou: começa do zero. Abrir a câmera ou a galeria não conta como sair.
+function zera(){
+  vez++; foto = arquivo = ini = null; fx = 'grao'; horizontal = false; px = py = 0; base = BASE; cor = '#ffffff';
+  ctx.clearRect(0, 0, W, H); fundo.getContext('2d').clearRect(0, 0, W, H);
+  if (!$('reserva').hidden) $('rFechar').onclick();
+  document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fx === fx));
+  $('cabe').setAttribute('aria-pressed', false); $('daFoto').replaceChildren(); marca(); dica(); aviso('');
+  $('postar').disabled = true; $('vazio').hidden = false;
+  c.hidden = $('cores').hidden = $('ajustes').hidden = $('barra').hidden = true;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden'){ saiu = !escolhendo; return; }
+  if (!saiu) return;
+  saiu = false; zera();
+  if (compartilhando && navigator.onLine) location.reload();     // limpa um compartilhar que o iPhone deixou aberto
+});
+addEventListener('pageshow', e => { if (e.persisted) zera(); });
 
 $('ajustes').onclick = e => {
   const b = e.target.closest('[data-fx]'); if (!b || !foto) return;
@@ -213,16 +293,45 @@ $('hora').onchange = e => {
   const [h, m] = e.target.value.split(':'); quando = new Date(quando); quando.setHours(+h, +m); pronto();
 };
 
-// Arrastar para escolher o corte.
+// Cor da linha.
+function marca(){
+  let achou = false;
+  document.querySelectorAll('[data-cor]').forEach(b => { const eh = b.dataset.cor === cor; achou = achou || eh; b.setAttribute('aria-pressed', eh); });
+  $('outra').setAttribute('aria-pressed', !achou); $('livre').value = cor;
+}
+function pinta(nova){ cor = nova; marca(); if (foto) pronto(true); }
+$('cores').onclick = e => { const b = e.target.closest('[data-cor]'); if (b) pinta(b.dataset.cor); };
+$('livre').oninput = e => pinta(e.target.value);
+marca();
+
+// Arrastar: pegou na linha, move a linha; fora dela, move o corte da foto.
 let ini = null;
-c.onpointerdown = e => { if (!foto) return; ini = [e.clientX, e.clientY, px, py]; c.setPointerCapture(e.pointerId); };
-c.onpointermove = e => {
-  if (!ini) return;
-  const k = W / c.getBoundingClientRect().width;
-  px = ini[2] + (e.clientX - ini[0]) * k; py = ini[3] + (e.clientY - ini[1]) * k;
-  vez++; arquivo = null; $('postar').disabled = true; desenha(false);
+const dica = t => { $('dica').textContent = t || ''; $('dica').hidden = !t; };
+c.onpointerdown = e => {
+  if (!foto || ini) return;
+  const q = c.getBoundingClientRect(), k = 1 / Math.min(q.width / W, q.height / H);   // px da tela -> px da imagem
+  const y = (e.clientY - q.top - (q.height - H / k) / 2) * k;
+  ini = {id: e.pointerId, x: e.clientX, y: e.clientY, k, px, py, base, linha: Math.abs(y - (base - 11)) < 80, mexeu: false};
+  try { c.setPointerCapture(e.pointerId); } catch (x) {}
 };
-c.onpointerup = c.onpointercancel = () => { if (!ini) return; ini = null; pronto(); };
+c.onpointermove = e => {
+  if (!ini || e.pointerId !== ini.id) return;
+  const dx = (e.clientX - ini.x) * ini.k, dy = (e.clientY - ini.y) * ini.k;
+  if (!ini.mexeu && Math.hypot(dx, dy) < 12) return;
+  ini.mexeu = true; vez++; arquivo = null; $('postar').disabled = true;
+  if (ini.linha){
+    base = Math.round(Math.max(TOPO, Math.min(FUNDO, ini.base + dy)));
+    if (Math.abs(base - BASE) < 14) base = BASE;                     // gruda na posição padrão
+    dica(base < 270 ? 'Aqui seu nome no Instagram pode cobrir' : base > 1580 ? 'Aqui a barra de resposta pode cobrir' : '');
+    carimbo();
+  } else { px = ini.px + dx; py = ini.py + dy; desenha(false); }
+};
+c.onpointerup = c.onpointercancel = e => {
+  if (!ini || e.pointerId !== ini.id) return;
+  const {linha, mexeu} = ini; ini = null; dica();
+  if (!mexeu) return;
+  pronto(linha);
+};
 
 function reserva(t){ $('rImg').src = URL.createObjectURL(arquivo); $('rTxt').textContent = t; $('reserva').hidden = false; }
 $('rFechar').onclick = () => { $('reserva').hidden = true; URL.revokeObjectURL($('rImg').src); };
@@ -233,8 +342,10 @@ $('postar').onclick = async () => {
   if (!navigator.canShare || !navigator.canShare(d)){
     reserva('Este navegador não deixa compartilhar. Abra este endereço no Safari, ou segure o dedo na foto e toque em Compartilhar.'); return;
   }
+  compartilhando = true;
   try { await navigator.share(d); }
-  catch (e){ if (e.name !== 'AbortError') reserva('O compartilhar não abriu. Segure o dedo na foto e toque em Compartilhar.'); }
+  catch (e){ if (e.name !== 'AbortError' && arquivo) reserva('O compartilhar não abriu. Segure o dedo na foto e toque em Compartilhar.'); }
+  finally { compartilhando = false; }
 };
 })();
 </script>
