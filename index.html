@@ -20,7 +20,7 @@ body{display:flex;flex-direction:column;align-items:center;gap:12px;height:100dv
   padding:max(8px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
 .palco{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;position:relative}
 canvas,.vazio{max-width:100%;max-height:100%;aspect-ratio:9/16;border-radius:18px;background:#141414}
-canvas{height:100%;object-fit:contain;touch-action:none}
+canvas{height:100%;object-fit:contain;border-radius:0;touch-action:none}
 .vazio{height:100%;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 20px -apple-system,system-ui,sans-serif;cursor:pointer}
 .vazio i{font:normal 60px -apple-system,system-ui;line-height:1}
 .linha{display:flex;gap:8px;width:100%;max-width:520px;align-items:center;justify-content:center}
@@ -79,7 +79,7 @@ const $ = id => document.getElementById(id);
 const W = 1080, H = 1920, c = $('c'), ctx = c.getContext('2d', {willReadFrequently:true});
 
 // Linha do carimbo: medidas da referência do Michel em 1080x1920.
-const MARGEM = 126, BASE = 347, CORPO = 31;
+const RAIO = 60, MARGEM = 126, BASE = 347, CORPO = 31;
 const FONTE = `600 ${CORPO}px -apple-system, system-ui, sans-serif`;   // SF: a letra do iPhone
 // O ✱ do iPhone (Zapf Dingbats) vai como desenho: alguns navegadores trocam por um asterisco fino.
 const AST = new Path2D('M711 -241L633 -105L444 -222L450 0L294 0L300 -222L111 -105L33 -241L229 -347L33 -453L111 -589L300 -472L294 -694L450 -694L444 -472L633 -589L711 -453L515 -347Z'), AST_AV = 0.7441;
@@ -148,6 +148,12 @@ function desenha(tratar){
     }
     ctx.putImageData(im, X, Y);
   }
+  // Cantos arredondados na própria imagem (vertical e horizontal).
+  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.rect(0, Y, W, bh);
+  ctx.moveTo(RAIO, Y);
+  ctx.arcTo(W, Y, W, Y + bh, RAIO); ctx.arcTo(W, Y + bh, 0, Y + bh, RAIO);
+  ctx.arcTo(0, Y + bh, 0, Y, RAIO); ctx.arcTo(0, Y, W, Y, RAIO);
+  ctx.closePath(); ctx.fill('evenodd');
   // Texto por cima, sem filtro, com sombra pequena para aparecer sempre.
   ctx.save();
   ctx.font = FONTE; ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
