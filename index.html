@@ -116,6 +116,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 <div class="linha rola" id="tvMold" hidden></div>
 <div class="linha rola" id="tvPecas" hidden><button class="b" data-peca="legenda" aria-pressed="false" hidden>Legendar</button><button class="b" data-peca="nome" aria-pressed="false">Nome</button><button class="b" data-peca="link" aria-pressed="false">Link</button><button class="b" data-peca="black" aria-pressed="false">Black</button><button class="b" data-peca="abertura" aria-pressed="false" hidden>Abertura</button><button class="b" data-peca="textos">Textos</button></div>
 <div class="linha" id="logos" hidden>
+  <button class="b" id="faixaWeb" aria-pressed="false" hidden>Black</button>
   <button class="b" data-logo="mdd" aria-pressed="false" aria-label="Manual de Donos">Manual</button>
   <button class="b" data-logo="fit" aria-pressed="false">Fitfeed</button>
   <button class="b" data-logo="reb" aria-pressed="false">Rebels</button>
@@ -215,7 +216,7 @@ const SIMB = new Path2D('M395.79,333.52l235.56,87.12-72.82,126.14-193.23-160.45c
 const PLOGO = new Path2D(LOGOS.mdd[2]);
 // Só a Serrif grossa (traço da própria cor, decisão de 27/11) e a Greed bold (decisão de 29/11).
 let CAP = .7;
-const ser = px => `400 ${px}px "MDD Serrif"`, gre = px => `700 ${px}px "MDD Greed"`;
+const ser = px => `400 ${px}px "MDD Serrif", Georgia, "Noto Serif", serif`, gre = px => `700 ${px}px "MDD Greed", "Helvetica Neue", Arial, sans-serif`;
 function escr(x, s, a, y, k){
   x.fillText(s, a, y); if (!x.font.includes('Serrif')) return;
   x.save(); x.lineJoin = 'round'; x.lineWidth = parseFloat(/([\d.]+)px/.exec(x.font)[1]) * (k || .036); x.strokeStyle = x.fillStyle; x.strokeText(s, a, y); x.restore();
@@ -321,6 +322,11 @@ function legenda(x, t, teto, cx){
 
 // Faixa da Black: imagem + o que é, passando sem emenda. Linha com # vira o título do trecho. Feita uma vez, depois só desliza.
 let rolo = null;
+// No link da internet a faixa entra no Michel TV, com letra livre; as imagens só baixam quando alguém liga.
+const faixaWeb = () => !KIT && can.black;
+const abreFotos = l => Promise.all(Object.entries(l || {}).map(([k, d]) => new Promise(r => { const i = new Image(); i.onload = () => { fotos[k] = i; r(); }; i.onerror = r; i.src = 'data:image/jpeg;base64,' + d; })));
+let vemFotos = null;
+const fotosWeb = () => vemFotos = vemFotos || new Promise(r => { const e = document.createElement('script'); e.src = 'black.js'; e.onload = () => abreFotos(window.MDD_BLACK).then(() => { rolo = null; r(); }); e.onerror = () => { vemFotos = null; r(); }; document.head.append(e); });
 const FX = 188;
 function tarjaBlack(x, t, e, y){
   const C = tema(), l = can.txt.black.split('\n').map(s => s.trim()).filter(s => s.replace(/[#|\s]/g, '')), id = can.cor + l.join('¦'); if (!l.length) return;
@@ -423,7 +429,7 @@ async function ligaKit(){
   const b = s => { const a = atob(s), u = new Uint8Array(a.length); for (let i = 0; i < u.length; i++) u[i] = a.charCodeAt(i); return u.buffer; };
   await Promise.all([['MDD Serrif', KIT.serrif, '400'], ['MDD Greed', KIT.greed, '700']].map(async ([n, d, w]) => document.fonts.add(await new FontFace(n, b(d), {weight: w}).load())));
   { const x = document.createElement('canvas').getContext('2d'); x.font = ser(1000); CAP = x.measureText('H').actualBoundingBoxAscent / 1000 || .7; }
-  await Promise.all(Object.entries(KIT.black || {}).map(([k, d]) => new Promise(r => { const i = new Image(); i.onload = () => { fotos[k] = i; r(); }; i.onerror = r; i.src = 'data:image/jpeg;base64,' + d; })));
+  await abreFotos(KIT.black);
   can.pronto = true;
 }
 
@@ -611,6 +617,7 @@ function texto(ctx){
     for (const [d, x] of [[hora, MARGEM], [tv, W - MARGEM - tv.w * k]]){ ctx.setTransform(k, 0, 0, k, x, base); ctx.fill(d.p); }
   }
   ctx.restore();
+  if (faixaWeb()) tarjaBlack(ctx, video ? video.currentTime : null, 0, (cam && !horizontal ? 1440 : 1600) - FX);
 }
 function logo(ctx, m){
   const k = m.w / m.w0, h = m.h0 * k, x = m.x - m.w / 2, y = m.y - h / 2;
@@ -970,6 +977,8 @@ $('txOk').onclick = () => {
   try { localStorage.setItem('tvTextos', JSON.stringify(can.txt)); } catch (e) {}
   if (document.activeElement) document.activeElement.blur(); $('tvTextos').hidden = true; pecaMuda();
 };
+$('faixaWeb').hidden = !!KIT;
+$('faixaWeb').onclick = async () => { if (rec || !(foto || video)) return; can.black = !can.black; $('faixaWeb').setAttribute('aria-pressed', can.black); pronto(true); if (can.black){ await fotosWeb(); if (can.black && (foto || video)) pronto(true); } };
 if (KIT){
   for (const k in MOLDURAS){ const b = document.createElement('button'), t = document.createElement('canvas'), s = document.createElement('span'); b.className = 'mold'; b.dataset.mold = k; t.width = 108; t.height = 192; s.textContent = MOLDURAS[k]; b.append(t, s); $('tvMold').append(b); }
   const cs = $('tvPecas'), pr = cs.firstChild;
@@ -1152,7 +1161,7 @@ function ligaGL(){
 function quadro(){
   if (!video || !gl || video.readyState < 2) return;
   const {x, y, w, h, Y, bh} = caixa(), s = video.currentTime, aceso = Math.floor(s * 2) % 2 === 0;
-  const chave = can.on ? (tvMexe(s) ? s + '' : 'p') : cam ? Math.floor(s) + '|' + aceso : '';
+  const chave = can.on ? (tvMexe(s) ? s + '' : 'p') : faixaWeb() ? s + '|' + aceso : cam ? Math.floor(s) + '|' + aceso : '';
   if (sobSuja || chave !== sobChave){
     sobSuja = false; sobChave = chave;
     sx2.clearRect(0, 0, W, H); if (!can.on) cantos(sx2, Y, bh); if (cam) visor(sx2, s, aceso); texto(sx2);
