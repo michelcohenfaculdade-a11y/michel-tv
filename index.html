@@ -64,7 +64,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 #cMichel{width:54vw;max-width:300px}#cMDD{width:88vw;max-width:500px}
 #tvTextos{position:fixed;inset:0;z-index:8;background:#000;display:flex;flex-direction:column;gap:14px;padding:max(20px,env(safe-area-inset-top)) 20px 20px}
 #tvTextos label{font-size:14px;color:#c9c9c9;display:flex;flex-direction:column;gap:6px}
-#tvTextos input{font-size:17px;padding:13px 14px;border-radius:12px;border:0;background:#222;color:#fff}
+#tvTextos{overflow-y:auto}#tvTextos input,#tvTextos textarea{font:17px/1.4 -apple-system,sans-serif;padding:13px 14px;border-radius:12px;border:0;background:#222;color:#fff;width:100%;resize:none}
 #tvTextos .b{flex:none;margin-top:6px}
 #tvLeg{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#0c0c0c;border-radius:20px 20px 0 0;display:flex;flex-direction:column;gap:10px;padding:16px 14px max(16px,env(safe-area-inset-bottom))}
 #tvLeg textarea{height:24vh;font:17px/1.5 -apple-system,sans-serif;padding:12px 14px;border-radius:12px;border:0;background:#222;color:#fff;resize:none}
@@ -95,6 +95,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 </div>
 
 <p class="aviso" id="aviso" role="status"></p>
+<div class="linha" id="ultimoL" hidden><button class="b" id="ultimo">Abrir o último vídeo</button></div>
 
 <div class="linha" id="ajustes" hidden>
   <button class="b" data-fx="grao" aria-pressed="true">Grão</button>
@@ -114,9 +115,10 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
   <label class="cor" id="outra" style="--c:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)"><i></i><input type="color" id="livre" value="#ffffff" aria-label="Outra cor"></label>
 </div>
 <div class="linha rola" id="tvMold" hidden></div>
-<div class="linha rola" id="tvPecas" hidden><button class="b" data-peca="legenda" aria-pressed="false" hidden>Legendar</button><button class="b" data-peca="nome" aria-pressed="false">Nome</button><button class="b" data-peca="link" aria-pressed="false">Link</button><button class="b" data-peca="black" aria-pressed="false">Black</button><button class="b" data-peca="abertura" aria-pressed="false" hidden>Abertura</button><button class="b" data-peca="textos">Textos</button></div>
+<div class="linha rola" id="tvPecas" hidden><button class="b" data-peca="legenda" aria-pressed="false" hidden>Legendar</button><button class="b" data-peca="livre" aria-pressed="false">Texto</button><button class="b" data-peca="nome" aria-pressed="false">Nome</button><button class="b" data-peca="link" aria-pressed="false">Link</button><button class="b" data-peca="black" aria-pressed="false">Black</button><button class="b" data-peca="abertura" aria-pressed="false" hidden>Abertura</button><button class="b" data-peca="textos">Textos</button></div>
 <div class="linha" id="logos" hidden>
   <button class="b" id="faixaWeb" aria-pressed="false" hidden>Black</button>
+  <button class="b" id="textoWeb" aria-pressed="false" hidden>Texto</button>
   <button class="b" data-logo="mdd" aria-pressed="false" aria-label="Manual de Donos">Manual</button>
   <button class="b" data-logo="fit" aria-pressed="false">Fitfeed</button>
   <button class="b" data-logo="reb" aria-pressed="false">Rebels</button>
@@ -140,17 +142,19 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
   <button id="irMDD" aria-label="Manual de Donos"><canvas id="cMDD"></canvas></button>
 </div>
 <div id="tvTextos" role="dialog" aria-label="Textos" hidden>
-  <label>Nome<input id="tx-nome" maxlength="40" autocomplete="off" autocapitalize="words"></label>
-  <label>Embaixo do nome<input id="tx-cargo" maxlength="60" autocomplete="off"></label>
-  <label>Black: um item por linha (item | detalhe)<textarea id="tx-black" rows="6" style="width:100%;font-size:16px"></textarea></label>
-  <button class="b post" id="txOk">Pronto</button>
+  <label>Texto livre<textarea id="tx-livre" rows="2" autocapitalize="sentences"></textarea></label>
+  <div class="linha" id="tvFundo" style="max-width:none"><button class="b" data-fundo="chumbo">Chumbo</button><button class="b" data-fundo="cor">Cor</button><button class="b" data-fundo="nada">Sem fundo</button></div>
+  <label class="soApp">Nome<input id="tx-nome" maxlength="40" autocomplete="off" autocapitalize="words"></label>
+  <label class="soApp">Embaixo do nome<input id="tx-cargo" maxlength="60" autocomplete="off"></label>
+  <label>Black: um item por linha (item | detalhe)<textarea id="tx-black" rows="6"></textarea></label>
+  <div class="linha" style="max-width:none"><button class="b poeM" type="button">Pôr M✱</button><button class="b post" id="txOk">Pronto</button></div>
 </div>
 <div id="tvLeg" role="dialog" aria-label="Legenda" hidden>
   
   <div class="linha" id="legPos"><button class="b" data-pos="cima">Em cima</button><button class="b" data-pos="meio">No meio</button><button class="b" data-pos="baixo">Embaixo</button></div>
   <textarea id="legTxt" spellcheck="true" aria-label="Texto da legenda"></textarea>
   <p>Cada linha é uma legenda.</p>
-  <div class="linha" style="max-width:none"><button class="b" id="legTira">Tirar legenda</button><button class="b post" id="legOk">Pronto</button></div>
+  <div class="linha" style="max-width:none"><button class="b poeM" type="button">Pôr M✱</button><button class="b" id="legTira">Tirar legenda</button><button class="b post" id="legOk">Pronto</button></div>
 </div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fVid" accept="video/*" capture="environment" hidden>
@@ -217,7 +221,14 @@ const PLOGO = new Path2D(LOGOS.mdd[2]);
 // Só a Serrif grossa (traço da própria cor, decisão de 27/11) e a Greed bold (decisão de 29/11).
 let CAP = .7;
 const ser = px => `400 ${px}px "MDD Serrif", Georgia, "Noto Serif", serif`, gre = px => `700 ${px}px "MDD Greed", "Helvetica Neue", Arial, sans-serif`;
+// O M✱ oficial dentro de qualquer texto: escreveu M✱ (ou M*), entra o desenho da marca na cor da letra.
+const PM = new Path2D('M287.69,71.28c0-2.71-2.15-6.15-3.65-6.43-1.5-.28-5.16,1.62-5.83,3.15l-80.18,184.32-31.71,15.19L80.22,71.09c-.64-1.45-4.27-3.3-5.73-3.03-1.45.27-4.11,3.55-4.11,5.18l.08,204.26c0,10.4,8.71,17.79,17.82,17.89l29.69.31-.05,28.08H.06s-.04-28.08-.04-28.08l29.62-.31c10.13-.11,18.2-8.25,18.2-19.27l-.02-229.03c0-9.98-7.85-18.33-17.13-18.47L.03,28.16,0,.07l102.5-.07,85.19,200.2c.59,1.38,3.51,3.72,4.83,4.03,1.59.37,4.57-2.33,5.48-4.41L284.64.07l100.67-.04.11,28.15-30.12.37c-10.18.13-17.84,8.67-17.84,19.1l.04,229.11c0,11,8.96,18.6,18.85,18.67l28.98.23.07,28.11h-145.3s-.12-28.08-.12-28.08l28.62-.25c9.65-.08,18.97-7.11,18.98-18.15l.11-206.02ZM540.84,111.94l79.06,29.24-24.44,42.34-64.85-53.85c-2.82-2.34-7.04.09-6.42,3.71l14.21,83.09h-48.88l14.21-83.09c.62-3.62-3.6-6.05-6.42-3.71l-64.85,53.85-24.45-42.34,79.06-29.24c3.44-1.27,3.44-6.14,0-7.42l-79.06-29.24,24.45-42.33,64.85,53.84c2.82,2.34,7.04-.09,6.42-3.71L489.52,0h48.88l-14.21,83.09c-.62,3.62,3.6,6.05,6.42,3.71l64.85-53.84,24.44,42.33-79.06,29.24c-3.44,1.27-3.44,6.14,0,7.42Z'), EM = /(\bM[*✱])/, pxDe = x => parseFloat(/([\d.]+)px/.exec(x.font)[1]), mAlto = x => pxDe(x) * CAP * 1.04;
+const mede = (x, s) => s.split(EM).reduce((t, p, i) => t + (i % 2 ? 619.91 * mAlto(x) / 323.78 + pxDe(x) * .06 : p ? x.measureText(p).width : 0), 0);
 function escr(x, s, a, y, k){
+  if (!EM.test(s)) return escrTxt(x, s, a, y, k);
+  s.split(EM).forEach((p, i) => { if (!p) return; if (i % 2){ const e = mAlto(x) / 323.78; x.save(); x.translate(a + pxDe(x) * .03, y - mAlto(x) + pxDe(x) * .012); x.scale(e, e); x.fill(PM); x.restore(); } else escrTxt(x, p, a, y, k); a += mede(x, p); });
+}
+function escrTxt(x, s, a, y, k){
   x.fillText(s, a, y); if (!x.font.includes('Serrif')) return;
   x.save(); x.lineJoin = 'round'; x.lineWidth = parseFloat(/([\d.]+)px/.exec(x.font)[1]) * (k || .036); x.strokeStyle = x.fillStyle; x.strokeText(s, a, y); x.restore();
 }
@@ -225,8 +236,9 @@ function escr(x, s, a, y, k){
 const BLACK = ['# Na Black', 'Compre um, leve dois | Seu sócio entra grátis', 'MBA de Donos | Bônus: +10 mentorias ao vivo', 'Imersão de Implementação de IA | Bônus', 'Coleção de Donos física | Bônus: edição 2027', '# Tudo do Manual', 'Mentoria ao vivo | Toda terça, às 19h', '+50 manuais | De negócios e de IA', '+30 sistemas de IA | Prontos para usar', 'IA de Donos | Seus diretores de IA', '+80h gravadas | De conteúdo', '+7 mil donos | Na comunidade', 'Marketplace | Negócios entre donos', 'App do Manual | Até no modo avião', 'Garantia | 1 ano + 7 dias'];
 // Cada item acha a própria imagem pela palavra. As imagens também vêm de dentro do app; sem elas a faixa vai só com texto.
 const FOTOS = [[/leve dois|sócio|2 por 1/i, 'dois'], [/\bMBA\b/i, 'mba'], [/imersão/i, 'imersao'], [/coleção|físic/i, 'colecao'], [/mentoria/i, 'mentoria'], [/manuais/i, 'manuais'], [/sistemas/i, 'sistemas'], [/IA de donos|diretor/i, 'ia'], [/grava|80h/i, 'gravado'], [/comunidade|7 mil/i, 'comunidade'], [/\bapp\b|aplicativo/i, 'app']], fotos = {};
-const can = {on: false, pronto: false, moldura: 'limpa', cor: 'salmao', nome: false, abertura: false, legenda: false, link: false, black: false,
-  txt: {nome: 'Michel Cohen', cargo: 'Manual de Donos', black: BLACK.join('\n')}, leg: {blocos: [], pos: 'baixo'}, lum: null};
+const can = {on: false, pronto: false, moldura: 'limpa', cor: 'salmao', nome: false, abertura: false, legenda: false, link: false, black: false, livre: false, fundo: 'chumbo',
+  txt: {nome: 'Michel Cohen', cargo: 'Manual de Donos', black: BLACK.join('\n'), livre: ''}, leg: {blocos: [], pos: 'baixo'}, lum: null};
+try { can.fundo = localStorage.getItem('tvFundo') || 'chumbo'; } catch (e) {}
 try { Object.assign(can.txt, JSON.parse(localStorage.getItem('tvTextos') || '{}')); delete can.txt.link; delete can.txt.frase; Object.assign(can.leg, JSON.parse(localStorage.getItem('tvLeg') || '{}'), {blocos: []}); } catch (e) {}
 const MOLDURAS = {limpa: 'Limpa', lombada: 'Lombada', reticula: 'Retícula'};
 const tema = () => TEMAS[can.cor] || TEMAS.salmao;
@@ -289,7 +301,7 @@ function marcaForte(ps, sempre){
   ps.forEach(p => { const s = limpa(p.w).toLowerCase(), v = ehNum(s) ? 40 : CURTAS.has(s) || s.length < (sempre ? 4 : 7) ? 0 : s.length; if (v > nota){ nota = v; m = p; } });
   if (m && ps.length > 1) m.k = true; return ps;
 }
-const separa = s => s.trim().split(/\s+/).filter(Boolean).map(w => ({w: w.replace(/\*/g, ''), k: /^\*.+\*\W?$/.test(w)}));
+const separa = s => s.replace(/\bM\*/g, 'M✱').trim().split(/\s+/).filter(Boolean).map(w => ({w: w.replace(/\*/g, ''), k: /^\*.+\*\W?$/.test(w)}));
 
 // Rabisco de caneta: dois traços rápidos, cada palavra com o seu.
 function rabisca(x, a, y, w, px, t, semente, cor){
@@ -314,7 +326,7 @@ function falaDeAgora(t){
 }
 function legenda(x, t, teto, cx){
   const b = falaDeAgora(t); if (!b) return; const L = can.leg, s = b.ps.map(p => p.w).join(' ').replace(/[.,;:…]+$/, '');
-  x.save(); x.textAlign = 'left'; const px = cabeTxt(x, s, ser, 48, 880), w = x.measureText(s).width, k = ease((t - b.ini + .08) / .14), h = 74, lw = w + 48, a = cx - lw / 2;
+  x.save(); x.textAlign = 'left'; const px = cabeTxt(x, s, ser, 48, 880), w = mede(x, s), k = ease((t - b.ini + .08) / .14), h = 74, lw = w + 48, a = cx - lw / 2;
   const y = L.pos === 'cima' ? 220 : L.pos === 'meio' ? 960 - h / 2 : Math.min(1610, teto || 1610) - h;
   x.globalAlpha = k; x.fillStyle = CHU; x.beginPath(); x.roundRect(a, y, lw, h, 10); x.fill();
   x.globalAlpha = k; x.font = ser(px); x.fillStyle = BEG; escr(x, s, a + 24, y + h / 2 + px * CAP * .47, .046); x.restore();
@@ -332,21 +344,41 @@ function tarjaBlack(x, t, e, y){
   const C = tema(), l = can.txt.black.split('\n').map(s => s.trim()).filter(s => s.replace(/[#|\s]/g, '')), id = can.cor + l.join('¦'); if (!l.length) return;
   if (!rolo || rolo.id !== id){
     const c = document.createElement('canvas'); let z = c.getContext('2d'); const FW = 230, FH = 132, p = l.map(s => {
-      if (s[0] === '#'){ const r = s.slice(1).trim().toUpperCase(); z.font = gre(56); return {r, w: z.measureText(r).width + 72, vao: 44}; }
-      const [a, b = ''] = s.split('|').map(q => q.trim()), f = fotos[(FOTOS.find(q => q[0].test(a)) || [])[1]]; z.font = ser(52); const wa = z.measureText(a).width; z.font = ser(36); const wb = z.measureText(b).width;
+      if (s[0] === '#'){ const r = s.slice(1).trim().toUpperCase(); z.font = gre(56); return {r, w: mede(z, r) + 72, vao: 44}; }
+      const [a, b = ''] = s.split('|').map(q => q.trim()), f = fotos[(FOTOS.find(q => q[0].test(a)) || [])[1]]; z.font = ser(52); const wa = mede(z, a); z.font = ser(36); const wb = mede(z, b);
       return {a, b, f, w: (f ? FW + 26 : 70) + Math.max(wa, wb), vao: 64}; });
     const w = Math.ceil(p.reduce((s, i) => s + i.w + i.vao, 0)); c.width = Math.min(16000, w); c.height = FX; z = c.getContext('2d'); z.scale(c.width / w, 1); z.textBaseline = 'alphabetic'; let a = 0;
     for (const i of p){
-      if (i.r){ z.fillStyle = C.d; z.fillRect(a, 0, i.w, FX); z.fillStyle = C.dt; z.font = gre(56); z.fillText(i.r, a + 36, FX / 2 + 20); }
+      if (i.r){ z.fillStyle = C.d; z.fillRect(a, 0, i.w, FX); z.fillStyle = C.dt; z.font = gre(56); escr(z, i.r, a + 36, FX / 2 + 20); }
       else { let k = a; if (i.f){ z.save(); z.beginPath(); z.roundRect(k, (FX - FH) / 2, FW, FH, 10); z.clip(); z.drawImage(i.f, k, (FX - FH) / 2, FW, FH); z.restore(); k += FW + 26; } else { z.save(); z.fillStyle = C.t; z.translate(k, FX / 2 - 22); z.scale(44 / 644.94, 44 / 644.94); z.fill(SIMB); z.restore(); k += 70; }
         z.fillStyle = C.t; z.font = ser(52); escr(z, i.a, k, i.b ? FX / 2 - 4 : FX / 2 + 52 * CAP * .47, .036); if (i.b){ z.font = ser(36); escr(z, i.b, k, FX / 2 + 48, .03); } }
       a += i.w + i.vao; }
     rolo = {id, c, w};
   }
   const k = t == null ? 1 : ease((t - .15) / .55), dur = typeof video !== 'undefined' && video && isFinite(video.duration) ? video.duration : 24, v = Math.max(260, Math.min(520, rolo.w / Math.max(4, dur - 1)));   // vídeo curto passa mais rápido, até onde dá para ler
+  if (can.semFita && t != null){ can.fita = {e, y, v, w: rolo.w, cor: C.f, c: rolo.c}; x.clearRect(e, y, (W - e) * k, FX); return; }   // no vídeo a placa desliza a faixa sozinha: o desenho de cima não muda
   x.save(); x.beginPath(); x.rect(e, y, (W - e) * k, FX); x.clip(); x.fillStyle = C.f; x.fillRect(e, y, W - e, FX);
   let a = e - (t == null ? 0 : Math.max(0, t - 1.1) * v); while (a + rolo.w < e) a += rolo.w;
   for (; a < W; a += rolo.w) x.drawImage(rolo.c, a, y, rolo.w, FX);
+  x.restore();
+}
+
+// Texto livre: o que ele quiser, onde quiser. Arrasta com o dedo, dois dedos mudam o tamanho. Só "M✱" vira o símbolo sozinho.
+marcas.livre = {w0: 1, h0: 1, on: false, x: 0, y: 0, w: 0, id: ''};
+function acertaLivre(x){
+  const m = marcas.livre, s = can.txt.livre.trim(); m.on = can.livre && !!s && (can.on || !KIT); if (!m.on) return null;
+  const l = s.split('\n').map(q => q.trim()), so = /^M[*✱]$/.test(s), id = s + can.pronto; x.font = ser(56);
+  if (m.id !== id){ const e = m.id && m.w0 > 1 ? m.w / m.w0 : 0; m.w0 = so ? 619.91 : Math.max(...l.map(q => mede(x, q))) + 56; m.h0 = so ? 323.78 : l.length * 68 + 28; m.w = so !== m.so || !e ? (so ? 260 : Math.min(900, m.w0)) : Math.min(W, m.w0 * e); m.so = so; m.id = id; if (!m.x){ m.x = W / 2; m.y = 1120; } }
+  return {l, so};
+}
+function pintaLivre(x){
+  x.save(); const o = acertaLivre(x); if (!o){ x.restore(); return; } const m = marcas.livre, e = m.w / m.w0, h = m.h0 * e, a = m.x - m.w / 2, b = m.y - h / 2, C = tema();
+  const cor = !o.so && (can.fundo === 'chumbo' || can.fundo === 'cor') ? null : tinta(Math.max(0, a), Math.max(0, b), m.w, h);
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fontKerning = 'normal';
+  const bota = () => { x.save(); x.translate(a, b); x.scale(e, e); if (o.so) x.fill(PM); else { x.font = ser(56); o.l.forEach((q, i) => escr(x, q, (m.w0 - mede(x, q)) / 2, 14 + i * 68 + 34 + 56 * CAP * .47, .04)); } x.restore(); };
+  if (o.so) { const f = can.fundo === 'cor' ? C.f : null; if (f){ x.fillStyle = f; bota(); } else solta(x, cor, bota); }
+  else if (cor) solta(x, cor, bota);
+  else { x.fillStyle = can.fundo === 'cor' ? C.f : CHU; x.beginPath(); x.roundRect(a, b, m.w, h, 12 * e); x.fill(); x.fillStyle = can.fundo === 'cor' ? C.t : BEG; bota(); }
   x.restore();
 }
 
@@ -372,10 +404,11 @@ function pintaTV(x, t){
   // Nome: Serrif grande, um risco de caneta embaixo, cargo pequeno.
   if (can.nome && can.txt.nome.trim() && (t == null || t < 4.2)){
     const n = can.txt.nome.trim(), cg = can.txt.cargo.trim(), px = cabeTxt(x, n, ser, 108, W - ex * 2 - 40), sai = t == null ? 1 : 1 - ease((t - 3.7) / .4), k = t == null ? 1 : Math.min(ease((t - .35) / .4), sai), r = t == null ? 1 : ease((t - .6) / .5), y = fala ? 330 : pe - (cg ? 74 : 20), cor = tinta(ex, y - 110, 700, 200);
-    x.save(); x.globalAlpha = k; x.font = ser(px); const w = x.measureText(n).width; solta(x, cor, () => { x.font = ser(px); escr(x, n, ex, y + (1 - k) * 18); if (cg){ x.font = gre(40); x.fillText(cg, ex + 2, y + 84); } }); x.restore();
+    x.save(); x.globalAlpha = k; x.font = ser(px); const w = mede(x, n); solta(x, cor, () => { x.font = ser(px); escr(x, n, ex, y + (1 - k) * 18); if (cg){ x.font = gre(40); escr(x, cg, ex + 2, y + 84); } }); x.restore();
     x.save(); x.globalAlpha = sai; rabisca(x, ex, y + 24, w, px * .8, r, n.length, SAL); x.restore(); if (!fala) pe = y - px - 20;
   }
   legenda(x, t, teto, cx);
+  pintaLivre(x);
   // Abertura: a cor da marca, o logotipo, e o asterisco abre a imagem.
   if (can.abertura && t != null && t < 1.75){
     const z = ABRE.getContext('2d'); z.setTransform(1, 0, 0, 1, 0, 0); z.globalCompositeOperation = 'source-over'; z.clearRect(0, 0, W, H); z.fillStyle = C.f; z.fillRect(0, 0, W, H);
@@ -386,9 +419,18 @@ function pintaTV(x, t){
   x.restore();
 }
 const ABRE = document.createElement('canvas'); ABRE.width = W; ABRE.height = H;
-// O que se mexe precisa ser redesenhado a cada quadro.
-const tvMexe = t => can.black || (can.legenda && can.leg.blocos.length) || (can.abertura && t < 1.9) || (can.nome && t < 4.4);
-function cabeTxt(x, s, fonte, px, max){ x.font = fonte(px); const w = x.measureText(s).width; if (w > max){ px = Math.floor(px * max / w); x.font = fonte(px); } return px; }
+// O desenho de cima só é refeito quando esta chave muda. Parado, ele não gasta nada.
+function tvChave(t){
+  const L = can.leg, b = falaDeAgora(t), k = [];
+  if (can.black) k.push(t < .75 ? t : 'f');
+  if (can.on){
+    if (can.abertura) k.push(t < 1.9 ? t : 'a');
+    if (can.nome) k.push(t < 1.2 || (t > 3.6 && t < 4.3) ? t : t < 4 ? 'n' : '-');
+    if (can.legenda && L.blocos.length) k.push(b ? L.blocos.indexOf(b) + (t - b.ini + .08 < .16 ? ':' + t : '') : '-');
+  }
+  return k.join('|');
+}
+function cabeTxt(x, s, fonte, px, max){ x.font = fonte(px); const w = mede(x, s); if (w > max){ px = Math.floor(px * max / w); x.font = fonte(px); } return px; }
 
 // Palavras com tempo -> blocos: primeiro a frase (pausa ou pontuação), depois partes do mesmo tamanho.
 function montaBlocos(ps){
@@ -607,9 +649,12 @@ function carimbo(){
 }
 // Sombra clara quando o desenho é escuro, escura no resto.
 const sombraDe = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] < 70 ? '255,255,255' : '0,0,0'; };
+// Segundo do vídeo que está sendo desenhado (no preparo, quem manda é o quadro).
+let tSob = null;
+const tempoV = () => tSob != null ? tSob : video ? video.currentTime : null;
 function texto(ctx){
-  if (can.on) return pintaTV(ctx, video ? video.currentTime : null);
-  for (const k in marcas) if (marcas[k].on && k !== 'dupla') logo(ctx, marcas[k]);
+  if (can.on) return pintaTV(ctx, tempoV());
+  for (const k in marcas) if (marcas[k].on && k !== 'dupla' && k !== 'livre') logo(ctx, marcas[k]);
   const s = sombraDe(cor), k = CORPO / 1000, hora = escreve(horaTxt(quando)), tv = escreve('MICHEL ✱ TV');
   ctx.save(); ctx.fillStyle = cor;
   for (const [op, raio, dy] of SOMBRAS){
@@ -617,7 +662,8 @@ function texto(ctx){
     for (const [d, x] of [[hora, MARGEM], [tv, W - MARGEM - tv.w * k]]){ ctx.setTransform(k, 0, 0, k, x, base); ctx.fill(d.p); }
   }
   ctx.restore();
-  if (faixaWeb()) tarjaBlack(ctx, video ? video.currentTime : null, 0, (cam && !horizontal ? 1440 : 1600) - FX);
+  if (!KIT) pintaLivre(ctx);
+  if (faixaWeb()) tarjaBlack(ctx, tempoV(), 0, (cam && !horizontal ? 1440 : 1600) - FX);
 }
 function logo(ctx, m){
   const k = m.w / m.w0, h = m.h0 * k, x = m.x - m.w / 2, y = m.y - h / 2;
@@ -716,6 +762,8 @@ const viraFoto = k => new Promise((ok, no) => k.toBlob(b => {
 function camFalhou(e){ fechaCam(); aviso(e && e.name === 'NotAllowedError' ? 'A câmera está bloqueada. Libere em Ajustes > Apps > Safari > Câmera e toque em Dupla de novo.' : 'Não consegui abrir a câmera. Toque em Dupla de novo.'); }
 // Dentro do app nativo: abre a câmera dupla do próprio iPhone (frente e trás juntas, foto ou vídeo).
 const nativo = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.micheltv;
+let temUltimo = false;
+const nativoR = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.micheltvr;      // o que responde: prepara o vídeo sem pressa
 const deB64 = (s, tipo) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], {type: tipo}); };
 if (nativo){
   let partes = [];
@@ -724,12 +772,15 @@ if (nativo){
     async fotos(a, b, x, y, w){ const [i, j] = await Promise.all([a, b].map(s => imagem(deB64(s, 'image/jpeg')))); vez++; fechaVideo(); semDupla(); poeDupla(i, j, x, y, w); },
     foto(a){ abre(new File([deB64(a, 'image/jpeg')], 'dupla.jpg', {type: 'image/jpeg'})); },
     parte(s){ partes.push(deB64(s, 'video/mp4')); },
-    video(){ const f = new File(partes, 'dupla.mp4', {type: 'video/mp4'}); partes = []; abre(f); },
+    video(id){ const f = new File(partes, 'dupla.mp4', {type: 'video/mp4'}); partes = []; if (id) f.noApp = id; abre(f); },
+    andamento(p){ if (rec && rec.nativo) rec.mostra(p); },
+    ultimo(tem){ temUltimo = !!tem; $('ultimoL').hidden = !tem || !!(foto || video); },
     moldura(k){ if (MOLDURAS[k]) mudaMoldura(k); }, legenda(l){ chegouLegenda(l); }, semLegenda(t){ legFalhou(t); },
     falha(t){ partes = []; aviso(t); }
   };
 }
 async function compartilhaNativo(){
+  if (arquivo.nativo) return nativo.postMessage({acao: 'compartilha', nome: arquivo.name, pronto: true});
   const u = new Uint8Array(await arquivo.arrayBuffer()), p = 786432;       // múltiplo de 3: cada pedaço fecha em base64
   for (let i = 0; i < u.length; i += p){
     let s = ''; const f = u.subarray(i, i + p); for (let k = 0; k < f.length; k += 8192) s += String.fromCharCode(...f.subarray(k, k + 8192));
@@ -749,6 +800,7 @@ async function abreDupla(forma){
   fechaCam(); $('dupla').hidden = false; $('dTxt').textContent = 'Abrindo a câmera…';
   try { if (!await ligaCam(lado)) return; $('dTxt').textContent = ''; $('clica').disabled = $('dVira').disabled = false; } catch (e) { camFalhou(e); }
 }
+$('ultimo').onclick = () => { if (nativo) nativo.postMessage({acao: 'ultimo'}); };
 $('duas').onclick = () => abreDupla();
 $('dSai').onclick = () => { fechaCam(); if (video) video.play().catch(() => {}); };
 $('dVira').onclick = () => { lado = lado === 'user' ? 'environment' : 'user'; abreDupla(); };
@@ -781,7 +833,7 @@ function zera(){
   c.hidden = $('g').hidden = true; linhasUI(false); $('tvTextos').hidden = $('tvLeg').hidden = true; ouvindo = false;
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden'){ saiu = !escolhendo; return; }
+  if (document.visibilityState === 'hidden'){ saiu = !escolhendo && !(rec && rec.nativo); return; }     // preparando o vídeo: continua quando voltar
   if (!saiu) return;
   saiu = false; zera();
   if (compartilhando && navigator.onLine) location.reload();     // limpa um compartilhar que o iPhone deixou aberto
@@ -874,7 +926,7 @@ function guardaLogo(f){
 try { const d = localStorage.getItem('meuLogo'); if (d) carregaLogo(d); } catch (e) {}
 
 // Canal: Michel TV ou Manual de Donos TV. A mesma foto ou vídeo continua aberta na troca.
-const linhasUI = v => { $('ajustes').hidden = $('barra').hidden = !v; $('cores').hidden = $('logos').hidden = !v || can.on; $('tvMold').hidden = $('tvPecas').hidden = !can.on; if (can.on){ tvMarca(); miniaturas(); } };
+const linhasUI = v => { $('ultimoL').hidden = v || !temUltimo; $('ajustes').hidden = $('barra').hidden = !v; $('cores').hidden = $('logos').hidden = !v || can.on; $('tvMold').hidden = $('tvPecas').hidden = !can.on; if (can.on){ tvMarca(); miniaturas(); } };
 const aff = J => { J = J || {x: 0, y: 0, w: W, h: H}; return {s: Math.max(J.w / W, J.h / H), cx: J.x + J.w / 2, cy: J.y + J.h / 2, J}; };
 function mapa2(x, y, w, de, para){
   const a = aff(de), b = aff(para), J = can.on ? {x: 100, y: 190, w: 880, h: 1430} : b.J, f = b.s / a.s;
@@ -935,6 +987,7 @@ $('tvPecas').onclick = e => {
   const c = e.target.closest('[data-tcor]'); if (c){ can.cor = c.dataset.tcor; return pecaMuda(); }
   const p = e.target.closest('[data-peca]'); if (!p) return; const k = p.dataset.peca;
   if (k === 'textos') return abreTextos();
+  if (k === 'livre' && !can.livre){ can.livre = true; if (can.txt.livre.trim()){ dica('Arraste. Dois dedos mudam o tamanho. Toque para editar.'); setTimeout(() => { if (!ini) dica(); }, 2400); return pecaMuda(); } return abreTextos('livre'); }
   if (k === 'legenda') return pedeLegenda();
   can[k] = !can[k]; if (can[k] && can.txt[k] !== undefined && !can.txt[k].trim()) return abreTextos(k);
   if (k === 'abertura' && can[k] && video) video.currentTime = 0;
@@ -969,13 +1022,21 @@ $('tvLeg').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('legOk').onclick = () => { if ($('legTxt').value.trim() !== textoLegenda().trim()) corrigeLegenda($('legTxt').value); can.legenda = can.leg.blocos.length > 0; fechaLeg(); };
 $('legTira').onclick = () => { can.legenda = false; fechaLeg(); };
 function fechaLeg(){ if (document.activeElement) document.activeElement.blur(); $('tvLeg').hidden = true; tvMarca(); pronto(); }
-function abreTextos(foco){ for (const k in can.txt) $('tx-' + k).value = can.txt[k]; $('tvTextos').hidden = false; if (foco) $('tx-' + foco).focus(); }
+// Último campo em que ele escreveu: é lá que o M✱ entra, no lugar do cursor.
+let campo = null;
+document.addEventListener('focusin', e => { if (e.target.matches('#tvTextos input,#tvTextos textarea,#legTxt')) campo = e.target; });
+document.querySelectorAll('.poeM').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { const f = b.closest('#tvLeg') ? $('legTxt') : campo && campo.id !== 'legTxt' ? campo : $('tx-livre'); f.focus(); f.setRangeText('M✱', f.selectionStart, f.selectionEnd, 'end'); }; });
+const marcaFundo = () => document.querySelectorAll('[data-fundo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fundo === can.fundo));
+$('tvFundo').onclick = e => { const b = e.target.closest('[data-fundo]'); if (!b) return; can.fundo = b.dataset.fundo; marcaFundo(); try { localStorage.setItem('tvFundo', can.fundo); } catch (x) {} };
+$('textoWeb').hidden = !!KIT; $('textoWeb').onclick = () => { if (!rec) abreTextos('livre'); };
+document.querySelectorAll('.soApp').forEach(b => b.hidden = !KIT);
+function abreTextos(foco){ campo = null; marcaFundo(); for (const k in can.txt) $('tx-' + k).value = can.txt[k]; $('tvTextos').hidden = false; if (foco) $('tx-' + foco).focus(); }
 $('txOk').onclick = () => {
   for (const k in can.txt){ const v = $('tx-' + k).value.trim(); if (v && v !== can.txt[k] && can[k] !== undefined) can[k] = true; can.txt[k] = v; }
-  for (const k of ['nome', 'black']) if (!can.txt[k]) can[k] = false;
+  for (const k of ['nome', 'black', 'livre']) if (!can.txt[k]) can[k] = false;
   if (can.txt.cargo && can.txt.nome && document.activeElement === $('tx-cargo')) can.nome = true;
   try { localStorage.setItem('tvTextos', JSON.stringify(can.txt)); } catch (e) {}
-  if (document.activeElement) document.activeElement.blur(); $('tvTextos').hidden = true; pecaMuda();
+  if (document.activeElement) document.activeElement.blur(); $('tvTextos').hidden = true; pecaMuda(); $('faixaWeb').setAttribute('aria-pressed', can.black); $('textoWeb').setAttribute('aria-pressed', can.livre); if (faixaWeb()) fotosWeb().then(() => { if (foto || video) pronto(true); });
 };
 $('faixaWeb').hidden = !!KIT;
 $('faixaWeb').onclick = async () => { if (rec || !(foto || video)) return; can.black = !can.black; $('faixaWeb').setAttribute('aria-pressed', can.black); pronto(true); if (can.black){ await fotosWeb(); if (can.black && (foto || video)) pronto(true); } };
@@ -1010,7 +1071,7 @@ tela.onpointerdown = e => {
   let l = Object.keys(marcas).reverse().find(perto);
   if (l && naLinha && Math.abs(y - (base - 11)) < Math.abs(y - marcas[l].y)) l = null;            // linha e logo coladas: vale a mais perto
   ini = {id: e.pointerId, x: e.clientX, y: e.clientY, k, px, py, base, logo: l || null, lx: l && marcas[l].x, ly: l && marcas[l].y, linha: !l && naLinha, mexeu: false};
-  if (l) escolheAlvo(l); else if (ini.linha || alvo === 'dupla') escolheAlvo(null);
+  if (l) escolheAlvo(l); else if (ini.linha || alvo === 'dupla' || alvo === 'livre') escolheAlvo(null);
 };
 tela.onpointermove = e => {
   if (!ini || !dedos.has(e.pointerId)) return;
@@ -1043,7 +1104,7 @@ tela.onpointerup = tela.onpointercancel = e => {
   dedos.delete(e.pointerId);
   if (!ini || dedos.size) return;                                     // espera o último dedo sair
   const {linha, logo, sobre, pinca, mexeu} = ini; ini = null; dica();
-  if (!mexeu){ if (logo === 'dupla' && !pinca && e.type === 'pointerup') troca(); return; }
+  if (!mexeu){ if (logo === 'dupla' && !pinca && e.type === 'pointerup') troca(); if (logo === 'livre' && !pinca && e.type === 'pointerup') abreTextos('livre'); return; }
   if (pinca && alvo === 'dupla' && outra){ pronto(); return; }
   pronto(sobre || (!pinca && (linha || !!logo)));
 };
@@ -1059,7 +1120,7 @@ function reserva(t){
 
 $('postar').onclick = async () => {
   if (rec){ rec.cancela(); return; }
-  if (!arquivo){ if (video) grava(); return; }
+  if (!arquivo){ if (video) nativoR && arqVideo && !arqVideo.planoB && !(flash && seg) ? exporta() : grava(); return; }
   if (nativo) return compartilhaNativo();
   const d = {files:[arquivo]};                       // só o arquivo: com texto junto o Instagram some da lista
   if (!navigator.canShare || !navigator.canShare(d)){
@@ -1083,6 +1144,7 @@ const FS = `#version 300 es
 precision highp float; in vec2 q; out vec4 cor;
 uniform sampler2D v, n, o; uniform vec4 caixa; uniform vec2 faixa, pulo; uniform int fx, cam; uniform vec2 px;
 uniform sampler2D m; uniform vec4 caixaM, luz, area; uniform vec3 wb; uniform vec2 mt; uniform int fl, so;
+uniform sampler2D r; uniform vec4 fita, corF; uniform vec2 anda;
 vec3 curva(vec3 c){
   c = (c - 128.) * 1.08 + 128.;
   c = mix(c, 224. + 31. * (1. - exp(-(c - 224.) / 31.)), step(224., c));
@@ -1130,6 +1192,9 @@ void main(){
     }
     if (cam == 1 && mod(p.y - faixa.x, 4.) < 2.) c *= .93;
   }
+  if (so == 0 && corF.a > 0. && p.x >= fita.x && p.x < fita.x + fita.z && p.y >= fita.y && p.y < fita.y + 188.){   // faixa da Black deslizando
+    vec4 s = texture(r, vec2(fract((p.x - fita.x + anda.x) / anda.y), (p.y - fita.y) / 188.)); c = (corF.rgb * (1. - s.a) + s.rgb) * 255.;
+  }
   vec4 t = so == 1 ? vec4(0.) : texture(o, q); cor = vec4(clamp(c / 255., 0., 1.) * (1. - t.a) + t.rgb, 1.);
 }`;
 function ligaGL(){
@@ -1144,8 +1209,9 @@ function ligaGL(){
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  for (const k of ['v', 'n', 'o', 'caixa', 'faixa', 'pulo', 'fx', 'cam', 'px', 'm', 'caixaM', 'luz', 'wb', 'mt', 'fl', 'so', 'area']) U[k] = gl.getUniformLocation(P, k);
-  ['v', 'n', 'o', 'm'].forEach((k, i) => {
+  for (const k of ['v', 'n', 'o', 'caixa', 'faixa', 'pulo', 'fx', 'cam', 'px', 'm', 'caixaM', 'luz', 'wb', 'mt', 'fl', 'so', 'area', 'r', 'fita', 'corF', 'anda']) U[k] = gl.getUniformLocation(P, k);
+  ['v', 'n', 'o', 'm', '', 'r'].forEach((k, i) => {
+    if (!k) return;
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.uniform1i(U[k], i);
     const f = k === 'n' ? gl.NEAREST : gl.LINEAR, w = k === 'n' ? gl.REPEAT : gl.CLAMP_TO_EDGE;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
@@ -1158,17 +1224,38 @@ function ligaGL(){
   gl.viewport(0, 0, W, H);
   return true;
 }
+// O que vai por cima do vídeo, menos a faixa que desliza.
+function chaveSob(s){ return tvChave(s) + (cam ? '#' + Math.floor(s * 2) : ''); }
+function pintaSob(x, s, Y, bh){
+  can.fita = null; can.semFita = true; tSob = s;
+  try { x.clearRect(0, 0, W, H); if (!can.on) cantos(x, Y, bh); if (cam) visor(x, s, Math.floor(s * 2) % 2 === 0); texto(x); }
+  finally { can.semFita = false; tSob = null; }
+}
+let fitaNaPlaca = null;
+const andaFita = (f, s) => (Math.max(0, s - 1.1) * f.v) % f.w, corHex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
+function poeFita(s){
+  const f = can.fita; if (!f){ gl.uniform4f(U.corF, 0, 0, 0, 0); return; }
+  if (fitaNaPlaca !== f.c){
+    let t = f.c; const mx = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    if (t.width > mx){ t = document.createElement('canvas'); t.width = mx; t.height = FX; t.getContext('2d').drawImage(f.c, 0, 0, mx, FX); }
+    gl.activeTexture(gl.TEXTURE5); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); fitaNaPlaca = f.c;
+  }
+  gl.uniform4f(U.fita, f.e, f.y, (W - f.e) * ease((s - .15) / .55), 0); gl.uniform4f(U.corF, ...corHex(f.cor), 1); gl.uniform2f(U.anda, andaFita(f, s), f.w);
+}
 function quadro(){
   if (!video || !gl || video.readyState < 2) return;
-  const {x, y, w, h, Y, bh} = caixa(), s = video.currentTime, aceso = Math.floor(s * 2) % 2 === 0;
-  const chave = can.on ? (tvMexe(s) ? s + '' : 'p') : faixaWeb() ? s + '|' + aceso : cam ? Math.floor(s) + '|' + aceso : '';
+  const {x, y, w, h, Y, bh} = caixa(), s = video.currentTime;
+  const chave = chaveSob(s);
   if (sobSuja || chave !== sobChave){
     sobSuja = false; sobChave = chave;
-    sx2.clearRect(0, 0, W, H); if (!can.on) cantos(sx2, Y, bh); if (cam) visor(sx2, s, aceso); texto(sx2);
+    pintaSob(sx2, s, Y, bh);
     gl.activeTexture(gl.TEXTURE2); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sob);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   }
+  poeFita(s);
   gl.activeTexture(gl.TEXTURE0);
   try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video); } catch (e) { return; }
   if (flash && seg) pedeLuz(video);
@@ -1339,6 +1426,41 @@ function fechaVideo(){
   if (rec) rec.cancela();
   if (!video) return;
   const v = video; video = null; v.pause(); const u = v.src; v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(u);
+}
+// No app: cada quadro é lido, pintado e gravado na sua vez. Não corre contra o relógio, então não pula nenhum.
+const emB64 = b => new Promise((ok, no) => { const l = new FileReader(); l.onload = () => ok(l.result.slice(l.result.indexOf(',') + 1)); l.onerror = no; l.readAsDataURL(b); });
+const emPNG = async k => { const b = await new Promise(r => k.toBlob(r, 'image/png')); if (!b) throw new Error('desenho'); return emB64(b); };
+async function exporta(){
+  const v = video, f = arqVideo, minha = vez, pede = async (acao, o) => { if (morto) throw new Error('cancelado'); const r = await nativoR.postMessage({acao, ...o}); if (morto) throw new Error('cancelado'); return r; };
+  let morto = false, feito = false;
+  const mostra = p => { if (!morto) $('postar').textContent = 'Preparando ' + Math.floor(p * 100) + '% (cancelar)'; };
+  rec = {nativo: true, mostra: p => mostra(.25 + p * .75), cancela(){ morto = true; nativoR.postMessage({acao: 'cancela'}).catch(() => {}); fecha(); }, andamento(){}};
+  const eu = rec, fecha = () => { if (rec !== eu) return; rec = null; document.body.classList.remove('gravando'); if (video === v){ v.play().catch(() => {}); $('postar').textContent = feito ? 'Postar no Story' : 'Preparar vídeo'; } };
+  document.body.classList.add('gravando'); mostra(0); aviso(''); v.pause();
+  try {
+    const fim = Math.min(isFinite(v.duration) ? v.duration : LIMITE, LIMITE);
+    f.noApp = f.noApp || 'g' + Date.now() + Math.random().toString(36).slice(2);
+    if (!await pede('comeca', {fonte: f.noApp})){                                   // veio da galeria: entrega o arquivo ao app, um pedaço de cada vez
+      for (let i = 0; i < f.size; i += 1572864){ await pede('fonte', {b64: await emB64(f.slice(i, i + 1572864)), fonte: f.noApp, inicio: i === 0, fim: i + 1572864 >= f.size}); mostra(.1 * i / f.size); }
+      if (!await pede('comeca', {fonte: f.noApp})) throw new Error('arquivo');
+    }
+    const {x, y, w, h, Y, bh} = caixa(), k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
+    let fita = null, ant = null; const n = Math.ceil(fim * 30) + 1;
+    for (let i = 0; i <= n; i++){
+      const s = i / 30, ch = chaveSob(s); if (ch === ant) continue; ant = ch;
+      pintaSob(kx, s, Y, bh); fita = can.fita; await pede('capa', {ini: i ? s - .5 / 30 : 0, b64: await emPNG(k)}); mostra(.1 + .15 * i / n);
+    }
+    if (fita) await pede('rolo', {b64: await emPNG(fita.c)});
+    if (fx !== 'original'){
+      const r = pegaRuido(), q = document.createElement('canvas'); q.width = W; q.height = H; const qx = q.getContext('2d'), im = qx.createImageData(W, H);
+      for (let i = 0; i < r.length; i++) im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = 128 + r[i] * 36, im.data[i * 4 + 3] = 255;
+      qx.putImageData(im, 0, 0); await pede('ruido', {b64: await emPNG(q)});
+    }
+    const r = await pede('exporta', {caixa: [x, y, w, h], faixa: [Y, bh], fx: fx === 'grao' ? 0 : fx === 'pb' ? 1 : 2, cam: !!cam, fim, fita: fita && {e: fita.e, y: fita.y, v: fita.v, w: fita.w, cor: corHex(fita.cor)}});
+    if (r !== 'ok') throw new Error(r || 'falhou');
+    if (video === v && minha === vez){ arquivo = {nativo: true, name: 'michel-tv.mp4'}; feito = true; }
+  } catch (e) { if (!morto){ f.planoB = true; aviso('Esse vídeo não preparou. Toque de novo que eu tento de outro jeito.'); } window.__falha = String(e && e.message || e); }
+  finally { fecha(); }
 }
 // Grava em tempo real, com o som original. Precisa do toque para o iPhone liberar o áudio.
 async function grava(){
