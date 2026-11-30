@@ -404,6 +404,9 @@ for (const id of ['fCam','fVid','fGal']) {
 // Se o aparelho não avisar que a escolha foi cancelada, o próximo toque na página avisa.
 addEventListener('pointerdown', () => { escolhendo = false; }, true);
 
+function poeDupla(a, b, x, y, w){
+  outra = b; Object.assign(marcas.dupla, {x, y, w, on: true}); mostra(a); dica('Toque no quadrinho para trocar. Arraste ou use dois dedos.'); setTimeout(() => { if (!ini) dica(); }, 2600);
+}
 // Câmera dupla. O iPhone só deixa um app da web usar uma câmera por vez: tira a primeira, vira e tira a segunda.
 let fita = null, lado = 'environment', vezCam = 0, primeira = null;
 function fechaCam(){ vezCam++; if (fita) fita.getTracks().forEach(x => x.stop()); fita = primeira = null; $('dVid').srcObject = null; $('dupla').hidden = $('dMini').hidden = true; $('dTxt').textContent = ''; }
@@ -428,8 +431,30 @@ const viraFoto = k => new Promise((ok, no) => k.toBlob(b => {
   if (!b) return no(new Error('foto')); const i = new Image(), u = URL.createObjectURL(b); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = no; i.src = u;
 }, 'image/jpeg', .96));
 function camFalhou(e){ fechaCam(); aviso(e && e.name === 'NotAllowedError' ? 'A câmera está bloqueada. Libere em Ajustes > Apps > Safari > Câmera e toque em Dupla de novo.' : 'Não consegui abrir a câmera. Toque em Dupla de novo.'); }
+// Dentro do app nativo: abre a câmera dupla do próprio iPhone (frente e trás juntas, foto ou vídeo).
+const nativo = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.micheltv;
+const deB64 = (s, tipo) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], {type: tipo}); };
+if (nativo){
+  let partes = [];
+  const imagem = b => new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(b); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = no; i.src = u; });
+  window.michelTV = {
+    async fotos(a, b, x, y, w){ const [i, j] = await Promise.all([a, b].map(s => imagem(deB64(s, 'image/jpeg')))); vez++; fechaVideo(); semDupla(); poeDupla(i, j, x, y, w); },
+    parte(s){ partes.push(deB64(s, 'video/mp4')); },
+    video(){ const f = new File(partes, 'dupla.mp4', {type: 'video/mp4'}); partes = []; abre(f); },
+    falha(t){ partes = []; aviso(t); }
+  };
+}
+async function compartilhaNativo(){
+  const u = new Uint8Array(await arquivo.arrayBuffer()), p = 786432;       // múltiplo de 3: cada pedaço fecha em base64
+  for (let i = 0; i < u.length; i += p){
+    let s = ''; const f = u.subarray(i, i + p); for (let k = 0; k < f.length; k += 8192) s += String.fromCharCode(...f.subarray(k, k + 8192));
+    nativo.postMessage({acao: 'parte', b64: btoa(s)});
+  }
+  nativo.postMessage({acao: 'compartilha', nome: arquivo.name});
+}
 async function abreDupla(){
   if (rec) return;
+  if (nativo){ aviso(''); if (video) video.pause(); nativo.postMessage({acao: 'dupla'}); return; }
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ aviso('Este navegador não abre a câmera dupla. Use o Safari do iPhone.'); return; }
   aviso(''); if (video) video.pause();
   fechaCam(); $('dupla').hidden = false; $('dTxt').textContent = 'Abrindo a câmera…';
@@ -452,8 +477,7 @@ $('clica').onclick = async () => {
     const s = quadroDaCam(dois), [a, b] = await Promise.all([viraFoto(p), viraFoto(s)]);
     if (agora !== vezCam) return;
     fechaCam(); vez++; fechaVideo(); semDupla();
-    outra = b; const q = marcas.dupla; q.w = 330; q.x = 60 + q.w / 2; q.y = 430 + q.w * 2 / 3; q.on = true;
-    mostra(a); dica('Toque no quadrinho para trocar. Arraste ou use dois dedos.'); setTimeout(() => { if (!ini) dica(); }, 2600);
+    poeDupla(a, b, 225, 650, 330);
   } catch (e) { camFalhou(e); }
 };
 
@@ -630,6 +654,7 @@ function reserva(t){
 $('postar').onclick = async () => {
   if (rec){ rec.cancela(); return; }
   if (!arquivo){ if (video) grava(); return; }
+  if (nativo) return compartilhaNativo();
   const d = {files:[arquivo]};                       // só o arquivo: com texto junto o Instagram some da lista
   if (!navigator.canShare || !navigator.canShare(d)){
     reserva(video ? 'Este navegador não deixa compartilhar. Baixe o vídeo, ou abra este endereço no Safari.' : 'Este navegador não deixa compartilhar. Abra este endereço no Safari, ou segure o dedo na foto e toque em Compartilhar.'); return;
