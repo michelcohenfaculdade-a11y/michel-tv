@@ -44,6 +44,28 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 .gravando .linha:not(#barra){opacity:.3;pointer-events:none}
 .gravando canvas{pointer-events:none}
 [hidden]{display:none!important}
+.rola{overflow-x:auto;justify-content:flex-start!important;scrollbar-width:none;flex:none;max-width:none!important;margin:0 -14px;padding:2px 14px;width:100vw!important}
+.rola::-webkit-scrollbar{display:none}
+.mold{flex:0 0 auto;border:0;padding:0;background:none;color:#aaa;font:700 11px "MDD Greed",-apple-system,sans-serif;display:flex;flex-direction:column;gap:4px;align-items:center;cursor:pointer;}
+.mold canvas{width:46px;height:82px;border-radius:6px;background:#222}
+.mold[aria-pressed=true]{color:#fff}.mold[aria-pressed=true] canvas{box-shadow:0 0 0 2px #000,0 0 0 4px #fd4434}
+#tvPecas .b{flex:0 0 auto;padding:0 13px;min-height:42px;font-size:14px}
+#tvPecas .cor{flex:0 0 36px;position:relative}
+#cSimb,.mdd .vazio i{display:none}.mdd #cSimb{display:block;height:100%;width:auto;max-width:100%;max-height:100%;border-radius:14px;background:#3f3f3f;aspect-ratio:9/16;touch-action:auto}
+.mdd .vazio{background:none;border:0;padding:0;min-height:0;overflow:hidden;position:relative;display:grid;place-items:center}.mdd #rotVazio{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%) rotate(-1deg);background:#fd4434;color:#212121;font:700 26px "MDD Greed",sans-serif;border-radius:12px;padding:14px 26px}
+.mdd .b{font-family:"MDD Greed",-apple-system,sans-serif;font-weight:700}
+.mdd .b[aria-pressed=true],.mdd .b.post{background:#fd4434;color:#212121}
+.mdd .b.post{font-size:18px}
+.mdd [data-fx=pb],.mdd #rec,.mdd #cabe{display:none!important}
+#canais{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column}
+#canais button{flex:1;border:0;display:grid;place-items:center;cursor:pointer;padding:0}
+#canais canvas{height:auto;max-height:none;aspect-ratio:auto;border-radius:0;background:none;touch-action:auto}
+#irMichel{background:#000}#irMDD{background:#fd4434}
+#cMichel{width:54vw;max-width:300px}#cMDD{width:88vw;max-width:500px}
+#tvTextos{position:fixed;inset:0;z-index:8;background:#000;display:flex;flex-direction:column;gap:14px;padding:max(20px,env(safe-area-inset-top)) 20px 20px}
+#tvTextos label{font-size:14px;color:#c9c9c9;display:flex;flex-direction:column;gap:6px}
+#tvTextos input{font-size:17px;padding:13px 14px;border-radius:12px;border:0;background:#222;color:#fff}
+#tvTextos .b{flex:none;margin-top:6px}
 #dupla{position:fixed;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;align-items:center;gap:14px;padding:max(8px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))}
 #dupla .quadro{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;container-type:size}
 #dupla .moldura{position:relative;height:min(100cqh,177.78cqw);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#141414}
@@ -63,7 +85,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 </head>
 <body>
 <div class="palco">
-  <button class="vazio" id="vazio"><i>✱</i>Tirar foto</button>
+  <button class="vazio" id="vazio"><i>✱</i><canvas id="cSimb"></canvas><span id="rotVazio">Tirar foto</span></button>
   <canvas id="c" width="1080" height="1920" hidden aria-label="Prévia do Story"></canvas>
   <canvas id="g" width="1080" height="1920" hidden aria-label="Prévia do vídeo"></canvas>
   <div id="dica" role="status" hidden></div>
@@ -88,6 +110,8 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
   <span id="daFoto" style="display:contents"></span>
   <label class="cor" id="outra" style="--c:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)"><i></i><input type="color" id="livre" value="#ffffff" aria-label="Outra cor"></label>
 </div>
+<div class="linha rola" id="tvMold" hidden></div>
+<div class="linha rola" id="tvPecas" hidden><button class="b" data-peca="aovivo" aria-pressed="false">Ao vivo</button><button class="b" data-peca="nome" aria-pressed="false">Nome</button><button class="b" data-peca="manchete" aria-pressed="false">Manchete</button><button class="b" data-peca="letreiro" aria-pressed="false">Letreiro</button><button class="b" data-peca="vinheta" aria-pressed="false" hidden>Vinheta</button><button class="b" data-peca="textos">Textos</button></div>
 <div class="linha" id="logos" hidden>
   <button class="b" data-logo="mdd" aria-pressed="false" aria-label="Manual de Donos">Manual</button>
   <button class="b" data-logo="fit" aria-pressed="false">Fitfeed</button>
@@ -97,6 +121,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
   <button class="b mais" id="maisLogo" aria-label="Adicionar meu logo">+</button>
 </div>
 <div class="linha">
+  <button class="b" id="canal" hidden aria-label="Trocar de canal">Canal</button>
   <button class="b" id="camera">Foto</button>
   <button class="b" id="filmar">Vídeo</button>
   <button class="b" id="duas" aria-label="Câmera dupla: frente e trás">Dupla</button>
@@ -106,6 +131,17 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
   <button class="b post" id="postar" disabled>Postar no Story</button>
 </div>
 
+<div id="canais" role="dialog" aria-label="Escolha o canal" hidden>
+  <button id="irMichel" aria-label="Michel TV"><canvas id="cMichel"></canvas></button>
+  <button id="irMDD" aria-label="Manual de Donos TV"><canvas id="cMDD"></canvas></button>
+</div>
+<div id="tvTextos" role="dialog" aria-label="Textos" hidden>
+  <label>Nome<input id="tx-nome" maxlength="40" autocomplete="off" autocapitalize="words"></label>
+  <label>Embaixo do nome<input id="tx-cargo" maxlength="60" autocomplete="off"></label>
+  <label>Manchete<input id="tx-manchete" maxlength="80" autocomplete="off"></label>
+  <label>Letreiro que corre<input id="tx-letreiro" maxlength="160" autocomplete="off"></label>
+  <button class="b post" id="txOk">Pronto</button>
+</div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fVid" accept="video/*" capture="environment" hidden>
 <input type="file" id="fLogo" accept="image/png,image/svg+xml,image/webp,image/*" hidden>
@@ -158,6 +194,204 @@ for (const k in LOGOS) marcas[k] = {w0: LOGOS[k][0], h0: LOGOS[k][1], p: new Pat
 marcas.meu = {w0: 1, h0: 1, img: null, on: false, x: 0, y: 0, w: 0};
 let alvo = null, zoom = 1;                                             // alvo: logo que recebe cor e pinça (null = linha)
 
+// ---------------------------------------------------------------- MANUAL DE DONOS TV
+// As fontes e a grade oficiais não ficam neste site: vêm de dentro do app (window.MDD_KIT). Sem elas, só existe o Michel TV.
+const KIT = window.MDD_KIT || null;
+const SAL = '#fd4434', BOR = '#3a080c', BEG = '#fff1df', CHU = '#212121';
+// f: fundo · t: texto · d: tarja · dt: texto da tarja
+const TEMAS = {
+  salmao: {f: SAL, t: CHU, d: CHU, dt: BEG, nome: 'Salmão'}, bordo: {f: BOR, t: BEG, d: SAL, dt: BOR, nome: 'Bordô'},
+  bege: {f: BEG, t: CHU, d: SAL, dt: CHU, nome: 'Bege'}, chumbo: {f: CHU, t: BEG, d: SAL, dt: CHU, nome: 'Chumbo'}
+};
+const SIMB = new Path2D('M395.79,333.52l235.56,87.12-72.82,126.14-193.23-160.45c-8.41-6.99-20.98.27-19.13,11.05l42.33,247.57h-145.64l42.33-247.57c1.84-10.78-10.72-18.03-19.13-11.05l-193.23,160.45L0,420.64l235.56-87.12c10.26-3.79,10.26-18.3,0-22.09L0,224.31l72.84-126.12,193.23,160.43c8.41,6.99,20.98-.27,19.13-11.05L242.87,0h145.64l-42.34,247.57c-1.84,10.78,10.72,18.03,19.13,11.05l193.23-160.43,72.82,126.12-235.56,87.12c-10.26,3.79-10.26,18.3,0,22.09Z');
+const PLOGO = new Path2D(LOGOS.mdd[2]);
+// Só a Serrif grossa (traço da própria cor, decisão de 27/11) e a Greed bold (decisão de 29/11).
+let CAP = .7;
+const ser = px => `400 ${px}px "MDD Serrif"`, gre = px => `700 ${px}px "MDD Greed"`;
+function escr(x, s, a, y, k){
+  x.fillText(s, a, y); if (!x.font.includes('Serrif')) return;
+  x.save(); x.lineJoin = 'round'; x.lineWidth = parseFloat(/([\d.]+)px/.exec(x.font)[1]) * (k || .048); x.strokeStyle = x.fillStyle; x.strokeText(s, a, y); x.restore();
+}
+const can = {on: false, pronto: false, moldura: 'ar', cor: 'salmao', aovivo: false, nome: false, manchete: false, letreiro: false, vinheta: false,
+  txt: {nome: 'Michel Cohen', cargo: 'Manual de Donos', manchete: '', letreiro: ''}, imgs: {}, visor: {}};
+try { Object.assign(can.txt, JSON.parse(localStorage.getItem('tvTextos') || '{}')); } catch (e) {}
+
+const MOLDURAS = {ar: 'No ar', visor: 'Visor', jornal: 'Jornal', reticula: 'Retícula', quadro: 'Quadro', relogio: 'Relógio', estudio: 'Estúdio', grade: 'Grade'};
+const tema = () => TEMAS[can.cor];
+const temFrase = k => can[k] && can.txt[k].trim();
+
+// Texto que encolhe até caber.
+function cabeTxt(x, s, fonte, px, max){ x.font = fonte(px); const w = x.measureText(s).width; if (w > max){ px = Math.floor(px * max / w); x.font = fonte(px); } return px; }
+function linhasDe(x, s, max){
+  const l = []; let a = '';
+  for (const p of s.split(/\s+/)){ const b = a ? a + ' ' + p : p; if (a && x.measureText(b).width > max){ l.push(a); a = p; } else a = b; }
+  if (a) l.push(a); return l;
+}
+// Manchete em Magno: o maior corpo que cabe em até n linhas.
+function manchete(x, s, max, n, maior, menor){
+  for (let px = maior; px >= menor; px -= 6){ x.font = ser(px); const l = linhasDe(x, s, max); if (l.length <= n && l.every(v => x.measureText(v).width <= max)) return {px, l}; }
+  x.font = ser(menor); return {px: menor, l: linhasDe(x, s, max).slice(0, n)};
+}
+const ret = (x, a, b, w, h, r, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, w, h, r); x.fill(); };
+function simbolo(x, a, b, h, c){ x.save(); x.fillStyle = c; x.translate(a, b); x.scale(h / 644.94, h / 644.94); x.fill(SIMB); x.restore(); return h * 631.36 / 644.94; }
+
+// Assinatura do canal: logotipo oficial e TV na mesma linha, na mesma Serrif e na mesma cor. y = topo da letra.
+function larguraAssina(x, h){ x.font = ser(h / CAP); return h * 12.06 + x.measureText('TV').width; }
+function assina(x, a, y, h, cor, tarja, corTV, lado){
+  const w = larguraAssina(x, h), x0 = lado === 'meio' ? a - w / 2 : lado === 'fim' ? a - w : a, k = h / 98.69;
+  x.save(); x.fillStyle = cor; x.save(); x.translate(x0, y); x.scale(k, k); x.fill(PLOGO); x.restore();
+  x.font = ser(h / CAP); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; escr(x, 'TV', x0 + h * 12.06, y + h, .02); x.restore();
+  return w;
+}
+// Selo de emissora: a assinatura dentro de uma tarja chapada, para ler em cima de qualquer imagem.
+function seloTV(x, a, y, h, C){ const w = larguraAssina(x, h) + h * 1.35; x.save(); x.translate(a, y); x.rotate(-.01); ret(x, 0, 0, w, h * 2.5, 12, C.f); assina(x, h * .75, h * .75, h, C.t, C.d, C.dt); x.restore(); }
+function seloHora(x, s, a, y, h, C){ x.font = ser(h * 1.05 / CAP); const w = x.measureText(s).width + h * 1.2; x.save(); x.translate(a - w, y); x.rotate(.012); ret(x, 0, 0, w, h * 2.5, 12, C.d); x.fillStyle = C.dt; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; escr(x, s, h * .6, h * 1.78); x.restore(); }
+function relogioTxt(x, s, a, y, h, cor, lado){ x.save(); x.fillStyle = cor; x.font = ser(h / CAP); x.textAlign = lado || 'left'; x.textBaseline = 'alphabetic'; escr(x, s, a, y + h); x.restore(); }
+
+// Onde a imagem aparece em cada moldura (null = tela toda).
+function janela(){
+  switch (can.moldura){
+    case 'jornal': return {x: 0, y: 0, w: W, h: alturaJornal()};
+    case 'quadro': return {x: 66, y: 340, w: 948, h: 1220, r: 18};
+    case 'relogio': return {x: 66, y: 700, w: 948, h: 1028, r: 18};
+    case 'estudio': return {x: 66, y: temFrase('manchete') ? 720 : 360, w: 948, h: temFrase('manchete') ? 1008 : 1368, r: 18};
+    case 'grade': return {x: 108, y: 487, w: 864, h: 944};
+  }
+  return null;
+}
+const alturaJornal = () => (temFrase('manchete') ? 1210 : 1490) - (temFrase('letreiro') ? 70 : 0);
+const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
+
+// Meio-tom de asteriscos: chapado nas bordas, some em cima da imagem. Grade reta, asterisco oficial.
+let reticulaPronta = {};
+function reticula(x, cor){
+  if (!reticulaPronta[cor]){
+    const t = document.createElement('canvas'); t.width = W; t.height = H; const z = t.getContext('2d'), p = 24; z.fillStyle = cor;
+    for (let cy = p / 2; cy < H; cy += p) for (let cx = p / 2; cx < W; cx += p){
+      const cima = 1 - (cy - 300) / 330, baixo = 1 - (1640 - cy) / 400, l = 1 - (Math.min(cx, W - cx) - 6) / 120;
+      const f = Math.min(1, Math.max(cima, baixo, l, 0) ); if (f < .04) continue;
+      if (f >= 1){ z.fillRect(cx - p / 2, cy - p / 2, p, p); continue; }
+      const s = p * 1.95 * Math.pow(f, .8); z.save(); z.beginPath(); z.rect(cx - p / 2, cy - p / 2, p, p); z.clip(); z.translate(cx - s * .49, cy - s / 2); z.scale(s / 644.94, s / 644.94); z.fill(SIMB); z.restore();
+    }
+    reticulaPronta[cor] = t;
+  }
+  x.drawImage(reticulaPronta[cor], 0, 0);
+}
+// Linhas da grade de story da Artefato, na cor pedida.
+function linhasGrade(x, cor, op){
+  const im = can.imgs.visor; if (!im) return;
+  if (!can.visor[cor]){ const t = document.createElement('canvas'); t.width = W; t.height = H; const z = t.getContext('2d'); z.drawImage(im, 0, 0); z.drawImage(im, 0, 0); z.globalCompositeOperation = 'source-in'; z.fillStyle = cor; z.fillRect(0, 0, W, H); can.visor[cor] = t; }
+  x.save(); x.globalAlpha = op || 1; x.drawImage(can.visor[cor], 0, 0); x.restore();
+}
+// Grão de papel bem leve no chapado.
+let papel = null;
+function chapado(x, cor, J){
+  if (!papel){
+    papel = document.createElement('canvas'); papel.width = papel.height = 360; const z = papel.getContext('2d'), im = z.createImageData(360, 360);
+    for (let i = 0; i < im.data.length; i += 4){ const v = Math.random() < .5 ? 0 : 255; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = Math.random() * 13; }
+    z.putImageData(im, 0, 0);
+  }
+  x.save(); x.beginPath(); x.rect(0, 0, W, H); if (J){ if (J.r) x.roundRect(J.x, J.y, J.w, J.h, J.r); else x.rect(J.x, J.y, J.w, J.h); }
+  x.fillStyle = cor; x.fill('evenodd'); x.clip('evenodd'); x.fillStyle = x.createPattern(papel, 'repeat'); x.fillRect(0, 0, W, H); x.restore();
+}
+
+// Pinta tudo que vai por cima da imagem. t = segundos do vídeo (null = foto, tudo parado no lugar).
+function pintaTV(x, t){
+  const C = tema(), J = janela(), hora = horaTxt(quando || new Date()), m = can.moldura, cheia = !J || m === 'jornal';
+  let pe = 1600, ex = 66, larg = 948, ay = 420, ax = 66;                     // base da pilha de baixo, margem, e onde fica o AO VIVO
+  x.save(); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fontKerning = 'normal';
+  const linhaTopo = (y, cor, tarja, ctv) => { assina(x, W - 66, y, 40, cor, tarja, ctv, 'fim'); relogioTxt(x, hora, 66, y - 8, 56, cor); };
+  if (m === 'ar' || m === 'visor'){
+    const v = m === 'visor', a = v ? 108 : 66, y = v ? 276 : 240, hs = v ? 38 : 42;
+    if (v) linhasGrade(x, {salmao: SAL, bege: BEG, chumbo: BEG, bordo: BEG}[can.cor]);
+    seloTV(x, a, y, hs, C); seloHora(x, hora, W - a, y, hs, C); ay = 384; if (v){ ex = 108; larg = 864; ax = 108; pe = 1558; ay = 400; }
+  }
+  if (m === 'jornal'){
+    chapado(x, C.f, J); pe = J.h + 34; ay = 270;
+    const y0 = J.h, M = temFrase('manchete');
+    let y = y0 + 62; if (can.nome) y += 50;
+    if (M){ const r = manchete(x, can.txt.manchete.trim(), 948, 2, 124, 72); x.font = ser(r.px); x.fillStyle = C.t; y += r.px * CAP;
+      const alt = r.px * 1.02; r.l.forEach((l, i) => escr(x, l, 66, y + i * alt)); y += (r.l.length - 1) * alt + 54; }
+    linhaTopo(Math.max(y, temFrase('letreiro') ? 1550 : M ? 1600 : 1620), C.t, C.d, C.dt);
+  }
+  if (m === 'reticula'){
+    reticula(x, C.f); assina(x, W / 2, 222, 54, C.t, C.d, C.dt, 'meio');
+    relogioTxt(x, hora, W / 2, 1640, 60, C.t, 'center'); pe = 1560; ay = 340;
+  }
+  if (m === 'quadro'){
+    chapado(x, C.f, J); assina(x, W / 2, 232, 56, C.t, C.d, C.dt, 'meio'); relogioTxt(x, hora, W / 2, 1606, 84, C.t, 'center');
+    pe = J.y + J.h - 44; ex = J.x + 34; larg = J.w - 68; ay = J.y + 34; ax = J.x + 34;
+  }
+  if (m === 'relogio'){
+    chapado(x, C.f, J); assina(x, W / 2, 216, 50, C.t, C.d, C.dt, 'meio');
+    const d = hora.slice(0, 5), ap = hora.slice(5); x.font = ser(100); const u = x.measureText(d).width / 100, alvoW = 800, px = Math.min(alvoW / u, 500), cap = px * CAP, y = 322 + 330;
+    x.fillStyle = C.t; x.save(); x.translate(66 + 100, y); x.scale(1, 1); x.font = ser(px); escr(x, d, 30, 0); const dw = x.measureText(d).width; x.restore();
+    x.save(); x.translate(66, y); x.rotate(-Math.PI / 2); const pxa = cabeTxt(x, ap, ser, 160, cap); x.font = ser(pxa); x.fillStyle = C.d === SAL ? SAL : BEG; escr(x, ap, 0, pxa * CAP); x.restore();
+    pe = J.y + J.h - 44; ex = J.x + 34; larg = J.w - 68; ay = J.y + 34; ax = J.x + 34;
+  }
+  if (m === 'estudio'){
+    chapado(x, C.f, J); assina(x, 66, 230, 44, C.t, C.d, C.dt); relogioTxt(x, hora, W - 66, 223, 56, C.t, 'right');
+    if (temFrase('manchete')){ const r = manchete(x, can.txt.manchete.trim(), 948, 2, 190, 90), alt = r.px * 1.03; x.font = ser(r.px); x.fillStyle = C.t;
+      const ult = 660; r.l.forEach((l, i) => escr(x, l, 66, ult - (r.l.length - 1 - i) * alt)); }
+    pe = J.y + J.h - 40; ex = J.x + 34; larg = J.w - 68; ay = J.y + 34; ax = J.x + 34;
+  }
+  if (m === 'grade'){
+    chapado(x, C.f, J); x.save(); x.beginPath(); x.rect(0, 0, W, H); x.rect(J.x, J.y, J.w, J.h); x.clip('evenodd'); linhasGrade(x, C.f === SAL ? CHU : C.t, .38); x.restore();
+    { const h = 864 / (larguraAssina(x, 100) / 100); assina(x, 108, 320, h, C.t, 0, 0); }
+    relogioTxt(x, hora, 108, 1500, 110, C.t);
+    pe = J.y + J.h - 40; ex = J.x + 34; larg = J.w - 68; ay = J.y + 34; ax = J.x + 34;
+  }
+
+  // Pilha de baixo: letreiro, manchete (quando a moldura não tem lugar próprio) e nome.
+  const tjF = m === 'ar' || m === 'visor' ? C.f : C.d;
+  const tjT = tjF === CHU || tjF === BOR ? BEG : CHU;
+  if (temFrase('letreiro')){
+    const alt = 88, y = m === 'jornal' ? 1728 - alt + 20 : pe - alt, x0 = m === 'jornal' || !J ? 0 : J.x, x1 = m === 'jornal' || !J ? W : J.x + J.w;
+    x.save(); x.beginPath(); x.rect(x0, y, x1 - x0, alt); x.clip(); x.fillStyle = m === 'jornal' ? C.d : tjF; x.fillRect(x0, y, x1 - x0, alt);
+    const cT = m === 'jornal' ? C.dt : tjT, s = can.txt.letreiro.trim(); x.font = gre(42); x.fillStyle = cT;
+    const passo = x.measureText(s).width + 120, desl = ((t == null ? 0 : t * 150) % passo);
+    for (let a = x0 + 40 - desl; a < x1; a += passo){ x.fillStyle = cT; escr(x, s, a, y + 58); simbolo(x, a + passo - 78, y + 28, 32, cT); }
+    x.restore(); if (m !== 'jornal') pe = y - 30;
+  }
+  if (temFrase('manchete') && m !== 'jornal' && m !== 'estudio'){
+    const r = manchete(x, can.txt.manchete.trim(), larg - 72, 3, 104, 60), alt = r.px * 1.03, hh = r.l.length * alt + 52 - r.px * .28; x.font = ser(r.px);
+    const ww = Math.max(...r.l.map(l => x.measureText(l).width)) + 72, k = t == null ? 1 : ease((t - .25) / .45);
+    x.save(); x.beginPath(); x.rect(J ? J.x : 0, 0, J ? J.w : W, H); x.clip(); x.translate(-(1 - k) * (ww + ex), 0);
+    x.translate(ex, pe); x.rotate(-.012); ret(x, 0, -hh, ww, hh, 12, tjF); x.fillStyle = tjT; r.l.forEach((l, i) => escr(x, l, 36, -hh + 30 + r.px * CAP + i * alt)); x.restore();
+    pe -= hh + 36;
+  }
+  if (can.nome && can.txt.nome.trim()){
+    const n = can.txt.nome.trim(), cg = can.txt.cargo.trim(), px = cabeTxt(x, n, ser, 74, larg - 190), k = t == null ? 1 : ease((t - .5) / .45);
+    const y1 = m === 'jornal' ? J.h + (cg ? -30 : 34) : pe - (cg ? 62 : 0), cor1 = tjF, c1 = tjT;
+    x.save(); x.beginPath(); x.rect(J ? J.x : 0, 0, J ? J.w : W, H); x.clip(); x.translate(-(1 - k) * 1000, 0);
+    x.font = ser(px); const ww = x.measureText(n).width + px * CAP + 78, hh = px * CAP + 50;
+    if (cg){ const pg = cabeTxt(x, cg, gre, 40, larg - 60); x.font = gre(pg); const w2 = x.measureText(cg).width + 48, inv = cor1 === BEG || (cor1 === SAL && C.f === BEG) ? CHU : BEG; ret(x, ex + 16, y1 - 8, w2, 70, 8, inv); x.fillStyle = inv === BEG ? CHU : BEG; escr(x, cg, ex + 40, y1 + 42); }
+    x.translate(ex, y1); x.rotate(-.018); ret(x, 0, -hh, ww, hh, 10, cor1); const sw = simbolo(x, 26, -hh + 25, px * CAP, c1); x.fillStyle = c1; x.font = ser(px); escr(x, n, 26 + sw + 20, -25); x.restore();
+  }
+  if (can.aovivo){
+    const px = 44, aceso = t == null || Math.floor(t * 1.6) % 2 === 0, ca = cheia ? SAL : SAL; x.font = gre(px); const w = x.measureText('AO VIVO').width + 98;
+    ret(x, ax, ay, w, 76, 12, ca); x.fillStyle = CHU; if (aceso){ x.beginPath(); x.arc(ax + 38, ay + 38, 13, 0, 7); x.fill(); } escr(x, 'AO VIVO', ax + 66, ay + 56);
+  }
+  // Vinheta: abre chapada com a marca e sobe.
+  if (can.vinheta && t != null && t < 1.55){
+    const sobe = ease((t - 1.1) / .42) * H, p = ease(t / .35); x.save(); x.translate(0, -sobe); x.fillStyle = C.d; x.fillRect(0, 60, W, H); x.fillStyle = C.f; x.fillRect(0, 0, W, H);
+    x.save(); x.beginPath(); x.rect(0, 830, W, 260); x.clip(); x.translate(0, (1 - p) * 220); assina(x, W / 2, 920, 62, C.t, C.d, C.dt, 'meio'); x.restore(); x.restore();
+  }
+  x.restore();
+}
+// O que se mexe precisa ser redesenhado a cada quadro.
+const tvMexe = t => temFrase('letreiro') || (can.vinheta && t < 1.6) || ((can.nome || temFrase('manchete')) && t < 1.1);
+
+async function ligaKit(){
+  const b = s => { const a = atob(s), u = new Uint8Array(a.length); for (let i = 0; i < u.length; i++) u[i] = a.charCodeAt(i); return u.buffer; };
+  const im = (k, u) => new Promise(ok => { const i = new Image(); i.onload = () => { can.imgs[k] = i; ok(); }; i.onerror = ok; i.src = u; });
+  await Promise.all([
+    ...[['MDD Serrif', KIT.serrif, '400'], ['MDD Greed', KIT.greed, '700']].map(async ([n, d, w]) => document.fonts.add(await new FontFace(n, b(d), {weight: w}).load())),
+    im('visor', KIT.visor)]);
+  { const x = document.createElement('canvas').getContext('2d'); x.font = ser(1000); CAP = x.measureText('H').actualBoundingBoxAscent / 1000 || .7; }
+  can.pronto = true;
+}
+
 const SOMBRAS = [[.16, 10, 1], [.38, 3, 1]];
 const TOPO = 60, FUNDO = 1890;
 let base = BASE, cor = '#ffffff';
@@ -204,6 +438,11 @@ const FORCA = Float32Array.from({length:256}, (_, v) => { const l = v / 255; ret
 
 function caixa(){
   const iw = video ? video.videoWidth : foto.naturalWidth, ih = video ? video.videoHeight : foto.naturalHeight;
+  if (can.on){
+    const J = janela() || {x: 0, y: 0, w: W, h: H}, e = Math.max(J.w / iw, J.h / ih) * zoom, w = iw * e, h = ih * e, sx = (w - J.w) / 2, sy = (h - J.h) / 2;
+    px = Math.max(-sx, Math.min(sx, px)); py = Math.max(-sy, Math.min(sy, py));
+    return {x: J.x + (J.w - w) / 2 + px, y: J.y + (J.h - h) / 2 + py, w, h, Y: J.y, bh: J.h};
+  }
   const bh = horizontal ? Math.min(H, Math.round(Math.min(ih / iw, .75) * W)) : H;   // vertical: tela toda; horizontal: faixa deitada (até 4:3)
   const e = Math.max(W / iw, bh / ih) * zoom, w = iw * e, h = ih * e;
   const sx = (w - W) / 2, sy = (h - bh) / 2, Y = Math.round((H - bh) / 2);
@@ -231,9 +470,9 @@ function desenha(tratar){
   if (flash) flashFoto(foto, {x, y, w, h, Y, bh});
   if (tratar) trata(X, Y, w2, h2);
   if (tratar && cam) linhas(ctx, Y, bh);
-  cantos(ctx, Y, bh);
+  if (!can.on) cantos(ctx, Y, bh);
   fundo.getContext('2d').drawImage(c, 0, 0);
-  if (tratar) sugere(Y, bh);
+  if (tratar && !can.on) sugere(Y, bh);
   if (tratar && outra) fazPip();
   carimbo();
 }
@@ -250,7 +489,7 @@ function fazPip(){
 }
 function quadrinho(){
   const m = marcas.dupla, w = m.w, h = w * 4 / 3, x = m.x - w / 2, y = m.y - h / 2, r = Math.max(22, w * .12);
-  ctx.save(); ctx.beginPath(); ctx.roundRect(x - 5, y - 5, w + 10, h + 10, r + 5); ctx.fillStyle = '#000'; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x - 5, y - 5, w + 10, h + 10, r + 5); ctx.fillStyle = can.on ? TEMAS[can.cor].f : '#000'; ctx.fill();
   ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(pip, x, y, w, h); ctx.restore();
 }
 // Toque no quadrinho: troca quem é a foto grande.
@@ -328,6 +567,7 @@ function carimbo(){
 // Sombra clara quando o desenho é escuro, escura no resto.
 const sombraDe = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] < 70 ? '255,255,255' : '0,0,0'; };
 function texto(ctx){
+  if (can.on) return pintaTV(ctx, video ? video.currentTime : null);
   for (const k in marcas) if (marcas[k].on && k !== 'dupla') logo(ctx, marcas[k]);
   const s = sombraDe(cor), k = CORPO / 1000, hora = escreve(horaTxt(quando)), tv = escreve('MICHEL ✱ TV');
   ctx.save(); ctx.fillStyle = cor;
@@ -373,7 +613,7 @@ function pronto(soTexto){
 function mostra(i){
   foto = i; px = py = 0; zoom = 1; horizontal = false; $('cabe').setAttribute('aria-pressed', false); quando = new Date();
   $('hora').value = String(quando.getHours()).padStart(2,'0') + ':' + String(quando.getMinutes()).padStart(2,'0');
-  $('vazio').hidden = true; c.hidden = $('cores').hidden = $('ajustes').hidden = $('logos').hidden = $('barra').hidden = false; $('g').hidden = true;
+  $('vazio').hidden = true; c.hidden = false; $('g').hidden = true; linhasUI(true);
   pronto();
 }
 function abre(f){
@@ -392,7 +632,7 @@ function abre(f){
 
 let escolhendo = false, compartilhando = false, saiu = false;
 const escolhe = id => { escolhendo = true; $(id).click(); };
-$('vazio').onclick = $('camera').onclick = () => escolhe('fCam');
+$('vazio').onclick = $('camera').onclick = () => can.on && nativo ? abreDupla('uma') : escolhe('fCam');
 $('filmar').onclick = () => escolhe('fVid');
 $('galeria').onclick = () => escolhe('fGal');
 $('fLogo').oncancel = () => { escolhendo = false; };
@@ -405,6 +645,7 @@ for (const id of ['fCam','fVid','fGal']) {
 addEventListener('pointerdown', () => { escolhendo = false; }, true);
 
 function poeDupla(a, b, x, y, w){
+  if (can.on) ({x, y, w} = mapa2(x, y, w, null, janela()));
   outra = b; Object.assign(marcas.dupla, {x, y, w, on: true}); mostra(a); dica('Toque no quadrinho para trocar. Arraste ou use dois dedos.'); setTimeout(() => { if (!ini) dica(); }, 2600);
 }
 // Câmera dupla. O iPhone só deixa um app da web usar uma câmera por vez: tira a primeira, vira e tira a segunda.
@@ -442,6 +683,7 @@ if (nativo){
     foto(a){ abre(new File([deB64(a, 'image/jpeg')], 'dupla.jpg', {type: 'image/jpeg'})); },
     parte(s){ partes.push(deB64(s, 'video/mp4')); },
     video(){ const f = new File(partes, 'dupla.mp4', {type: 'video/mp4'}); partes = []; abre(f); },
+    moldura(k){ if (MOLDURAS[k]) mudaMoldura(k); },
     falha(t){ partes = []; aviso(t); }
   };
 }
@@ -453,15 +695,19 @@ async function compartilhaNativo(){
   }
   nativo.postMessage({acao: 'compartilha', nome: arquivo.name});
 }
-async function abreDupla(){
+async function abreDupla(forma){
   if (rec) return;
-  if (nativo){ aviso(''); if (video) video.pause(); nativo.postMessage({acao: 'dupla'}); return; }
+  if (nativo){
+    aviso(''); if (video) video.pause();
+    const m = {acao: 'dupla'}; if (can.on) Object.assign(m, {forma: forma === 'uma' ? 'uma' : 'duas', atual: can.moldura, capas: capasNativas()});
+    nativo.postMessage(m); return;
+  }
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ aviso('Este navegador não abre a câmera dupla. Use o Safari do iPhone.'); return; }
   aviso(''); if (video) video.pause();
   fechaCam(); $('dupla').hidden = false; $('dTxt').textContent = 'Abrindo a câmera…';
   try { if (!await ligaCam(lado)) return; $('dTxt').textContent = ''; $('clica').disabled = $('dVira').disabled = false; } catch (e) { camFalhou(e); }
 }
-$('duas').onclick = abreDupla;
+$('duas').onclick = () => abreDupla();
 $('dSai').onclick = () => { fechaCam(); if (video) video.play().catch(() => {}); };
 $('dVira').onclick = () => { lado = lado === 'user' ? 'environment' : 'user'; abreDupla(); };
 $('clica').onclick = async () => {
@@ -490,7 +736,7 @@ function zera(){
   document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fx === fx));
   $('cabe').setAttribute('aria-pressed', false); $('daFoto').replaceChildren(); marca(); dica(); aviso('');
   $('postar').disabled = true; $('vazio').hidden = false;
-  c.hidden = $('g').hidden = $('cores').hidden = $('ajustes').hidden = $('logos').hidden = $('barra').hidden = true;
+  c.hidden = $('g').hidden = true; linhasUI(false); $('tvTextos').hidden = true;
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){ saiu = !escolhendo; return; }
@@ -585,6 +831,91 @@ function guardaLogo(f){
 }
 try { const d = localStorage.getItem('meuLogo'); if (d) carregaLogo(d); } catch (e) {}
 
+// Canal: Michel TV ou Manual de Donos TV. A mesma foto ou vídeo continua aberta na troca.
+const linhasUI = v => { $('ajustes').hidden = $('barra').hidden = !v; $('cores').hidden = $('logos').hidden = !v || can.on; $('tvMold').hidden = $('tvPecas').hidden = !can.on; if (can.on) miniaturas(); };
+const aff = J => { J = J || {x: 0, y: 0, w: W, h: H}; return {s: Math.max(J.w / W, J.h / H), cx: J.x + J.w / 2, cy: J.y + J.h / 2, J}; };
+function mapa2(x, y, w, de, para){
+  const a = aff(de), b = aff(para), J = can.on && can.moldura === 'reticula' ? {x: 120, y: 510, w: 840, h: 960} : b.J, f = b.s / a.s;
+  w = Math.min(w * f, J.w * .6, J.h * .45); const h = w * 4 / 3, g = 30;
+  x = b.cx + (x - a.cx) * f; y = b.cy + (y - a.cy) * f;
+  return {w, x: Math.max(J.x + g + w / 2, Math.min(J.x + J.w - g - w / 2, x)), y: Math.max(J.y + g + h / 2, Math.min(J.y + J.h - g - h / 2, y))};
+}
+function mudaMoldura(k){
+  const de = can.on ? janela() : null; can.moldura = k; const d = marcas.dupla;
+  if (outra) Object.assign(d, mapa2(d.x, d.y, d.w, de, janela()));
+  px = py = 0; zoom = 1; tvMarca(); if (foto || video) pronto(); else ensaio();
+}
+const pecaMuda = () => { tvMarca(); if (foto || video) pronto(); else ensaio(); clearTimeout(pecaMuda.t); pecaMuda.t = setTimeout(miniaturas, 120); };
+// Antes de gravar: a moldura escolhida, montada, com o lugar da imagem vazio.
+function ensaio(){ if (!can.on || !can.pronto) return; const x = $('cSimb').getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); x.fillStyle = '#3f3f3f'; x.fillRect(0, 0, W, H); x.drawImage(pintada(), 0, 0); }
+function tvMarca(){
+  document.querySelectorAll('[data-mold]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mold === can.moldura));
+  document.querySelectorAll('[data-tcor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tcor === can.cor));
+  document.querySelectorAll('[data-peca]').forEach(b => { const k = b.dataset.peca; b.setAttribute('aria-pressed', !!(can[k] && (k === 'aovivo' || k === 'vinheta' || can.txt[k].trim()))); });
+  document.querySelector('[data-peca=vinheta]').hidden = !!foto && !video;
+}
+// Miniatura de cada moldura com a própria imagem dele.
+function cadaMoldura(f){ const a = can.moldura; try { for (const k in MOLDURAS){ can.moldura = k; f(k); } } finally { can.moldura = a; } }
+function miniaturas(){
+  if (!can.on || !can.pronto) return; if (!(foto || video)) ensaio();
+  const src = foto || video, guarda = [px, py, zoom];
+  cadaMoldura(k => {
+    const t = document.querySelector(`[data-mold=${k}] canvas`), x = t.getContext('2d'); px = py = 0; zoom = 1; const b = src && caixa();
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = src ? '#000' : '#3f3f3f'; x.fillRect(0, 0, t.width, t.height); x.setTransform(t.width / W, 0, 0, t.height / H, 0, 0); x.imageSmoothingQuality = 'high';
+    if (src) try { x.drawImage(src, b.x, b.y, b.w, b.h); } catch (e) {}
+    x.drawImage(pintada(), 0, 0);
+  });
+  [px, py, zoom] = guarda;
+}
+const tela3 = document.createElement('canvas'); tela3.width = W; tela3.height = H;
+function pintada(){ const x = tela3.getContext('2d'); x.clearRect(0, 0, W, H); const a = can.aovivo; pintaTV(x, null); return tela3; }
+// As molduras vão para a câmera do iPhone: ele já grava vendo, e passa o dedo para trocar.
+function capasNativas(){
+  const t = document.createElement('canvas'), l = []; t.width = 720; t.height = 1280; const x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; if (!quando || !(foto || video)) quando = new Date();
+  cadaMoldura(k => { const p = pintada(), J = janela() || {x: 0, y: 0, w: W, h: H}; x.clearRect(0, 0, 720, 1280); x.drawImage(p, 0, 0, 720, 1280); l.push({id: k, nome: MOLDURAS[k], j: [J.x, J.y, J.w, J.h], b64: t.toDataURL('image/png').split(',')[1]}); });
+  return l;
+}
+function setCanal(mdd){
+  if (rec) return;
+  can.on = !!mdd && can.pronto; document.body.classList.toggle('mdd', can.on); $('canais').hidden = true;
+  alvo = null; for (const k in marcas) if (k !== 'dupla') marcas[k].on = false; selo();
+  if (can.on){ cam = false; if (fx === 'pb') fx = 'grao'; if (horizontal){ horizontal = false; } }
+  px = py = 0; zoom = 1; $('rec').setAttribute('aria-pressed', cam); $('cabe').setAttribute('aria-pressed', horizontal);
+  document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fx === fx));
+  $('rotVazio').textContent = can.on ? 'Gravar' : 'Tirar foto'; $('camera').textContent = can.on ? 'Câmera' : 'Foto'; $('filmar').hidden = can.on && !!nativo;
+  document.title = can.on ? 'Manual de Donos TV' : 'Michel TV'; $('postar').style.background = '';
+  if (outra){ const d = marcas.dupla; Object.assign(d, can.on ? mapa2(d.x, d.y, d.w, null, janela()) : {}); d.on = true; }
+  linhasUI(!!(foto || video)); tvMarca(); if (foto || video) pronto();
+}
+$('tvMold').onclick = e => { const b = e.target.closest('[data-mold]'); if (b && !rec){ mudaMoldura(b.dataset.mold); b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); } };
+$('tvPecas').onclick = e => {
+  if (rec) return;
+  const c = e.target.closest('[data-tcor]'); if (c){ can.cor = c.dataset.tcor; return pecaMuda(); }
+  const p = e.target.closest('[data-peca]'); if (!p) return; const k = p.dataset.peca;
+  if (k === 'textos') return abreTextos();
+  can[k] = !can[k]; if (can[k] && can.txt[k] !== undefined && !can.txt[k].trim()) return abreTextos(k);
+  if (k === 'vinheta' && can[k] && video) video.currentTime = 0;
+  pecaMuda();
+};
+function abreTextos(foco){ for (const k in can.txt) $('tx-' + k).value = can.txt[k]; $('tvTextos').hidden = false; if (foco) $('tx-' + foco).focus(); }
+$('txOk').onclick = () => {
+  for (const k in can.txt){ const v = $('tx-' + k).value.trim(); if (v && v !== can.txt[k] && can[k] !== undefined) can[k] = true; can.txt[k] = v; }
+  for (const k of ['nome', 'manchete', 'letreiro']) if (!can.txt[k]) can[k] = false;
+  if (can.txt.cargo && can.txt.nome && document.activeElement === $('tx-cargo')) can.nome = true;
+  try { localStorage.setItem('tvTextos', JSON.stringify(can.txt)); } catch (e) {}
+  if (document.activeElement) document.activeElement.blur(); $('tvTextos').hidden = true; pecaMuda();
+};
+if (KIT){
+  for (const k in MOLDURAS){ const b = document.createElement('button'), t = document.createElement('canvas'), s = document.createElement('span'); b.className = 'mold'; b.dataset.mold = k; t.width = 108; t.height = 192; s.textContent = MOLDURAS[k]; b.append(t, s); $('tvMold').append(b); }
+  const cs = $('tvPecas'), pr = cs.firstChild;
+  for (const k in TEMAS){ const b = document.createElement('button'); b.className = 'cor'; b.dataset.tcor = k; b.setAttribute('aria-label', TEMAS[k].nome); b.style.setProperty('--c', TEMAS[k].f); b.append(document.createElement('i')); cs.insertBefore(b, pr); }
+  const pinta = (id, w, h, f) => { const t = $(id); t.width = w; t.height = h; const x = t.getContext('2d'); f(x); };
+  $('canal').hidden = false; $('canais').hidden = false; $('canal').onclick = () => { if (!rec) $('canais').hidden = false; };
+  pinta('cMichel', 760, 100, x => { const d = escreve('MICHEL ✱ TV'), k = 700 / d.w; x.fillStyle = '#fff'; x.setTransform(k, 0, 0, k, 30, 84); x.fill(d.p); });
+  $('irMichel').onclick = () => setCanal(false); $('irMDD').onclick = () => { if (can.pronto) setCanal(true); };
+  ligaKit().then(() => { pinta('cMDD', 1000, 160, x => assina(x, 500, 50, 60, CHU, CHU, BEG, 'meio')); $('cSimb').width = 540; $('cSimb').height = 960; });
+}
+
 // Arrastar: pegou na linha, move a linha; fora dela, move o corte da foto.
 let ini = null;
 const dica = t => { $('dica').textContent = t || ''; $('dica').hidden = !t; };
@@ -601,7 +932,7 @@ tela.onpointerdown = e => {
   const q = tela.getBoundingClientRect(), k = 1 / Math.min(q.width / W, q.height / H);   // px da tela -> px da imagem
   const y = (e.clientY - q.top - (q.height - H / k) / 2) * k, x = (e.clientX - q.left - (q.width - W / k) / 2) * k;
   const perto = k => { const m = marcas[k], h = m.h0 * m.w / m.w0; return m.on && Math.abs(x - m.x) < Math.max(m.w / 2, 60) + 24 && Math.abs(y - m.y) < Math.max(h / 2, 34) + 10; };
-  const naLinha = Math.abs(y - (base - 11)) < 80;
+  const naLinha = !can.on && Math.abs(y - (base - 11)) < 80;
   let l = Object.keys(marcas).reverse().find(perto);
   if (l && naLinha && Math.abs(y - (base - 11)) < Math.abs(y - marcas[l].y)) l = null;            // linha e logo coladas: vale a mais perto
   ini = {id: e.pointerId, x: e.clientX, y: e.clientY, k, px, py, base, logo: l || null, lx: l && marcas[l].x, ly: l && marcas[l].y, linha: !l && naLinha, mexeu: false};
@@ -756,10 +1087,10 @@ function ligaGL(){
 function quadro(){
   if (!video || !gl || video.readyState < 2) return;
   const {x, y, w, h, Y, bh} = caixa(), s = video.currentTime, aceso = Math.floor(s * 2) % 2 === 0;
-  const chave = cam ? Math.floor(s) + '|' + aceso : '';
+  const chave = can.on ? (tvMexe(s) ? s + '' : can.aovivo ? Math.floor(s * 1.6) % 2 + 'v' : 'p') : cam ? Math.floor(s) + '|' + aceso : '';
   if (sobSuja || chave !== sobChave){
     sobSuja = false; sobChave = chave;
-    sx2.clearRect(0, 0, W, H); cantos(sx2, Y, bh); if (cam) visor(sx2, s, aceso); texto(sx2);
+    sx2.clearRect(0, 0, W, H); if (!can.on) cantos(sx2, Y, bh); if (cam) visor(sx2, s, aceso); texto(sx2);
     gl.activeTexture(gl.TEXTURE2); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sob);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -776,6 +1107,7 @@ function quadro(){
     catch (e) { if (!rec) return semFlash('O flash não funcionou neste aparelho.'); }
   }
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (pedeCores && can.on) pedeCores = false;
   if (pedeCores){ pedeCores = false; fundo.getContext('2d').drawImage(g, 0, 0); sugere(Y, bh); }
   if (rec) rec.andamento();
 }
@@ -919,7 +1251,7 @@ function abreVideo(f){
     if (minha !== vez) return fora();
     video = v; foto = null; px = py = 0; zoom = 1; horizontal = false; $('cabe').setAttribute('aria-pressed', false); quando = new Date();
     $('hora').value = String(quando.getHours()).padStart(2,'0') + ':' + String(quando.getMinutes()).padStart(2,'0');
-    $('vazio').hidden = c.hidden = true; g.hidden = $('cores').hidden = $('ajustes').hidden = $('logos').hidden = $('barra').hidden = false;
+    $('vazio').hidden = c.hidden = true; g.hidden = false; linhasUI(true);
     if (Math.min(v.videoWidth, v.videoHeight) < 1000) aviso(`Esse vídeo chegou em ${Math.min(v.videoWidth, v.videoHeight)}p. Para ficar mais nítido, filme na Câmera do iPhone e escolha em Galeria.`);
     if (v.duration > LIMITE) aviso('Story aceita até 60 segundos: vou usar só o começo.');
     laco(v); pronto();
