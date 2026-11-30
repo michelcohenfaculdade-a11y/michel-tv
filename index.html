@@ -66,6 +66,9 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 #tvTextos label{font-size:14px;color:#c9c9c9;display:flex;flex-direction:column;gap:6px}
 #tvTextos input{font-size:17px;padding:13px 14px;border-radius:12px;border:0;background:#222;color:#fff}
 #tvTextos .b{flex:none;margin-top:6px}
+#tvLeg{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#0c0c0c;border-radius:20px 20px 0 0;display:flex;flex-direction:column;gap:10px;padding:16px 14px max(16px,env(safe-area-inset-bottom))}
+#tvLeg textarea{height:24vh;font:17px/1.5 -apple-system,sans-serif;padding:12px 14px;border-radius:12px;border:0;background:#222;color:#fff;resize:none}
+#tvLeg p{margin:0;font-size:13px;color:#a8a8a8}#tvLeg .b{min-height:42px;font-size:14px}
 #dupla{position:fixed;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;align-items:center;gap:14px;padding:max(8px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))}
 #dupla .quadro{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;container-type:size}
 #dupla .moldura{position:relative;height:min(100cqh,177.78cqw);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#141414}
@@ -111,7 +114,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
   <label class="cor" id="outra" style="--c:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)"><i></i><input type="color" id="livre" value="#ffffff" aria-label="Outra cor"></label>
 </div>
 <div class="linha rola" id="tvMold" hidden></div>
-<div class="linha rola" id="tvPecas" hidden><button class="b" data-peca="aovivo" aria-pressed="false">Ao vivo</button><button class="b" data-peca="nome" aria-pressed="false">Nome</button><button class="b" data-peca="manchete" aria-pressed="false">Manchete</button><button class="b" data-peca="letreiro" aria-pressed="false">Letreiro</button><button class="b" data-peca="vinheta" aria-pressed="false" hidden>Vinheta</button><button class="b" data-peca="textos">Textos</button></div>
+<div class="linha rola" id="tvPecas" hidden><button class="b" data-peca="legenda" aria-pressed="false" hidden>Legendar</button><button class="b" data-peca="nome" aria-pressed="false">Nome</button><button class="b" data-peca="link" aria-pressed="false">Link</button><button class="b" data-peca="abertura" aria-pressed="false" hidden>Abertura</button><button class="b" data-peca="textos">Textos</button></div>
 <div class="linha" id="logos" hidden>
   <button class="b" data-logo="mdd" aria-pressed="false" aria-label="Manual de Donos">Manual</button>
   <button class="b" data-logo="fit" aria-pressed="false">Fitfeed</button>
@@ -133,14 +136,19 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 
 <div id="canais" role="dialog" aria-label="Escolha o canal" hidden>
   <button id="irMichel" aria-label="Michel TV"><canvas id="cMichel"></canvas></button>
-  <button id="irMDD" aria-label="Manual de Donos TV"><canvas id="cMDD"></canvas></button>
+  <button id="irMDD" aria-label="Manual de Donos"><canvas id="cMDD"></canvas></button>
 </div>
 <div id="tvTextos" role="dialog" aria-label="Textos" hidden>
   <label>Nome<input id="tx-nome" maxlength="40" autocomplete="off" autocapitalize="words"></label>
   <label>Embaixo do nome<input id="tx-cargo" maxlength="60" autocomplete="off"></label>
-  <label>Manchete<input id="tx-manchete" maxlength="80" autocomplete="off"></label>
-  <label>Letreiro que corre<input id="tx-letreiro" maxlength="160" autocomplete="off"></label>
   <button class="b post" id="txOk">Pronto</button>
+</div>
+<div id="tvLeg" role="dialog" aria-label="Legenda" hidden>
+  
+  <div class="linha" id="legPos"><button class="b" data-pos="cima">Em cima</button><button class="b" data-pos="meio">No meio</button><button class="b" data-pos="baixo">Embaixo</button></div>
+  <textarea id="legTxt" spellcheck="true" aria-label="Texto da legenda"></textarea>
+  <p>Cada linha é uma legenda.</p>
+  <div class="linha" style="max-width:none"><button class="b" id="legTira">Tirar legenda</button><button class="b post" id="legOk">Pronto</button></div>
 </div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fVid" accept="video/*" capture="environment" hidden>
@@ -200,8 +208,7 @@ const KIT = window.MDD_KIT || null;
 const SAL = '#fd4434', BOR = '#3a080c', BEG = '#fff1df', CHU = '#212121';
 // f: fundo · t: texto · d: tarja · dt: texto da tarja
 const TEMAS = {
-  salmao: {f: SAL, t: CHU, d: CHU, dt: BEG, nome: 'Salmão'}, bordo: {f: BOR, t: BEG, d: SAL, dt: BOR, nome: 'Bordô'},
-  bege: {f: BEG, t: CHU, d: SAL, dt: CHU, nome: 'Bege'}, chumbo: {f: CHU, t: BEG, d: SAL, dt: CHU, nome: 'Chumbo'}
+  salmao: {f: SAL, t: CHU, d: CHU, dt: BEG, nome: 'Salmão'}, bordo: {f: BOR, t: BEG, d: SAL, dt: BOR, nome: 'Bordô'}
 };
 const SIMB = new Path2D('M395.79,333.52l235.56,87.12-72.82,126.14-193.23-160.45c-8.41-6.99-20.98.27-19.13,11.05l42.33,247.57h-145.64l42.33-247.57c1.84-10.78-10.72-18.03-19.13-11.05l-193.23,160.45L0,420.64l235.56-87.12c10.26-3.79,10.26-18.3,0-22.09L0,224.31l72.84-126.12,193.23,160.43c8.41,6.99,20.98-.27,19.13-11.05L242.87,0h145.64l-42.34,247.57c-1.84,10.78,10.72,18.03,19.13,11.05l193.23-160.43,72.82,126.12-235.56,87.12c-10.26,3.79-10.26,18.3,0,22.09Z');
 const PLOGO = new Path2D(LOGOS.mdd[2]);
@@ -210,184 +217,180 @@ let CAP = .7;
 const ser = px => `400 ${px}px "MDD Serrif"`, gre = px => `700 ${px}px "MDD Greed"`;
 function escr(x, s, a, y, k){
   x.fillText(s, a, y); if (!x.font.includes('Serrif')) return;
-  x.save(); x.lineJoin = 'round'; x.lineWidth = parseFloat(/([\d.]+)px/.exec(x.font)[1]) * (k || .048); x.strokeStyle = x.fillStyle; x.strokeText(s, a, y); x.restore();
+  x.save(); x.lineJoin = 'round'; x.lineWidth = parseFloat(/([\d.]+)px/.exec(x.font)[1]) * (k || .036); x.strokeStyle = x.fillStyle; x.strokeText(s, a, y); x.restore();
 }
-const can = {on: false, pronto: false, moldura: 'ar', cor: 'salmao', aovivo: false, nome: false, manchete: false, letreiro: false, vinheta: false,
-  txt: {nome: 'Michel Cohen', cargo: 'Manual de Donos', manchete: '', letreiro: ''}, imgs: {}, visor: {}};
-try { Object.assign(can.txt, JSON.parse(localStorage.getItem('tvTextos') || '{}')); } catch (e) {}
-
-const MOLDURAS = {ar: 'No ar', visor: 'Visor', jornal: 'Jornal', reticula: 'Retícula', quadro: 'Quadro', relogio: 'Relógio', estudio: 'Estúdio', grade: 'Grade'};
-const tema = () => TEMAS[can.cor];
-const temFrase = k => can[k] && can.txt[k].trim();
-
-// Texto que encolhe até caber.
-function cabeTxt(x, s, fonte, px, max){ x.font = fonte(px); const w = x.measureText(s).width; if (w > max){ px = Math.floor(px * max / w); x.font = fonte(px); } return px; }
-function linhasDe(x, s, max){
-  const l = []; let a = '';
-  for (const p of s.split(/\s+/)){ const b = a ? a + ' ' + p : p; if (a && x.measureText(b).width > max){ l.push(a); a = p; } else a = b; }
-  if (a) l.push(a); return l;
-}
-// Manchete em Magno: o maior corpo que cabe em até n linhas.
-function manchete(x, s, max, n, maior, menor){
-  for (let px = maior; px >= menor; px -= 6){ x.font = ser(px); const l = linhasDe(x, s, max); if (l.length <= n && l.every(v => x.measureText(v).width <= max)) return {px, l}; }
-  x.font = ser(menor); return {px: menor, l: linhasDe(x, s, max).slice(0, n)};
-}
-const ret = (x, a, b, w, h, r, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, w, h, r); x.fill(); };
-function simbolo(x, a, b, h, c){ x.save(); x.fillStyle = c; x.translate(a, b); x.scale(h / 644.94, h / 644.94); x.fill(SIMB); x.restore(); return h * 631.36 / 644.94; }
-
-// Assinatura do canal: logotipo oficial e TV na mesma linha, na mesma Serrif e na mesma cor. y = topo da letra.
-function larguraAssina(x, h){ x.font = ser(h / CAP); return h * 12.06 + x.measureText('TV').width; }
-function assina(x, a, y, h, cor, tarja, corTV, lado){
-  const w = larguraAssina(x, h), x0 = lado === 'meio' ? a - w / 2 : lado === 'fim' ? a - w : a, k = h / 98.69;
-  x.save(); x.fillStyle = cor; x.save(); x.translate(x0, y); x.scale(k, k); x.fill(PLOGO); x.restore();
-  x.font = ser(h / CAP); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; escr(x, 'TV', x0 + h * 12.06, y + h, .02); x.restore();
-  return w;
-}
-// Selo de emissora: a assinatura dentro de uma tarja chapada, para ler em cima de qualquer imagem.
-function seloTV(x, a, y, h, C){ const w = larguraAssina(x, h) + h * 1.35; x.save(); x.translate(a, y); x.rotate(-.01); ret(x, 0, 0, w, h * 2.5, 12, C.f); assina(x, h * .75, h * .75, h, C.t, C.d, C.dt); x.restore(); }
-function seloHora(x, s, a, y, h, C){ x.font = ser(h * 1.05 / CAP); const w = x.measureText(s).width + h * 1.2; x.save(); x.translate(a - w, y); x.rotate(.012); ret(x, 0, 0, w, h * 2.5, 12, C.d); x.fillStyle = C.dt; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; escr(x, s, h * .6, h * 1.78); x.restore(); }
-function relogioTxt(x, s, a, y, h, cor, lado){ x.save(); x.fillStyle = cor; x.font = ser(h / CAP); x.textAlign = lado || 'left'; x.textBaseline = 'alphabetic'; escr(x, s, a, y + h); x.restore(); }
-
-// Onde a imagem aparece em cada moldura (null = tela toda).
-function janela(){
-  switch (can.moldura){
-    case 'jornal': return {x: 0, y: 0, w: W, h: alturaJornal()};
-    case 'quadro': return {x: 66, y: 340, w: 948, h: 1220, r: 18};
-    case 'relogio': return {x: 66, y: 700, w: 948, h: 1028, r: 18};
-    case 'estudio': return {x: 66, y: temFrase('manchete') ? 720 : 360, w: 948, h: temFrase('manchete') ? 1008 : 1368, r: 18};
-    case 'grade': return {x: 108, y: 487, w: 864, h: 944};
-  }
-  return null;
-}
-const alturaJornal = () => (temFrase('manchete') ? 1210 : 1490) - (temFrase('letreiro') ? 70 : 0);
+const can = {on: false, pronto: false, moldura: 'limpa', cor: 'salmao', nome: false, abertura: false, legenda: false, link: false,
+  txt: {nome: 'Michel Cohen', cargo: 'Manual de Donos'}, leg: {blocos: [], pos: 'baixo'}, lum: null};
+try { Object.assign(can.txt, JSON.parse(localStorage.getItem('tvTextos') || '{}')); delete can.txt.link; delete can.txt.frase; Object.assign(can.leg, JSON.parse(localStorage.getItem('tvLeg') || '{}'), {blocos: []}); } catch (e) {}
+const MOLDURAS = {limpa: 'Limpa', lombada: 'Lombada', reticula: 'Retícula'};
+const tema = () => TEMAS[can.cor] || TEMAS.salmao;
+const janela = () => null;                                  // a imagem é sempre a tela inteira
 const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
+const limpa = w => w.replace(/[*.,;:…]+$/g, '').replace(/^[*"“]+|[*"”]+$/g, '');
 
-// Meio-tom de asteriscos: chapado nas bordas, some em cima da imagem. Grade reta, asterisco oficial.
+// Sombra curta e macia, só para a letra aparecer em cima de qualquer imagem.
+function solta(x, cor, f){
+  const claro = cor === BEG; x.save(); x.fillStyle = cor;
+  x.shadowColor = claro ? 'rgba(0,0,0,.5)' : 'rgba(255,241,223,.4)'; x.shadowBlur = 26; f(); x.restore();
+}
+// A tinta segue a imagem: bege no escuro, bordô no claro. Lida uma vez por imagem, para não piscar.
+function leLuz(src, b){
+  const t = document.createElement('canvas'); t.width = 27; t.height = 48; const x = t.getContext('2d', {willReadFrequently: true}), k = 27 / W;
+  try { x.drawImage(src, b.x * k, b.y * k, b.w * k, b.h * k); can.lum = x.getImageData(0, 0, 27, 48).data; } catch (e) { can.lum = null; }
+}
+function tinta(a, y, w, h){
+  if (!can.lum) return BEG; let s = 0, n = 0;
+  for (let j = Math.max(0, y / 40 | 0); j < Math.min(48, (y + h) / 40); j++) for (let i = Math.max(0, a / 40 | 0); i < Math.min(27, (a + w) / 40); i++){ const p = (j * 27 + i) * 4; s += .2126 * can.lum[p] + .7152 * can.lum[p+1] + .0722 * can.lum[p+2]; n++; }
+  return n && s / n > 172 ? BOR : BEG;
+}
+// Logotipo oficial, uma cor. y = topo da letra, h = altura da letra.
+const larguraLogo = h => h * 12.06 - h * .3;
+function logoMDD(x, a, y, h, cor){ const k = h / 98.69; x.save(); x.fillStyle = cor; x.translate(a, y); x.scale(k, k); x.fill(PLOGO); x.restore(); }
+function emPe(x, cx, cy, f){ x.save(); x.translate(cx, cy); x.rotate(-Math.PI / 2); f(); x.restore(); }
+const hm = () => horaTxt(quando || new Date());
+
+// Retícula de asteriscos só na beirada.
 let reticulaPronta = {};
 function reticula(x, cor){
   if (!reticulaPronta[cor]){
-    const t = document.createElement('canvas'); t.width = W; t.height = H; const z = t.getContext('2d'), p = 24; z.fillStyle = cor;
+    const t = document.createElement('canvas'); t.width = W; t.height = H; const z = t.getContext('2d'), p = 15, fundo = 62; z.fillStyle = cor;
     for (let cy = p / 2; cy < H; cy += p) for (let cx = p / 2; cx < W; cx += p){
-      const cima = 1 - (cy - 300) / 330, baixo = 1 - (1640 - cy) / 400, l = 1 - (Math.min(cx, W - cx) - 6) / 120;
-      const f = Math.min(1, Math.max(cima, baixo, l, 0) ); if (f < .04) continue;
-      if (f >= 1){ z.fillRect(cx - p / 2, cy - p / 2, p, p); continue; }
-      const s = p * 1.95 * Math.pow(f, .8); z.save(); z.beginPath(); z.rect(cx - p / 2, cy - p / 2, p, p); z.clip(); z.translate(cx - s * .49, cy - s / 2); z.scale(s / 644.94, s / 644.94); z.fill(SIMB); z.restore();
+      const d = Math.min(cx, W - cx, cy, H - cy), f = Math.pow(Math.max(0, 1 - d / fundo), 1.25); if (f < .05) continue;
+      const s = p * 1.75 * f; z.save(); z.translate(cx - s * .49, cy - s / 2); z.scale(s / 644.94, s / 644.94); z.fill(SIMB); z.restore();
     }
     reticulaPronta[cor] = t;
   }
   x.drawImage(reticulaPronta[cor], 0, 0);
 }
-// Linhas da grade de story da Artefato, na cor pedida.
-function linhasGrade(x, cor, op){
-  const im = can.imgs.visor; if (!im) return;
-  if (!can.visor[cor]){ const t = document.createElement('canvas'); t.width = W; t.height = H; const z = t.getContext('2d'); z.drawImage(im, 0, 0); z.drawImage(im, 0, 0); z.globalCompositeOperation = 'source-in'; z.fillStyle = cor; z.fillRect(0, 0, W, H); can.visor[cor] = t; }
-  x.save(); x.globalAlpha = op || 1; x.drawImage(can.visor[cor], 0, 0); x.restore();
+function fora(x, cor, f){ x.fillStyle = cor; x.beginPath(); x.rect(0, 0, W, H); f(); x.fill('evenodd'); }
+
+// Uma frase em Serrif: quebra equilibrada, o maior corpo que cabe.
+function quebra(x, ps, max, n){
+  let melhor = null;
+  const tenta = (i, l) => { if (i >= ps.length){ const ws = l.map(v => x.measureText(v.map(p => p.w).join(' ')).width), largo = Math.max(...ws), m = largo + l.slice(0, -1).reduce((s, v) => s + (LIGA.has(limpa(v[v.length - 1].w).toLowerCase()) ? 400 : 0), 0); if (largo <= max && (!melhor || l.length < melhor.l.length || (l.length === melhor.l.length && m < melhor.m))) melhor = {l, m}; return; }
+    if (l.length >= n) return; for (let j = i + 1; j <= ps.length; j++) tenta(j, [...l, ps.slice(i, j)]); };
+  if (ps.length <= 9){ tenta(0, []); return melhor && melhor.l; }
+  const l = [[]]; for (const p of ps){ const u = l[l.length - 1]; if (u.length && x.measureText([...u, p].map(q => q.w).join(' ')).width > max) l.push([p]); else u.push(p); } return l.length <= n ? l : null;
 }
-// Grão de papel bem leve no chapado.
-let papel = null;
-function chapado(x, cor, J){
-  if (!papel){
-    papel = document.createElement('canvas'); papel.width = papel.height = 360; const z = papel.getContext('2d'), im = z.createImageData(360, 360);
-    for (let i = 0; i < im.data.length; i += 4){ const v = Math.random() < .5 ? 0 : 255; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = Math.random() * 13; }
-    z.putImageData(im, 0, 0);
-  }
-  x.save(); x.beginPath(); x.rect(0, 0, W, H); if (J){ if (J.r) x.roundRect(J.x, J.y, J.w, J.h, J.r); else x.rect(J.x, J.y, J.w, J.h); }
-  x.fillStyle = cor; x.fill('evenodd'); x.clip('evenodd'); x.fillStyle = x.createPattern(papel, 'repeat'); x.fillRect(0, 0, W, H); x.restore();
+function ajusta(x, ps, max, n, maior, menor){ for (let px = maior; px > menor; px -= 6){ x.font = ser(px); for (let k = 1; k <= n; k++){ const l = quebra(x, ps, max, k); if (l && (k === n || k > 1 || px >= maior - 24)) return {px, l}; } } x.font = ser(menor); return {px: menor, l: quebra(x, ps, max, n + 2) || [ps]}; }
+const CURTAS = new Set('para porque quando como mais muito esse essa isso aqui você voce nunca tudo todo toda está estou tenho com sem sobre depois antes então entao também tambem ainda cada outro outra mesmo minha meu seus suas pelo pela onde qual quem tinha fazer'.split(' '));
+const NUMEROS = new Set('zero dois duas três tres quatro cinco seis sete oito nove dez vinte trinta cem mil milhão milhões bilhão bilhões metade dobro triplo'.split(' '));
+const LIGA = new Set('a o e é as os eu um uma de do da dos das que se em no na nos nas com por pra pro para meu minha seu sua como mas ou ao à às porque quando muito mais'.split(' '));
+const ehNum = s => /\d/.test(s) || NUMEROS.has(s);
+// A palavra que pesa: número primeiro, depois a mais comprida que não seja de ligação. Na fala, se nada pesa, nada é marcado.
+function marcaForte(ps, sempre){
+  if (ps.some(p => p.k)) return ps; let m = null, nota = 0;
+  ps.forEach(p => { const s = limpa(p.w).toLowerCase(), v = ehNum(s) ? 40 : CURTAS.has(s) || s.length < (sempre ? 4 : 7) ? 0 : s.length; if (v > nota){ nota = v; m = p; } });
+  if (m && ps.length > 1) m.k = true; return ps;
+}
+const separa = s => s.trim().split(/\s+/).filter(Boolean).map(w => ({w: w.replace(/\*/g, ''), k: /^\*.+\*\W?$/.test(w)}));
+
+// Rabisco de caneta: dois traços rápidos, cada palavra com o seu.
+function rabisca(x, a, y, w, px, t, semente, cor){
+  if (t <= 0) return; const L = w * 2.3, g = (semente % 5) - 2; x.save(); x.strokeStyle = cor; x.lineWidth = Math.max(7, px * .05); x.lineCap = x.lineJoin = 'round'; x.setLineDash([L, L]); x.lineDashOffset = L * (1 - Math.min(1, t));
+  x.beginPath(); x.moveTo(a - px * .04, y + g); x.bezierCurveTo(a + w * .3, y - px * .05 - g, a + w * .7, y - px * .04 + g, a + w + px * .06, y - px * .02);
+  x.bezierCurveTo(a + w * .8, y + px * .03, a + w * .35, y + px * .08 + g, a + w * .12, y + px * .12); x.stroke(); x.restore();
+}
+// Tarja: só na palavra que pesa, subindo para a direita.
+function tarja(x, a, y, w, px, t, cor){
+  if (t <= 0) return; const f = px * .13, h = px * 1.02; x.save(); x.translate(a - f, y + px * .23); x.rotate(-.016); x.fillStyle = cor; x.beginPath(); x.roundRect(0, -h, (w + f * 2) * Math.min(1, t), h, px * .05); x.fill(); x.restore();
+}
+// Linhas de palavras centradas. opc(p) diz como cada uma aparece.
+function emLinhas(x, l, px, cx, y0, alt, cada){
+  x.font = ser(px); const esp = x.measureText(' ').width;
+  l.forEach((ps, i) => { const ws = ps.map(p => x.measureText(p.w).width), tot = ws.reduce((a, b) => a + b, 0) + esp * (ps.length - 1); let a = cx - tot / 2; ps.forEach((p, j) => { x.font = ser(px); cada(p, a, y0 + i * alt, ws[j]); a += ws[j] + esp; }); });
+}
+
+// Legenda: uma linha só, pequena, uma letra, com fundo. Nada mais.
+function falaDeAgora(t){
+  const L = can.leg; if (t == null || !can.legenda || !L.blocos.length) return null;
+  const i = L.blocos.findIndex((b, i) => t >= b.ini - .08 && t < (L.blocos[i + 1] ? Math.min(L.blocos[i + 1].ini - .08, b.fim + .7) : b.fim + .5)); return i < 0 ? null : L.blocos[i];
+}
+function legenda(x, t, teto, cx){
+  const b = falaDeAgora(t); if (!b) return; const L = can.leg, s = b.ps.map(p => p.w).join(' ').replace(/[.,;:…]+$/, '');
+  x.save(); x.textAlign = 'left'; const px = cabeTxt(x, s, ser, 48, 880), w = x.measureText(s).width, k = ease((t - b.ini + .08) / .14), h = 74, lw = w + 48, a = cx - lw / 2;
+  const y = L.pos === 'cima' ? 220 : L.pos === 'meio' ? 960 - h / 2 : Math.min(1610, teto || 1610) - h;
+  x.globalAlpha = k; x.fillStyle = CHU; x.beginPath(); x.roundRect(a, y, lw, h, 10); x.fill();
+  x.globalAlpha = k; x.font = ser(px); x.fillStyle = BEG; escr(x, s, a + 24, y + h / 2 + px * CAP * .47, .046); x.restore();
 }
 
 // Pinta tudo que vai por cima da imagem. t = segundos do vídeo (null = foto, tudo parado no lugar).
 function pintaTV(x, t){
-  const C = tema(), J = janela(), hora = horaTxt(quando || new Date()), m = can.moldura, cheia = !J || m === 'jornal';
-  let pe = 1600, ex = 66, larg = 948, ay = 420, ax = 66;                     // base da pilha de baixo, margem, e onde fica o AO VIVO
-  x.save(); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fontKerning = 'normal';
-  const linhaTopo = (y, cor, tarja, ctv) => { assina(x, W - 66, y, 40, cor, tarja, ctv, 'fim'); relogioTxt(x, hora, 66, y - 8, 56, cor); };
-  if (m === 'ar' || m === 'visor'){
-    const v = m === 'visor', a = v ? 108 : 66, y = v ? 276 : 240, hs = v ? 38 : 42;
-    if (v) linhasGrade(x, {salmao: SAL, bege: BEG, chumbo: BEG, bordo: BEG}[can.cor]);
-    seloTV(x, a, y, hs, C); seloHora(x, hora, W - a, y, hs, C); ay = 384; if (v){ ex = 108; larg = 864; ax = 108; pe = 1558; ay = 400; }
+  const C = tema(), fala = can.legenda && can.leg.blocos.length && t != null, m = MOLDURAS[can.moldura] ? can.moldura : 'limpa', hora = hm(); x.save(); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fontKerning = 'normal';
+  let pe = 1600; const hL = 30, wL = larguraLogo(hL);
+  const rodape = (a, b) => { const y = 1668, c1 = tinta(a, y - 10, wL, 60), c2 = tinta(b - 200, y - 10, 200, 60); solta(x, c1, () => logoMDD(x, a, y, hL, c1)); x.save(); x.textAlign = 'right'; x.font = gre(40); solta(x, c2, () => x.fillText(hora, b, y + 29)); x.restore(); };
+  if (m === 'limpa') rodape(64, W - 64);
+  if (m === 'lombada'){
+    const l = 56; x.fillStyle = C.f; x.fillRect(0, 0, l, H); const h2 = 27, w2 = larguraLogo(h2);
+    emPe(x, l / 2, 960, () => logoMDD(x, -w2 / 2, -h2 * .46, h2, C.t)); emPe(x, l / 2, 1690, () => { x.font = gre(29); x.textAlign = 'left'; x.fillStyle = C.t; x.fillText(hora, 0, 10); }); pe = 1640;
   }
-  if (m === 'jornal'){
-    chapado(x, C.f, J); pe = J.h + 34; ay = 270;
-    const y0 = J.h, M = temFrase('manchete');
-    let y = y0 + 62; if (can.nome) y += 50;
-    if (M){ const r = manchete(x, can.txt.manchete.trim(), 948, 2, 124, 72); x.font = ser(r.px); x.fillStyle = C.t; y += r.px * CAP;
-      const alt = r.px * 1.02; r.l.forEach((l, i) => escr(x, l, 66, y + i * alt)); y += (r.l.length - 1) * alt + 54; }
-    linhaTopo(Math.max(y, temFrase('letreiro') ? 1550 : M ? 1600 : 1620), C.t, C.d, C.dt);
+  if (m === 'reticula'){ reticula(x, C.f); rodape(90, W - 90); }
+  const ex = m === 'lombada' ? 108 : m === 'reticula' ? 90 : 64, cx = m === 'lombada' ? W / 2 + 28 : W / 2;
+  let teto = null;
+  // Link: o lugar do adesivo. Fica vazio por dentro; o resto sobe sozinho.
+  if (can.link){
+    const lw = 620, lh = 136, y = pe - lh; x.beginPath(); x.roundRect(cx - lw / 2, y, lw, lh, 26); x.lineWidth = 7; x.strokeStyle = C.f === BOR && tinta(cx - lw / 2, y, lw, lh) === BEG ? BEG : C.f; x.stroke();   // bordô no escuro vira bege
+    pe = y - 44; teto = pe;
   }
-  if (m === 'reticula'){
-    reticula(x, C.f); assina(x, W / 2, 222, 54, C.t, C.d, C.dt, 'meio');
-    relogioTxt(x, hora, W / 2, 1640, 60, C.t, 'center'); pe = 1560; ay = 340;
+  // Nome: Serrif grande, um risco de caneta embaixo, cargo pequeno.
+  if (can.nome && can.txt.nome.trim() && (t == null || t < 4.2)){
+    const n = can.txt.nome.trim(), cg = can.txt.cargo.trim(), px = cabeTxt(x, n, ser, 108, W - ex * 2 - 40), sai = t == null ? 1 : 1 - ease((t - 3.7) / .4), k = t == null ? 1 : Math.min(ease((t - .35) / .4), sai), r = t == null ? 1 : ease((t - .6) / .5), y = fala ? 330 : pe - (cg ? 74 : 20), cor = tinta(ex, y - 110, 700, 200);
+    x.save(); x.globalAlpha = k; x.font = ser(px); const w = x.measureText(n).width; solta(x, cor, () => { x.font = ser(px); escr(x, n, ex, y + (1 - k) * 18); if (cg){ x.font = gre(40); x.fillText(cg, ex + 2, y + 84); } }); x.restore();
+    x.save(); x.globalAlpha = sai; rabisca(x, ex, y + 24, w, px * .8, r, n.length, SAL); x.restore(); if (!fala) pe = y - px - 20;
   }
-  if (m === 'quadro'){
-    chapado(x, C.f, J); assina(x, W / 2, 232, 56, C.t, C.d, C.dt, 'meio'); relogioTxt(x, hora, W / 2, 1606, 84, C.t, 'center');
-    pe = J.y + J.h - 44; ex = J.x + 34; larg = J.w - 68; ay = J.y + 34; ax = J.x + 34;
-  }
-  if (m === 'relogio'){
-    chapado(x, C.f, J); assina(x, W / 2, 216, 50, C.t, C.d, C.dt, 'meio');
-    const d = hora.slice(0, 5), ap = hora.slice(5); x.font = ser(100); const u = x.measureText(d).width / 100, alvoW = 800, px = Math.min(alvoW / u, 500), cap = px * CAP, y = 322 + 330;
-    x.fillStyle = C.t; x.save(); x.translate(66 + 100, y); x.scale(1, 1); x.font = ser(px); escr(x, d, 30, 0); const dw = x.measureText(d).width; x.restore();
-    x.save(); x.translate(66, y); x.rotate(-Math.PI / 2); const pxa = cabeTxt(x, ap, ser, 160, cap); x.font = ser(pxa); x.fillStyle = C.d === SAL ? SAL : BEG; escr(x, ap, 0, pxa * CAP); x.restore();
-    pe = J.y + J.h - 44; ex = J.x + 34; larg = J.w - 68; ay = J.y + 34; ax = J.x + 34;
-  }
-  if (m === 'estudio'){
-    chapado(x, C.f, J); assina(x, 66, 230, 44, C.t, C.d, C.dt); relogioTxt(x, hora, W - 66, 223, 56, C.t, 'right');
-    if (temFrase('manchete')){ const r = manchete(x, can.txt.manchete.trim(), 948, 2, 190, 90), alt = r.px * 1.03; x.font = ser(r.px); x.fillStyle = C.t;
-      const ult = 660; r.l.forEach((l, i) => escr(x, l, 66, ult - (r.l.length - 1 - i) * alt)); }
-    pe = J.y + J.h - 40; ex = J.x + 34; larg = J.w - 68; ay = J.y + 34; ax = J.x + 34;
-  }
-  if (m === 'grade'){
-    chapado(x, C.f, J); x.save(); x.beginPath(); x.rect(0, 0, W, H); x.rect(J.x, J.y, J.w, J.h); x.clip('evenodd'); linhasGrade(x, C.f === SAL ? CHU : C.t, .38); x.restore();
-    { const h = 864 / (larguraAssina(x, 100) / 100); assina(x, 108, 320, h, C.t, 0, 0); }
-    relogioTxt(x, hora, 108, 1500, 110, C.t);
-    pe = J.y + J.h - 40; ex = J.x + 34; larg = J.w - 68; ay = J.y + 34; ax = J.x + 34;
-  }
-
-  // Pilha de baixo: letreiro, manchete (quando a moldura não tem lugar próprio) e nome.
-  const tjF = m === 'ar' || m === 'visor' ? C.f : C.d;
-  const tjT = tjF === CHU || tjF === BOR ? BEG : CHU;
-  if (temFrase('letreiro')){
-    const alt = 88, y = m === 'jornal' ? 1728 - alt + 20 : pe - alt, x0 = m === 'jornal' || !J ? 0 : J.x, x1 = m === 'jornal' || !J ? W : J.x + J.w;
-    x.save(); x.beginPath(); x.rect(x0, y, x1 - x0, alt); x.clip(); x.fillStyle = m === 'jornal' ? C.d : tjF; x.fillRect(x0, y, x1 - x0, alt);
-    const cT = m === 'jornal' ? C.dt : tjT, s = can.txt.letreiro.trim(); x.font = gre(42); x.fillStyle = cT;
-    const passo = x.measureText(s).width + 120, desl = ((t == null ? 0 : t * 150) % passo);
-    for (let a = x0 + 40 - desl; a < x1; a += passo){ x.fillStyle = cT; escr(x, s, a, y + 58); simbolo(x, a + passo - 78, y + 28, 32, cT); }
-    x.restore(); if (m !== 'jornal') pe = y - 30;
-  }
-  if (temFrase('manchete') && m !== 'jornal' && m !== 'estudio'){
-    const r = manchete(x, can.txt.manchete.trim(), larg - 72, 3, 104, 60), alt = r.px * 1.03, hh = r.l.length * alt + 52 - r.px * .28; x.font = ser(r.px);
-    const ww = Math.max(...r.l.map(l => x.measureText(l).width)) + 72, k = t == null ? 1 : ease((t - .25) / .45);
-    x.save(); x.beginPath(); x.rect(J ? J.x : 0, 0, J ? J.w : W, H); x.clip(); x.translate(-(1 - k) * (ww + ex), 0);
-    x.translate(ex, pe); x.rotate(-.012); ret(x, 0, -hh, ww, hh, 12, tjF); x.fillStyle = tjT; r.l.forEach((l, i) => escr(x, l, 36, -hh + 30 + r.px * CAP + i * alt)); x.restore();
-    pe -= hh + 36;
-  }
-  if (can.nome && can.txt.nome.trim()){
-    const n = can.txt.nome.trim(), cg = can.txt.cargo.trim(), px = cabeTxt(x, n, ser, 74, larg - 190), k = t == null ? 1 : ease((t - .5) / .45);
-    const y1 = m === 'jornal' ? J.h + (cg ? -30 : 34) : pe - (cg ? 62 : 0), cor1 = tjF, c1 = tjT;
-    x.save(); x.beginPath(); x.rect(J ? J.x : 0, 0, J ? J.w : W, H); x.clip(); x.translate(-(1 - k) * 1000, 0);
-    x.font = ser(px); const ww = x.measureText(n).width + px * CAP + 78, hh = px * CAP + 50;
-    if (cg){ const pg = cabeTxt(x, cg, gre, 40, larg - 60); x.font = gre(pg); const w2 = x.measureText(cg).width + 48, inv = cor1 === BEG || (cor1 === SAL && C.f === BEG) ? CHU : BEG; ret(x, ex + 16, y1 - 8, w2, 70, 8, inv); x.fillStyle = inv === BEG ? CHU : BEG; escr(x, cg, ex + 40, y1 + 42); }
-    x.translate(ex, y1); x.rotate(-.018); ret(x, 0, -hh, ww, hh, 10, cor1); const sw = simbolo(x, 26, -hh + 25, px * CAP, c1); x.fillStyle = c1; x.font = ser(px); escr(x, n, 26 + sw + 20, -25); x.restore();
-  }
-  if (can.aovivo){
-    const px = 44, aceso = t == null || Math.floor(t * 1.6) % 2 === 0, ca = cheia ? SAL : SAL; x.font = gre(px); const w = x.measureText('AO VIVO').width + 98;
-    ret(x, ax, ay, w, 76, 12, ca); x.fillStyle = CHU; if (aceso){ x.beginPath(); x.arc(ax + 38, ay + 38, 13, 0, 7); x.fill(); } escr(x, 'AO VIVO', ax + 66, ay + 56);
-  }
-  // Vinheta: abre chapada com a marca e sobe.
-  if (can.vinheta && t != null && t < 1.55){
-    const sobe = ease((t - 1.1) / .42) * H, p = ease(t / .35); x.save(); x.translate(0, -sobe); x.fillStyle = C.d; x.fillRect(0, 60, W, H); x.fillStyle = C.f; x.fillRect(0, 0, W, H);
-    x.save(); x.beginPath(); x.rect(0, 830, W, 260); x.clip(); x.translate(0, (1 - p) * 220); assina(x, W / 2, 920, 62, C.t, C.d, C.dt, 'meio'); x.restore(); x.restore();
+  legenda(x, t, teto, cx);
+  // Abertura: a cor da marca, o logotipo, e o asterisco abre a imagem.
+  if (can.abertura && t != null && t < 1.75){
+    const z = ABRE.getContext('2d'); z.setTransform(1, 0, 0, 1, 0, 0); z.globalCompositeOperation = 'source-over'; z.clearRect(0, 0, W, H); z.fillStyle = C.f; z.fillRect(0, 0, W, H);
+    const h = 58, w = larguraLogo(h), p = ease(t / .4), s = Math.max(0, (t - .85) / .85); z.save(); z.beginPath(); z.rect(0, 900, W, 130); z.clip(); logoMDD(z, (W - w) / 2, 930 + (1 - p) * 120, h, C.t); z.restore();
+    if (s > 0){ const e = Math.pow(s, 3.2) * 21 + s * .25; z.globalCompositeOperation = 'destination-out'; z.translate(W / 2, H / 2); z.rotate(s * .5); z.scale(e, e); z.translate(-315.7, -322.5); z.fill(SIMB); }
+    x.drawImage(ABRE, 0, 0);
   }
   x.restore();
 }
+const ABRE = document.createElement('canvas'); ABRE.width = W; ABRE.height = H;
 // O que se mexe precisa ser redesenhado a cada quadro.
-const tvMexe = t => temFrase('letreiro') || (can.vinheta && t < 1.6) || ((can.nome || temFrase('manchete')) && t < 1.1);
+const tvMexe = t => (can.legenda && can.leg.blocos.length) || (can.abertura && t < 1.9) || (can.nome && t < 4.4);
+function cabeTxt(x, s, fonte, px, max){ x.font = fonte(px); const w = x.measureText(s).width; if (w > max){ px = Math.floor(px * max / w); x.font = fonte(px); } return px; }
+
+// Palavras com tempo -> blocos: primeiro a frase (pausa ou pontuação), depois partes do mesmo tamanho.
+function montaBlocos(ps){
+  const fr = []; let b = [];
+  ps.forEach((p, i) => {
+    let ini = p.ini, ant = ps[i - 1]; const longa = p.fim - p.ini > .55 && p.w.length < 4; if (longa) ini = p.fim - .3;   // a pausa vem grudada na palavra curta
+    if (b.length && (ini - ant.fim > .35 || /[.!?]$/.test(ant.w))){ fr.push(b); b = []; }
+    b.push({w: p.w, ini, fim: Math.max(p.fim, ini + .08)});
+  }); if (b.length) fr.push(b);
+  const tam = l => l.reduce((a, q) => a + q.w.length + 1, 0), l = [];
+  for (const q of fr){
+    const n = Math.max(1, Math.ceil(tam(q) / 30)); if (n === 1){ l.push(q); continue; }
+    const memo = {}, melhor = (a, k) => { const c = a + '|' + k; if (memo[c]) return memo[c]; if (k === 1) return memo[c] = {v: Math.pow(tam(q.slice(a)), 2), l: [q.slice(a)]};
+      let m = null; for (let z = a + 1; z <= q.length - k + 1; z++){ const s = limpa(q[z - 1].w).toLowerCase(), r = melhor(z, k - 1), v = Math.pow(tam(q.slice(a, z)), 2) + r.v + (LIGA.has(s) || ehNum(s) ? 500 : 0) - (/[,;:]$/.test(q[z - 1].w) ? 150 : 0); if (!m || v < m.v) m = {v, l: [q.slice(a, z), ...r.l]}; }
+      return memo[c] = m || {v: 1e9, l: [q.slice(a)]}; };
+    l.push(...melhor(0, Math.min(n, q.length)).l);
+  }
+  return l.map(ps => ({ini: ps[0].ini, fim: ps[ps.length - 1].fim, ps}));
+}
+const textoLegenda = () => can.leg.blocos.map(b => b.ps.map(p => p.w).join(' ')).join('\n');
+// Texto corrigido volta para o tempo da voz.
+function corrigeLegenda(s){
+  const novas = s.split('\n').map(v => v.trim()).filter(Boolean), velhas = can.leg.blocos, refaz = (ls, ini, fim) => {
+    const ps = ls.map(separa), tot = ps.flat().reduce((a, p) => a + p.w.length + 2, 0); let t = ini;
+    return ps.map(l => { l.forEach(p => { p.ini = t; t += (fim - ini) * (p.w.length + 2) / tot; p.fim = t; }); return {ini: l[0].ini, fim: l[l.length - 1].fim, ps: l}; });
+  };
+  if (!novas.length || !velhas.length){ can.leg.blocos = []; return; }
+  if (novas.length !== velhas.length){
+    // linhas juntadas ou separadas: mantém o tempo de cada palavra quando a conta bate
+    const todas = velhas.flatMap(b => b.ps), n = novas.map(separa), tot = n.flat().length;
+    if (tot === todas.length){ let i = 0; can.leg.blocos = n.map(l => { l.forEach(p => { p.ini = todas[i].ini; p.fim = todas[i++].fim; }); return {ini: l[0].ini, fim: l[l.length - 1].fim, ps: l}; }); return; }
+    can.leg.blocos = refaz(novas, velhas[0].ini, velhas[velhas.length - 1].fim); return;
+  }
+  can.leg.blocos = novas.map((v, i) => { const l = separa(v), b = velhas[i]; if (l.length === b.ps.length) return {ini: b.ini, fim: b.fim, ps: l.map((p, j) => ({...p, ini: b.ps[j].ini, fim: b.ps[j].fim}))}; return refaz([v], b.ini, b.fim)[0]; });
+}
 
 async function ligaKit(){
   const b = s => { const a = atob(s), u = new Uint8Array(a.length); for (let i = 0; i < u.length; i++) u[i] = a.charCodeAt(i); return u.buffer; };
-  const im = (k, u) => new Promise(ok => { const i = new Image(); i.onload = () => { can.imgs[k] = i; ok(); }; i.onerror = ok; i.src = u; });
-  await Promise.all([
-    ...[['MDD Serrif', KIT.serrif, '400'], ['MDD Greed', KIT.greed, '700']].map(async ([n, d, w]) => document.fonts.add(await new FontFace(n, b(d), {weight: w}).load())),
-    im('visor', KIT.visor)]);
+  await Promise.all([['MDD Serrif', KIT.serrif, '400'], ['MDD Greed', KIT.greed, '700']].map(async ([n, d, w]) => document.fonts.add(await new FontFace(n, b(d), {weight: w}).load())));
   { const x = document.createElement('canvas').getContext('2d'); x.font = ser(1000); CAP = x.measureText('H').actualBoundingBoxAscent / 1000 || .7; }
   can.pronto = true;
 }
@@ -590,7 +593,7 @@ function logo(ctx, m){
 
 // Desenha e já deixa o arquivo pronto: o iPhone só abre o compartilhar se for no toque, sem espera.
 function pronto(soTexto){
-  const v = ++vez; arquivo = null; $('postar').disabled = true;
+  const v = ++vez; arquivo = null; $('postar').disabled = true; if (can.on && !soTexto && (foto || video)) leLuz(foto || video, caixa());
   $('horaTxt').textContent = horaTxt(quando);
   if (video){
     if (!soTexto) pedeCores = true;
@@ -683,7 +686,7 @@ if (nativo){
     foto(a){ abre(new File([deB64(a, 'image/jpeg')], 'dupla.jpg', {type: 'image/jpeg'})); },
     parte(s){ partes.push(deB64(s, 'video/mp4')); },
     video(){ const f = new File(partes, 'dupla.mp4', {type: 'video/mp4'}); partes = []; abre(f); },
-    moldura(k){ if (MOLDURAS[k]) mudaMoldura(k); },
+    moldura(k){ if (MOLDURAS[k]) mudaMoldura(k); }, legenda(l){ chegouLegenda(l); }, semLegenda(t){ legFalhou(t); },
     falha(t){ partes = []; aviso(t); }
   };
 }
@@ -736,7 +739,7 @@ function zera(){
   document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fx === fx));
   $('cabe').setAttribute('aria-pressed', false); $('daFoto').replaceChildren(); marca(); dica(); aviso('');
   $('postar').disabled = true; $('vazio').hidden = false;
-  c.hidden = $('g').hidden = true; linhasUI(false); $('tvTextos').hidden = true;
+  c.hidden = $('g').hidden = true; linhasUI(false); $('tvTextos').hidden = $('tvLeg').hidden = true; ouvindo = false;
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){ saiu = !escolhendo; return; }
@@ -832,11 +835,11 @@ function guardaLogo(f){
 try { const d = localStorage.getItem('meuLogo'); if (d) carregaLogo(d); } catch (e) {}
 
 // Canal: Michel TV ou Manual de Donos TV. A mesma foto ou vídeo continua aberta na troca.
-const linhasUI = v => { $('ajustes').hidden = $('barra').hidden = !v; $('cores').hidden = $('logos').hidden = !v || can.on; $('tvMold').hidden = $('tvPecas').hidden = !can.on; if (can.on) miniaturas(); };
+const linhasUI = v => { $('ajustes').hidden = $('barra').hidden = !v; $('cores').hidden = $('logos').hidden = !v || can.on; $('tvMold').hidden = $('tvPecas').hidden = !can.on; if (can.on){ tvMarca(); miniaturas(); } };
 const aff = J => { J = J || {x: 0, y: 0, w: W, h: H}; return {s: Math.max(J.w / W, J.h / H), cx: J.x + J.w / 2, cy: J.y + J.h / 2, J}; };
 function mapa2(x, y, w, de, para){
-  const a = aff(de), b = aff(para), J = can.on && can.moldura === 'reticula' ? {x: 120, y: 510, w: 840, h: 960} : b.J, f = b.s / a.s;
-  w = Math.min(w * f, J.w * .6, J.h * .45); const h = w * 4 / 3, g = 30;
+  const a = aff(de), b = aff(para), J = can.on ? {x: 100, y: 190, w: 880, h: 1430} : b.J, f = b.s / a.s;
+  w = Math.min(w * f, J.w * .6, J.h * .45); const h = w * 4 / 3, g = can.on ? 0 : 30;
   x = b.cx + (x - a.cx) * f; y = b.cy + (y - a.cy) * f;
   return {w, x: Math.max(J.x + g + w / 2, Math.min(J.x + J.w - g - w / 2, x)), y: Math.max(J.y + g + h / 2, Math.min(J.y + J.h - g - h / 2, y))};
 }
@@ -851,8 +854,8 @@ function ensaio(){ if (!can.on || !can.pronto) return; const x = $('cSimb').getC
 function tvMarca(){
   document.querySelectorAll('[data-mold]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mold === can.moldura));
   document.querySelectorAll('[data-tcor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tcor === can.cor));
-  document.querySelectorAll('[data-peca]').forEach(b => { const k = b.dataset.peca; b.setAttribute('aria-pressed', !!(can[k] && (k === 'aovivo' || k === 'vinheta' || can.txt[k].trim()))); });
-  document.querySelector('[data-peca=vinheta]').hidden = !!foto && !video;
+  document.querySelectorAll('[data-peca]').forEach(b => { const k = b.dataset.peca; b.setAttribute('aria-pressed', !!(can[k] && (k === 'abertura' || k === 'legenda' || k === 'link' || can.txt[k].trim()))); });
+  document.querySelector('[data-peca=abertura]').hidden = !video; document.querySelector('[data-peca=legenda]').hidden = !video || !nativo;
 }
 // Miniatura de cada moldura com a própria imagem dele.
 function cadaMoldura(f){ const a = can.moldura; try { for (const k in MOLDURAS){ can.moldura = k; f(k); } } finally { can.moldura = a; } }
@@ -868,7 +871,7 @@ function miniaturas(){
   [px, py, zoom] = guarda;
 }
 const tela3 = document.createElement('canvas'); tela3.width = W; tela3.height = H;
-function pintada(){ const x = tela3.getContext('2d'); x.clearRect(0, 0, W, H); const a = can.aovivo; pintaTV(x, null); return tela3; }
+function pintada(){ const x = tela3.getContext('2d'); x.clearRect(0, 0, W, H); pintaTV(x, null); return tela3; }
 // As molduras vão para a câmera do iPhone: ele já grava vendo, e passa o dedo para trocar.
 function capasNativas(){
   const t = document.createElement('canvas'), l = []; t.width = 720; t.height = 1280; const x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; if (!quando || !(foto || video)) quando = new Date();
@@ -883,7 +886,7 @@ function setCanal(mdd){
   px = py = 0; zoom = 1; $('rec').setAttribute('aria-pressed', cam); $('cabe').setAttribute('aria-pressed', horizontal);
   document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fx === fx));
   $('rotVazio').textContent = can.on ? 'Gravar' : 'Tirar foto'; $('camera').textContent = can.on ? 'Câmera' : 'Foto'; $('filmar').hidden = can.on && !!nativo;
-  document.title = can.on ? 'Manual de Donos TV' : 'Michel TV'; $('postar').style.background = '';
+  document.title = can.on ? 'Manual de Donos' : 'Michel TV'; $('postar').style.background = '';
   if (outra){ const d = marcas.dupla; Object.assign(d, can.on ? mapa2(d.x, d.y, d.w, null, janela()) : {}); d.on = true; }
   linhasUI(!!(foto || video)); tvMarca(); if (foto || video) pronto();
 }
@@ -893,14 +896,44 @@ $('tvPecas').onclick = e => {
   const c = e.target.closest('[data-tcor]'); if (c){ can.cor = c.dataset.tcor; return pecaMuda(); }
   const p = e.target.closest('[data-peca]'); if (!p) return; const k = p.dataset.peca;
   if (k === 'textos') return abreTextos();
+  if (k === 'legenda') return pedeLegenda();
   can[k] = !can[k]; if (can[k] && can.txt[k] !== undefined && !can.txt[k].trim()) return abreTextos(k);
-  if (k === 'vinheta' && can[k] && video) video.currentTime = 0;
+  if (k === 'abertura' && can[k] && video) video.currentTime = 0;
   pecaMuda();
 };
+// Legendar: o som vai para o próprio iPhone, que escreve a fala. Nada sai do aparelho.
+let ouvindo = false;
+async function somDe(f){
+  const ac = new (window.AudioContext || window.webkitAudioContext)(), a = await ac.decodeAudioData(await f.arrayBuffer()); ac.close();
+  const n = Math.ceil(Math.min(a.duration, LIMITE) * 16000), of = new OfflineAudioContext(1, n, 16000), s = of.createBufferSource(); s.buffer = a; s.connect(of.destination); s.start();
+  const d = (await of.startRendering()).getChannelData(0), b = new DataView(new ArrayBuffer(44 + n * 2)), w = (p, t) => { for (let i = 0; i < t.length; i++) b.setUint8(p + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 16000, true); b.setUint32(28, 32000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); return new Uint8Array(b.buffer);
+}
+function mandaPartes(u){ const p = 786432; for (let i = 0; i < u.length; i += p){ let s = ''; const f = u.subarray(i, i + p); for (let k = 0; k < f.length; k += 8192) s += String.fromCharCode(...f.subarray(k, k + 8192)); nativo.postMessage({acao: 'parte', b64: btoa(s)}); } }
+const botaoLeg = s => { document.querySelector('[data-peca=legenda]').textContent = s; };
+async function pedeLegenda(){
+  if (!video || rec || ouvindo) return;
+  if (can.leg.blocos.length){ can.legenda = true; return abreLegenda(); }
+  ouvindo = true; botaoLeg('Ouvindo…'); aviso(''); const minha = ouvindo = {};
+  try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); }
+  catch (e) { legFalhou('Não consegui ouvir o som desse vídeo.'); }
+}
+function legFalhou(t){ ouvindo = false; botaoLeg('Legendar'); aviso(t); }
+function chegouLegenda(ps){
+  if (!ouvindo) return; ouvindo = false; botaoLeg('Legendar'); if (!ps.length) return aviso('Não ouvi fala nesse vídeo.');
+  can.leg.blocos = montaBlocos(ps.map(([w, ini, fim]) => ({w, ini, fim}))); can.legenda = true; tvMarca(); pronto(); if (video){ video.currentTime = 0; video.play().catch(() => {}); } abreLegenda();
+}
+function abreLegenda(){ $('legTxt').value = textoLegenda(); marcaLeg(); $('tvLeg').hidden = false; tvMarca(); sobSuja = true; }
+function marcaLeg(){ document.querySelectorAll('[data-pos]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pos === can.leg.pos)); try { localStorage.setItem('tvLeg', JSON.stringify({pos: can.leg.pos})); } catch (e) {} }
+$('tvLeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pos) can.leg.pos = b.dataset.pos; else return; marcaLeg(); pronto(); };
+$('legOk').onclick = () => { if ($('legTxt').value.trim() !== textoLegenda().trim()) corrigeLegenda($('legTxt').value); can.legenda = can.leg.blocos.length > 0; fechaLeg(); };
+$('legTira').onclick = () => { can.legenda = false; fechaLeg(); };
+function fechaLeg(){ if (document.activeElement) document.activeElement.blur(); $('tvLeg').hidden = true; tvMarca(); pronto(); }
 function abreTextos(foco){ for (const k in can.txt) $('tx-' + k).value = can.txt[k]; $('tvTextos').hidden = false; if (foco) $('tx-' + foco).focus(); }
 $('txOk').onclick = () => {
   for (const k in can.txt){ const v = $('tx-' + k).value.trim(); if (v && v !== can.txt[k] && can[k] !== undefined) can[k] = true; can.txt[k] = v; }
-  for (const k of ['nome', 'manchete', 'letreiro']) if (!can.txt[k]) can[k] = false;
+  for (const k of ['nome']) if (!can.txt[k]) can[k] = false;
   if (can.txt.cargo && can.txt.nome && document.activeElement === $('tx-cargo')) can.nome = true;
   try { localStorage.setItem('tvTextos', JSON.stringify(can.txt)); } catch (e) {}
   if (document.activeElement) document.activeElement.blur(); $('tvTextos').hidden = true; pecaMuda();
@@ -913,7 +946,7 @@ if (KIT){
   $('canal').hidden = false; $('canais').hidden = false; $('canal').onclick = () => { if (!rec) $('canais').hidden = false; };
   pinta('cMichel', 760, 100, x => { const d = escreve('MICHEL ✱ TV'), k = 700 / d.w; x.fillStyle = '#fff'; x.setTransform(k, 0, 0, k, 30, 84); x.fill(d.p); });
   $('irMichel').onclick = () => setCanal(false); $('irMDD').onclick = () => { if (can.pronto) setCanal(true); };
-  ligaKit().then(() => { pinta('cMDD', 1000, 160, x => assina(x, 500, 50, 60, CHU, CHU, BEG, 'meio')); $('cSimb').width = 540; $('cSimb').height = 960; });
+  ligaKit().then(() => { pinta('cMDD', 1000, 160, x => logoMDD(x, (1000 - larguraLogo(70)) / 2, 45, 70, CHU)); $('cSimb').width = 540; $('cSimb').height = 960; });
 }
 
 // Arrastar: pegou na linha, move a linha; fora dela, move o corte da foto.
@@ -1087,7 +1120,7 @@ function ligaGL(){
 function quadro(){
   if (!video || !gl || video.readyState < 2) return;
   const {x, y, w, h, Y, bh} = caixa(), s = video.currentTime, aceso = Math.floor(s * 2) % 2 === 0;
-  const chave = can.on ? (tvMexe(s) ? s + '' : can.aovivo ? Math.floor(s * 1.6) % 2 + 'v' : 'p') : cam ? Math.floor(s) + '|' + aceso : '';
+  const chave = can.on ? (tvMexe(s) ? s + '' : 'p') : cam ? Math.floor(s) + '|' + aceso : '';
   if (sobSuja || chave !== sobChave){
     sobSuja = false; sobChave = chave;
     sx2.clearRect(0, 0, W, H); if (!can.on) cantos(sx2, Y, bh); if (cam) visor(sx2, s, aceso); texto(sx2);
@@ -1239,6 +1272,7 @@ function laco(v){
   const f = () => { if (video !== v) return; quadro(); laco(v); };
   if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(f); else requestAnimationFrame(f);
 }
+let arqVideo = null;
 function abreVideo(f){
   if (!ligaGL()){ aviso('Este aparelho não consegue tratar vídeo aqui.'); return; }
   const u = URL.createObjectURL(f), v = document.createElement('video'), minha = ++vez;
@@ -1257,6 +1291,7 @@ function abreVideo(f){
     laco(v); pronto();
     v.play().catch(() => {});
   };
+  arqVideo = f; can.leg.blocos = []; can.legenda = false; ouvindo = false; $('tvLeg').hidden = true; botaoLeg('Legendar');
   v.load(); v.play().catch(() => {});                  // no iPhone o quadro só carrega depois do play
 }
 function fechaVideo(){
