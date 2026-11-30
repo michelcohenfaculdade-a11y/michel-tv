@@ -439,6 +439,7 @@ if (nativo){
   const imagem = b => new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(b); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = no; i.src = u; });
   window.michelTV = {
     async fotos(a, b, x, y, w){ const [i, j] = await Promise.all([a, b].map(s => imagem(deB64(s, 'image/jpeg')))); vez++; fechaVideo(); semDupla(); poeDupla(i, j, x, y, w); },
+    foto(a){ abre(new File([deB64(a, 'image/jpeg')], 'dupla.jpg', {type: 'image/jpeg'})); },
     parte(s){ partes.push(deB64(s, 'video/mp4')); },
     video(){ const f = new File(partes, 'dupla.mp4', {type: 'video/mp4'}); partes = []; abre(f); },
     falha(t){ partes = []; aviso(t); }
