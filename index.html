@@ -112,6 +112,7 @@ body:not(.mdd) .vazio{background:none;padding:0;position:relative;display:grid;p
 #cSimb{display:block;height:100%;width:auto;max-width:100%;border-radius:18px;background:#000;aspect-ratio:9/16;touch-action:auto}.vazio i{display:none}
 body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#000;border-radius:999px;padding:14px 26px;font-size:17px;white-space:nowrap}
 .mdd #horaFoto{display:none!important}
+@media (min-width:700px){.rola{justify-content:safe center!important}#tvLeg{left:50%;right:auto;width:560px;transform:translateX(-50%)}#tvTextos{padding-left:max(20px,calc(50vw - 260px));padding-right:max(20px,calc(50vw - 260px))}.cena{max-width:640px;margin:0 auto}.cena>.rola{justify-content:flex-start!important}}
 </style>
 </head>
 <body>
@@ -201,7 +202,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   
   <div class="linha" id="legPos"><button class="b" data-pos="cima">Em cima</button><button class="b" data-pos="meio">No meio</button><button class="b" data-pos="baixo">Embaixo</button></div>
   <div class="rola" id="legEst"></div>
-  <textarea id="legTxt" spellcheck="true" aria-label="Texto da legenda"></textarea>
+  <textarea id="legTxt" spellcheck="true" aria-label="Texto da legenda" placeholder="Escreva o que é falado"></textarea>
   <p>Cada linha é uma legenda.</p>
   <div class="linha" style="max-width:none"><button class="b poeM" type="button">Pôr M✱</button><button class="b" id="legTira">Tirar legenda</button><button class="b post" id="legOk">Pronto</button></div>
 </div>
@@ -507,13 +508,33 @@ function montaBlocos(ps){
   return l.map(ps => ({ini: ps[0].ini, fim: ps[ps.length - 1].fim, ps}));
 }
 const textoLegenda = () => can.leg.blocos.map(b => b.ps.map(p => p.w).join(' ')).join('\n');
+// Onde tem voz no som (16 mil por segundo): trechos [ini, fim].
+let vozes = [];
+function achaVozes(b, dur){
+  const todo = [[Math.min(.15, dur / 10), Math.max(dur - .1, dur * .9)]]; if (!b) return todo; const n = 320, v = new DataView(b.buffer), q = Math.floor((b.length - 44) / 2 / n), e = new Float32Array(q);
+  for (let i = 0; i < q; i++){ let a = 0; for (let k = 0; k < n; k++){ const z = v.getInt16(44 + (i * n + k) * 2, true) / 32768; a += z * z; } e[i] = Math.sqrt(a / n); }
+  const o = Float32Array.from(e).sort(), em = f => o[Math.min(q - 1, Math.floor(q * f))] || 0, lim = Math.max(.004, Math.min(em(.1) * 2.5, em(.95) * .5), em(.95) * .12), l = [];
+  for (let i = 0; i < q; i++) if (e[i] > lim){ const t = i / 50, u = l[l.length - 1]; if (u && t - u[1] < .3) u[1] = t + .02; else l.push([t, t + .02]); }
+  const r = l.filter(u => u[1] - u[0] > .15).map(u => [Math.max(0, u[0] - .04), Math.min(dur, u[1] + .06)]); return r.length ? r : todo;
+}
+// Texto escrito à mão: as palavras se espalham pelos trechos com voz.
+function espalha(s){
+  const ls = s.split('\n').map(separa).filter(l => l.length), ps = ls.flat(), tot = ps.reduce((a, p) => a + p.w.length + 2, 0), vz = vozes.length ? vozes : [[0, video ? video.duration : 1]], som = vz.reduce((a, u) => a + u[1] - u[0], 0);
+  const em = (x, fim) => { for (const u of vz){ const d = u[1] - u[0]; if (x < d - 1e-6 || fim && x <= d + 1e-6) return u[0] + x; x -= d; } return vz[vz.length - 1][1]; }; let x = 0;
+  const q = [], peso = l => l.reduce((a, p) => a + p.w.length + 2, 0) * som / tot, pausas = []; let g = 0; for (const u of vz) pausas.push(g += u[1] - u[0]);
+  for (const l of ls){ let f = []; for (const p of l){ f.push(p); if (/[.!?…]$/.test(p.w)){ q.push(f); f = []; } } if (f.length) q.push(f); }   // frase acaba em pausa de verdade, quando tem uma por perto
+  const fins = []; { let c = 0; q.forEach((f, i) => { c += peso(f); let m = c, perto = i < q.length - 1 ? .4 * Math.min(peso(f), peso(q[i + 1])) : 0; for (const z of pausas.slice(0, -1)) if (Math.abs(z - c) < perto){ perto = Math.abs(z - c); m = z; } fins.push(i < q.length - 1 ? Math.max(m, (fins[i - 1] || 0) + .05) : som); }); }
+  q.forEach((f, i) => { x = fins[i - 1] || 0; const k = Math.max(.05, fins[i] - x) / peso(f); for (const p of f){ p.ini = em(x); x += peso([p]) * k; p.fim = em(x - 1e-4, true); if (p.fim < p.ini + .05) p.fim = p.ini + .05; } });
+  if (ls.length > 1) return ls.map(l => ({ini: l[0].ini, fim: l[l.length - 1].fim, ps: l}));
+  const k = ps.map(p => p.k), bl = montaBlocos(ps); let i = 0; bl.forEach(b => b.ps.forEach(p => { p.k = k[i++]; })); return bl;
+}
 // Texto corrigido volta para o tempo da voz.
 function corrigeLegenda(s){
   const novas = s.split('\n').map(v => v.trim()).filter(Boolean), velhas = can.leg.blocos, refaz = (ls, ini, fim) => {
     const ps = ls.map(separa), tot = ps.flat().reduce((a, p) => a + p.w.length + 2, 0); let t = ini;
     return ps.map(l => { l.forEach(p => { p.ini = t; t += (fim - ini) * (p.w.length + 2) / tot; p.fim = t; }); return {ini: l[0].ini, fim: l[l.length - 1].fim, ps: l}; });
   };
-  if (!novas.length || !velhas.length){ can.leg.blocos = []; return; }
+  if (!novas.length || !velhas.length){ can.leg.blocos = novas.length ? espalha(s) : []; return; }
   if (novas.length !== velhas.length){
     // linhas juntadas ou separadas: mantém o tempo de cada palavra quando a conta bate
     const todas = velhas.flatMap(b => b.ps), n = novas.map(separa), tot = n.flat().length;
@@ -1339,7 +1360,7 @@ function abre(f){
 let escolhendo = false, compartilhando = false, saiu = false;
 const escolhe = id => { escolhendo = true; $(id).click(); };
 $('vazio').onclick = $('camera').onclick = () => can.on && nativo ? abreDupla('uma') : escolhe('fCam');
-$('filmar').onclick = () => escolhe('fVid');
+$('filmar').onclick = () => nativo && window.MTV_CAM ? abreDupla('uma', 'video') : escolhe('fVid');
 $('galeria').onclick = () => escolhe('fGal');
 $('fLogo').oncancel = () => { escolhendo = false; };
 $('fLogo').onchange = e => { escolhendo = saiu = false; guardaLogo(e.target.files[0]); e.target.value = ''; };
@@ -1406,12 +1427,12 @@ async function compartilhaNativo(){
   }
   nativo.postMessage({acao: 'compartilha', nome: arquivo.name});
 }
-async function abreDupla(forma){
+async function abreDupla(forma, modo){
   if (rec) return;
   if (nativo){
     aviso(''); if (video) video.pause();
     const m = {acao: 'dupla'}; if (can.on) Object.assign(m, {forma: forma === 'uma' ? 'uma' : 'duas', atual: can.moldura, capas: capasNativas()});
-    nativo.postMessage(m); return;
+    if (modo){ m.forma = 'uma'; m.modo = modo; } nativo.postMessage(m); return;
   }
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ aviso('Este navegador não abre a câmera dupla. Use o Safari do iPhone.'); return; }
   aviso(''); if (video) video.pause();
@@ -1570,7 +1591,7 @@ function tvMarca(){
   document.querySelectorAll('[data-mold]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mold === can.moldura));
   document.querySelectorAll('[data-tcor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tcor === can.cor));
   document.querySelectorAll('[data-peca]').forEach(b => { const k = b.dataset.peca; b.setAttribute('aria-pressed', k === 'livre' ? TX.length > 0 : !!(can[k] && (k === 'abertura' || k === 'legenda' || k === 'link' || can.txt[k].trim()))); });
-  document.querySelector('[data-peca=abertura]').hidden = !video; document.querySelector('[data-peca=legenda]').hidden = !video || !nativo;
+  document.querySelector('[data-peca=abertura]').hidden = !video; document.querySelector('[data-peca=legenda]').hidden = !video;
 }
 // Miniatura de cada moldura com a própria imagem dele.
 function cadaMoldura(f){ const a = can.moldura; try { for (const k in MOLDURAS){ can.moldura = k; f(k); } } finally { can.moldura = a; } }
@@ -1633,12 +1654,13 @@ async function pedeLegenda(){
   if (!video || rec || ouvindo) return;
   if (can.leg.blocos.length){ can.legenda = true; return abreLegenda(); }
   ouvindo = true; botaoLeg('Ouvindo…'); aviso(''); const minha = ouvindo = {};
-  try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); }
+  try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; vozes = achaVozes(nome === 'voz.wav' && som, video.duration); if (!nativo) return escreveLeg(); mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); }
   catch (e) { legFalhou('Não consegui ouvir o som desse vídeo.'); }
 }
-function legFalhou(t){ ouvindo = false; botaoLeg('Legendar'); aviso(t); }
+function legFalhou(t){ if (!ouvindo) return; if (can.on && video) return escreveLeg(t); ouvindo = false; botaoLeg('Legendar'); aviso(t); }
+function escreveLeg(t){ ouvindo = false; botaoLeg('Legendar'); if (!vozes.length) vozes = achaVozes(null, video.duration); abreLegenda(); aviso(t || ''); }
 function chegouLegenda(ps){
-  if (!ouvindo) return; ouvindo = false; botaoLeg('Legendar'); if (!ps.length) return aviso('Não ouvi fala nesse vídeo.');
+  if (!ouvindo) return; ouvindo = false; botaoLeg('Legendar'); if (!ps.length) return can.on && video ? escreveLeg('Não ouvi fala nesse vídeo.') : aviso('Não ouvi fala nesse vídeo.');
   can.leg.blocos = montaBlocos(ps.map(([w, ini, fim]) => ({w, ini, fim}))); can.legenda = true; tvMarca(); pronto(); if (video){ video.currentTime = 0; video.play().catch(() => {}); } abreLegenda();
 }
 function abreLegenda(){ $('legTxt').value = textoLegenda(); marcaLeg(); $('tvLeg').hidden = false; tvMarca(); sobSuja = true; }
@@ -1825,7 +1847,7 @@ function reserva(t){
 
 $('postar').onclick = async () => {
   if (rec){ rec.cancela(); return; }
-  if (!arquivo){ if (video) nativoR && arqVideo && !arqVideo.planoB && !(flash && seg) ? exporta() : grava(); return; }
+  if (!arquivo){ if (video) nativoR && arqVideo && !arqVideo.planoB && !(flash && seg) ? exporta() : temPreparo() && !(arqVideo && arqVideo.planoB) ? prepara() : grava(); return; }
   if (nativo) return compartilhaNativo();
   const d = {files:[arquivo]};                       // só o arquivo: com texto junto o Instagram some da lista
   if (!navigator.canShare || !navigator.canShare(d)){
@@ -1849,7 +1871,8 @@ const FS = `#version 300 es
 precision highp float; in vec2 q; out vec4 cor;
 uniform sampler2D v, n, o; uniform vec4 caixa; uniform vec2 faixa, pulo; uniform int fx, cam; uniform vec2 px;
 uniform sampler2D m; uniform vec4 caixaM, luz, area; uniform vec3 wb; uniform vec2 mt; uniform int fl, so; uniform float ex;
-uniform sampler2D r; uniform vec4 fita, corF; uniform vec2 anda;
+uniform sampler2D r; uniform vec4 fita, corF; uniform vec2 anda; uniform int gr;
+vec4 im(vec2 u){ return texture(v, gr == 1 ? vec2(u.y, 1. - u.x) : gr == 2 ? 1. - u : gr == 3 ? vec2(1. - u.y, u.x) : u); }
 vec3 curva(vec3 c){
   c = (c - 128.) * 1.08 + 128.;
   c = mix(c, 224. + 31. * (1. - exp(-(c - 224.) / 31.)), step(224., c));
@@ -1860,7 +1883,7 @@ vec3 noite(vec3 c, vec2 u, vec2 uc){
   vec2 q = (q * vec2(1080., 1920.) - area.xy) / area.zw;
   vec4 a = texture(m, u); float s = 0., t = 0.; int r = so == 1 ? 2 : 1;
   for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++){        // a borda do recorte segue a cor da imagem
-    vec2 d = vec2(i, j) * mt * 1.3; vec3 k = texture(v, uc + d * caixaM.zw / caixa.zw).rgb - c;
+    vec2 d = vec2(i, j) * mt * 1.3; vec3 k = im(uc + d * caixaM.zw / caixa.zw).rgb - c;
     float w = exp(-dot(k, k) * 45. - float(i * i + j * j) * .18); s += w * texture(m, u + d).r; t += w;
   }
   float g = smoothstep(.4, .8, s / t); vec3 x = pow(c, vec3(2.2)), f;
@@ -1882,10 +1905,10 @@ vec3 noite(vec3 c, vec2 u, vec2 uc){
 void main(){
   vec2 p = q * vec2(1080., 1920.); vec3 c = vec3(0.);
   if (p.y >= faixa.x && p.y < faixa.x + faixa.y){
-    vec2 u = (p - caixa.xy) / caixa.zw; c = texture(v, u).rgb * 255.;
-    if (cam == 1){ float s = 3. / caixa.z; c.r = texture(v, u - vec2(s, 0.)).r * 255.; c.b = texture(v, u + vec2(s, 0.)).b * 255.; }
+    vec2 u = (p - caixa.xy) / caixa.zw; c = im(u).rgb * 255.;
+    if (cam == 1){ float s = 3. / caixa.z; c.r = im(u - vec2(s, 0.)).r * 255.; c.b = im(u + vec2(s, 0.)).b * 255.; }
     else {                                   // devolve um pouco da nitidez que se perde no caminho
-      vec3 b = (texture(v, u + vec2(px.x, 0.)).rgb + texture(v, u - vec2(px.x, 0.)).rgb + texture(v, u + vec2(0., px.y)).rgb + texture(v, u - vec2(0., px.y)).rgb) * 63.75;
+      vec3 b = (im(u + vec2(px.x, 0.)).rgb + im(u - vec2(px.x, 0.)).rgb + im(u + vec2(0., px.y)).rgb + im(u - vec2(0., px.y)).rgb) * 63.75;
       c = clamp(c + clamp((c - b) * .35, -14., 14.), 0., 255.);
     }
     if (fl == 1) c = noite(c / 255., (p - caixaM.xy) / caixaM.zw, u) * 255.;
@@ -1915,7 +1938,7 @@ function ligaGL(){
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  for (const k of ['v', 'n', 'o', 'caixa', 'faixa', 'pulo', 'fx', 'cam', 'px', 'm', 'caixaM', 'luz', 'wb', 'mt', 'fl', 'so', 'area', 'r', 'fita', 'corF', 'anda', 'ex']) U[k] = gl.getUniformLocation(P, k);
+  for (const k of ['v', 'n', 'o', 'caixa', 'faixa', 'pulo', 'fx', 'cam', 'px', 'm', 'caixaM', 'luz', 'wb', 'mt', 'fl', 'so', 'area', 'r', 'fita', 'corF', 'anda', 'ex', 'gr']) U[k] = gl.getUniformLocation(P, k);
   ['v', 'n', 'o', 'm', '', 'r'].forEach((k, i) => {
     if (!k) return;
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.uniform1i(U[k], i);
@@ -1951,9 +1974,9 @@ function poeFita(s){
   }
   gl.uniform4f(U.fita, f.e, f.y, (W - f.e) * ease((s - .15) / .55), 0); gl.uniform4f(U.corF, ...corHex(f.cor), 1); gl.uniform2f(U.anda, andaFita(f, s), f.w);
 }
-function quadro(){
-  if (!video || !gl || video.readyState < 2) return;
-  const {x, y, w, h, Y, bh} = caixa(), s = video.currentTime;
+function quadro(fo, ts, gira){
+  if (!video || !gl || (fo ? false : video.readyState < 2 || rec && rec.so)) return;
+  const {x, y, w, h, Y, bh} = caixa(), s = fo ? ts : video.currentTime;
   vigiaLuz(s);
   const chave = chaveSob(s);
   if (sobSuja || chave !== sobChave){
@@ -1965,8 +1988,8 @@ function quadro(){
   }
   poeFita(s);
   gl.activeTexture(gl.TEXTURE0);
-  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video); } catch (e) { return; }
-  if (flash && seg) pedeLuz(video);
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fo || video); } catch (e) { if (fo) throw e; return; }
+  gl.uniform1i(U.gr, gira || 0); if (flash && seg) pedeLuz(video);
   gl.uniform4f(U.caixa, x, y, w, h); gl.uniform2f(U.faixa, Y, bh);
   gl.uniform2f(U.pulo, Math.floor(Math.random() * W), Math.floor(Math.random() * H));
   gl.uniform1i(U.fx, fx === 'grao' ? 0 : fx === 'pb' ? 1 : 2); gl.uniform1i(U.cam, cam ? 1 : 0); gl.uniform2f(U.px, 1 / Math.max(w, 1), 1 / Math.max(h, 1));
@@ -2127,7 +2150,7 @@ function abreVideo(f){
     laco(v); pronto();
     v.play().catch(() => {});
   };
-  arqVideo = f; can.leg.blocos = []; can.legenda = false; ouvindo = false; $('tvLeg').hidden = true; botaoLeg('Legendar');
+  arqVideo = f; can.leg.blocos = []; vozes = []; can.legenda = false; ouvindo = false; $('tvLeg').hidden = true; botaoLeg('Legendar');
   v.load(); v.play().catch(() => {});                  // no iPhone o quadro só carrega depois do play
 }
 function fechaVideo(){
@@ -2169,6 +2192,153 @@ async function exporta(){
     if (video === v && minha === vez){ arquivo = {nativo: true, name: 'michel-tv.mp4'}; feito = true; }
   } catch (e) { if (!morto){ f.planoB = true; aviso('Esse vídeo não preparou. Toque de novo que eu tento de outro jeito.'); } window.__falha = String(e && e.message || e); }
   finally { fecha(); }
+}
+// ---------------------------------------------------------------- PREPARO NA INTERNET
+// Cada quadro é lido, pintado e gravado na sua vez, igual ao app: não corre contra o relógio, então não pula nenhum. O som sai sem mexer.
+const b4 = (d, p) => String.fromCharCode(d.getUint8(p), d.getUint8(p + 1), d.getUint8(p + 2), d.getUint8(p + 3));
+function caixas(d, p, fim){ const l = []; while (p + 8 <= fim){ let n = d.getUint32(p), c = 8; const t = b4(d, p + 4); if (n === 1){ n = Number(d.getBigUint64(p + 8)); c = 16; } else if (n === 0) n = fim - p; if (n < c || p + n > fim) break; l.push({t, a: p + c, z: p + n, p}); p += n; } return l; }
+// Lê o índice do arquivo (mp4/mov): onde está cada quadro e cada pedaço de som, e a hora de cada um.
+async function leIndice(f){
+  const pega = async (a, z) => new DataView(await f.slice(a, z).arrayBuffer()); let p = 0, d = null;
+  while (p + 8 <= f.size){ const h = await pega(p, Math.min(f.size, p + 16)), t = b4(h, 4); let n = h.getUint32(0); if (n === 1) n = Number(h.getBigUint64(8)); else if (n === 0) n = f.size - p; if (n < 8) break; if (t === 'moof') throw new Error('em pedaços'); if (t === 'moov'){ d = await pega(p, p + n); break; } p += n; }
+  if (!d) throw new Error('sem índice');
+  const raiz = caixas(d, 0, d.byteLength)[0], moov = caixas(d, raiz.a, raiz.z), ach = (l, t) => l.find(q => q.t === t), den = q => caixas(d, q.a, q.z), mv = ach(moov, 'mvhd'), escM = d.getUint32(mv.a + (d.getUint8(mv.a) ? 20 : 12)), r = {};
+  if (ach(moov, 'mvex')) throw new Error('em pedaços');
+  for (const q of moov.filter(q => q.t === 'trak')){
+    const tr = den(q), md = den(ach(tr, 'mdia')), hd = ach(md, 'mdhd'), v1 = d.getUint8(hd.a), esc = d.getUint32(hd.a + (v1 ? 20 : 12)), tipo = b4(d, ach(md, 'hdlr').a + 8), mi = ach(md, 'minf'); if (!mi || (tipo !== 'vide' && tipo !== 'soun')) continue; if (tipo === 'soun') r.temSom = true;
+    const st = den(ach(den(mi), 'stbl')), sd = ach(st, 'stsd'), e = caixas(d, sd.a + 8, sd.z)[0]; if (!e) continue; const k = tipo === 'vide' ? 'v' : 's'; if (r[k]) continue;
+    const T = {esc, cod: e.t, e}; let desc = null;
+    if (k === 'v'){
+      T.lw = d.getUint16(e.a + 24); T.lh = d.getUint16(e.a + 26); const cf = caixas(d, e.a + 78, e.z).find(c => /^(avcC|hvcC|av1C)$/.test(c.t)); if (!cf) throw new Error('imagem ' + e.t);
+      const B = new Uint8Array(d.buffer.slice(cf.a, cf.z)), x2 = n => n.toString(16).padStart(2, '0'); T.desc = B;
+      if (cf.t === 'avcC') T.cd = 'avc1.' + x2(B[1]) + x2(B[2]) + x2(B[3]);
+      else if (cf.t === 'hvcC'){ let c = (B[2] << 24 | B[3] << 16 | B[4] << 8 | B[5]) >>> 0, z = 0; for (let i = 0; i < 32; i++){ z = (z << 1 | (c & 1)) >>> 0; c >>>= 1; } const rs = [...B.slice(6, 12)]; while (rs.length && !rs[rs.length - 1]) rs.pop(); T.cd = 'hvc1.' + ['', 'A', 'B', 'C'][B[1] >> 6] + (B[1] & 31) + '.' + z.toString(16).toUpperCase() + '.' + (B[1] & 32 ? 'H' : 'L') + B[12] + rs.map(v => '.' + v.toString(16).toUpperCase()).join(''); }
+      else { T.cd = 'av01.' + (B[1] >> 5) + '.' + String(B[1] & 31).padStart(2, '0') + (B[2] & 128 ? 'H' : 'M') + '.' + (B[2] & 64 ? '10' : '08'); T.desc = null; }
+      const tk = ach(tr, 'tkhd'), m = tk.a + (d.getUint8(tk.a) ? 52 : 40), a = d.getInt32(m), b = d.getInt32(m + 4); T.gira = ((Math.round(Math.atan2(b, a) / Math.PI * 2) % 4) + 4) % 4;
+    } else {
+      if (e.t !== 'mp4a') continue;                                    // a segunda faixa do iPhone (som espacial) não serve para o Story
+      let p = -1; for (let i = e.a; i < e.z - 4; i++) if (b4(d, i) === 'esds'){ p = i + 8; break; } if (p < 0) continue;
+      const tam = () => { let n = 0, c; do { c = d.getUint8(p++); n = n << 7 | c & 127; } while (c & 128); return n; };
+      let cfg = null, oti = 0; const z = e.z; while (p < z){ const tg = d.getUint8(p++), n = tam(); if (tg === 3){ const fl = d.getUint8(p + 2); p += 3 + (fl & 128 ? 2 : 0) + (fl & 64 ? d.getUint8(p) + 1 : 0) + (fl & 32 ? 2 : 0); } else if (tg === 4){ oti = d.getUint8(p); p += 13; } else if (tg === 5){ cfg = new Uint8Array(d.buffer.slice(p, p + n)); break; } else p += n; }
+      if (oti !== 0x40 || !cfg) continue; T.cfg = cfg; T.can = d.getUint16(e.a + 16); T.hz = d.getUint16(e.a + 24); const ci = cfg[1] >> 3 & 15; if (ci) T.can = ci;
+    }
+    // tabelas -> lista de amostras
+    const u = t => { const c = ach(st, t); return c && c.a; }, L = [], zz = u('stsz'), fixo = d.getUint32(zz + 4), N = d.getUint32(zz + 8), co = u('stco'), c64 = u('co64'), nc = d.getUint32((co || c64) + 4), sc = u('stsc'), nsc = d.getUint32(sc + 4), tt = u('stts'), ct = u('ctts'), ss = u('stss');
+    let i = 0, j = 0; for (let c = 1; c <= nc && i < N; c++){ while (j + 1 < nsc && d.getUint32(sc + 8 + (j + 1) * 12) <= c) j++; let o = co ? d.getUint32(co + 8 + (c - 1) * 4) : Number(d.getBigUint64(c64 + 8 + (c - 1) * 8)); for (let n = d.getUint32(sc + 12 + j * 12); n-- && i < N; i++){ const t = fixo || d.getUint32(zz + 12 + i * 4); L.push({o, t, k: !ss}); o += t; } }
+    i = 0; let dts = 0; for (let n = d.getUint32(tt + 4), a = 0; a < n; a++){ const q = d.getUint32(tt + 8 + a * 8), dl = d.getUint32(tt + 12 + a * 8); for (let b = 0; b < q && i < L.length; b++){ L[i].d = dts; L[i++].n = dl; dts += dl; } }
+    for (const q of L) q.p = q.d || 0; if (ct){ i = 0; for (let n = d.getUint32(ct + 4), a = 0; a < n; a++){ const q = d.getUint32(ct + 8 + a * 8), o = d.getInt32(ct + 12 + a * 8); for (let b = 0; b < q && i < L.length; b++) L[i++].p += o; } }
+    if (ss) for (let n = d.getUint32(ss + 4), a = 0; a < n; a++){ const q = L[d.getUint32(ss + 8 + a * 4) - 1]; if (q) q.k = true; }
+    // corte e atraso que o próprio arquivo pede
+    let ini = 0, atraso = 0, dur = Infinity; const ed = ach(tr, 'edts'), el = ed && ach(den(ed), 'elst');
+    if (el){ const v = d.getUint8(el.a), n = d.getUint32(el.a + 4); let ja = false; for (let a = 0; a < n; a++){ const q = el.a + 8 + a * (v ? 20 : 12), sg = v ? Number(d.getBigUint64(q)) : d.getUint32(q), mt = v ? Number(d.getBigInt64(q + 8)) : d.getInt32(q + 4); if (mt < 0){ if (!ja) atraso += sg / escM; } else if (ja) throw new Error('montado'); else { ja = true; ini = mt; if (sg) dur = sg / escM; } } }
+    for (const q of L) q.s = (q.p - ini) / esc + atraso; T.L = L; T.ini = ini; T.atraso = atraso; T.dur = dur; r[k] = T;
+  }
+  if (!r.v) throw new Error('sem imagem'); return r;
+}
+// Lê o arquivo aos poucos, sem encher a memória.
+function leitor(f){ let a = 0, u = new Uint8Array(0); return async (o, t) => { if (o < a || o + t > a + u.length){ a = o; u = new Uint8Array(await f.slice(o, o + Math.max(t, 4194304)).arrayBuffer()); } return u.subarray(o - a, o - a + t); }; }
+// Escreve o mp4 final: índice na frente, som e imagem intercalados.
+function escreveMP4(V, A){
+  const junta = l => { let n = 0; for (const u of l) n += u.length; const o = new Uint8Array(n); n = 0; for (const u of l){ o.set(u, n); n += u.length; } return o; }, n4 = v => [v >>> 24 & 255, v >>> 16 & 255, v >>> 8 & 255, v & 255], n2 = v => [v >> 8 & 255, v & 255], tx = s => [...s].map(c => c.charCodeAt(0));
+  const cx = (t, ...ps) => { const c = junta(ps.map(p => p instanceof Uint8Array ? p : Uint8Array.from(p))), o = new Uint8Array(c.length + 8); o.set(n4(o.length)); o.set(tx(t), 4); o.set(c, 8); return o; }, cv = (t, v, fl, ...ps) => cx(t, [v, 0, 0, fl], ...ps);
+  const l32 = l => { const o = new Uint8Array(l.length * 4), d = new DataView(o.buffer); l.forEach((v, i) => d.setUint32(i * 4, v)); return o; }, corre = l => { const o = []; for (const v of l) if (o.length && o[o.length - 1][1] === v) o[o.length - 1][0]++; else o.push([1, v]); return [...n4(o.length), ...l32(o.flat())]; };
+  const MX = [...n4(65536), ...n4(0), ...n4(0), ...n4(0), ...n4(65536), ...n4(0), ...n4(0), ...n4(0), ...n4(0x40000000)];
+  // pedaços de meio segundo, alternando
+  const TR = [V, A].filter(Boolean), ped = []; for (const T of TR){ let c = null; T.am.forEach((q, i) => { const s = q.dts / T.esc; if (!c || s - c.s >= .5) ped.push(c = {T, s, i, n: 0, b: 0}); c.n++; c.b += q.u.length; }); T.ped = ped.filter(p => p.T === T); } ped.sort((a, b) => a.s - b.s);
+  const faz = base => {
+    let o = base; for (const p of ped){ p.o = o; o += p.b; }
+    const dm = T => Math.round(T.dur * 1000), tr = (T, id) => { const L = T.am, vi = T === V, N = L.length, ds = L.map((q, i) => i + 1 < N ? L[i + 1].dts - q.dts : q.n), ct = L.map(q => q.pts - q.dts), el = []; if (T.atraso > .0005) el.push([...n4(Math.round(T.atraso * 1000)), ...n4(0xffffffff), ...n4(65536)]); el.push([...n4(dm(T)), ...n4(T.mt), ...n4(65536)]);
+      const sd = vi ? cx('avc1', [0,0,0,0,0,0, 0,1], new Uint8Array(16), n2(W), n2(H), n4(0x480000), n4(0x480000), n4(0), n2(1), new Uint8Array(32), n2(24), [255,255], cx('avcC', V.avcC), cx('colr', tx('nclx'), n2(1), n2(1), n2(1), [0])) : (() => { const c = A.cfg, d5 = [5, c.length, ...c], d4 = [4, 13 + d5.length, 0x40, 0x15, 0, 0, 0, ...n4(256000), ...n4(192000), ...d5], d3 = [3, 3 + d4.length + 3, 0, 1, 0, ...d4, 6, 1, 2]; return cx('mp4a', [0,0,0,0,0,0, 0,1], new Uint8Array(8), n2(A.can), n2(16), n4(0), n4((A.hz & 65535) * 65536), cv('esds', 0, 0, d3)); })();
+      const sc = []; T.ped.forEach((p, i) => { if (!sc.length || sc[sc.length - 1][1] !== p.n) sc.push([i + 1, p.n, 1]); });
+      return cx('trak', cv('tkhd', 0, 3, n4(0), n4(0), n4(id), n4(0), n4(Math.round(T.atraso * 1000) + dm(T)), n4(0), n4(0), n2(0), n2(vi ? 0 : 1), n2(vi ? 0 : 256), n2(0), MX, n4(vi ? W * 65536 : 0), n4(vi ? H * 65536 : 0)), cx('edts', cv('elst', 0, 0, n4(el.length), ...el)),
+        cx('mdia', cv('mdhd', 0, 0, n4(0), n4(0), n4(T.esc), n4(L.reduce((a, q, i) => a + ds[i], 0)), [0x55, 0xc4, 0, 0]), cv('hdlr', 0, 0, n4(0), tx(vi ? 'vide' : 'soun'), new Uint8Array(12), [0]),
+          cx('minf', vi ? cv('vmhd', 0, 1, new Uint8Array(8)) : cv('smhd', 0, 0, n4(0)), cx('dinf', cv('dref', 0, 0, n4(1), cv('url ', 0, 1))),
+            cx('stbl', cv('stsd', 0, 0, n4(1), sd), cv('stts', 0, 0, corre(ds)), ...(ct.some(v => v) ? [cv('ctts', 0, 0, corre(ct))] : []), ...(vi ? [cv('stss', 0, 0, n4(L.filter(q => q.k).length), l32(L.map((q, i) => q.k ? i + 1 : 0).filter(Boolean)))] : []), cv('stsc', 0, 0, n4(sc.length), l32(sc.flat())), cv('stsz', 0, 0, n4(0), n4(N), l32(L.map(q => q.u.length))), cv('stco', 0, 0, n4(T.ped.length), l32(T.ped.map(p => p.o))))))); };
+    return cx('moov', cv('mvhd', 0, 0, n4(0), n4(0), n4(1000), n4(Math.max(...TR.map(dm))), n4(65536), [1, 0, 0, 0], new Uint8Array(8), MX, new Uint8Array(24), n4(TR.length + 1)), ...TR.map((T, i) => tr(T, i + 1)));
+  };
+  const ft = cx('ftyp', tx('isom'), n4(512), tx('isomiso2avc1mp41')), n = faz(0).length, mo = faz(ft.length + n + 8), md = new Uint8Array(8); md.set(n4(8 + ped.reduce((a, p) => a + p.b, 0))); md.set(tx('mdat'), 4);
+  return new File([ft, mo, md, ...ped.flatMap(p => p.T.am.slice(p.i, p.i + p.n).map(q => q.u))], 'michel-tv.mp4', {type: 'video/mp4'});
+}
+// O som que não veio em AAC é refeito.
+async function somNovo(f, fim){
+  if (!window.AudioEncoder) throw new Error('som'); const X = new OfflineAudioContext(2, 48000, 48000); let B; try { B = await X.decodeAudioData(await f.arrayBuffer()); } catch (e) { return null; }
+  const n = Math.min(B.length, Math.ceil(fim * 48000)), O = new OfflineAudioContext(2, n, 48000), s = O.createBufferSource(); s.buffer = B; s.connect(O.destination); s.start(); const R = await O.startRendering(); let cfg = null, er = null; const am = [];
+  const E = new AudioEncoder({output: (c, m) => { if (m && m.decoderConfig && m.decoderConfig.description) cfg = new Uint8Array(m.decoderConfig.description.slice ? m.decoderConfig.description.slice(0) : m.decoderConfig.description); const u = new Uint8Array(c.byteLength); c.copyTo(u); am.push(u); }, error: e => { er = e; }}), co = {codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000};
+  if (!(await AudioEncoder.isConfigSupported(co)).supported) throw new Error('som'); E.configure(co);
+  for (let i = 0; i < n; i += 9600){ const k = Math.min(9600, n - i), u = new Float32Array(k * 2); u.set(R.getChannelData(0).subarray(i, i + k)); u.set(R.getChannelData(1).subarray(i, i + k), k); const a = new AudioData({format: 'f32-planar', sampleRate: 48000, numberOfFrames: k, numberOfChannels: 2, timestamp: Math.round(i / .048), data: u}); E.encode(a); a.close(); }
+  await E.flush(); E.close(); if (er || !am.length) throw er || new Error('som'); cfg = cfg && cfg.length < 8 ? cfg : Uint8Array.from([0x11, 0x90]);
+  return {esc: 48000, can: 2, hz: 48000, cfg, atraso: 0, mt: Math.max(0, am.length * 1024 - n) >= 2048 ? 2112 : 1024, dur: n / 48000, am: am.map((u, i) => ({u, dts: i * 1024, pts: i * 1024, n: 1024}))};
+}
+// Nem todo gravador que o aparelho diz ter funciona: grava três quadros de prova e fica com o primeiro que responder.
+let gravBom = null;
+async function provaGravador(q){
+  let E = null, o = 0; try { E = new VideoEncoder({output: () => { o++; }, error: () => {}}); E.configure(q); for (let i = 0; i < 3; i++){ const f = new VideoFrame(g, {timestamp: i * 33333, duration: 33333}); E.encode(f, {keyFrame: !i}); f.close(); }
+    return await Promise.race([E.flush().then(() => o === 3), new Promise(r => setTimeout(r, 4000, false))]); } catch (e) { return false; } finally { try { if (E && E.state !== 'closed') E.close(); } catch (e) {} }
+}
+const temPreparo = () => !!(window.VideoEncoder && window.VideoFrame);
+async function prepara(){
+  const v = video, f = arqVideo, minha = vez; let morto = false, feito = false, dec = null, enc = null, er = null, trava = null; const fila = []; let acorda = () => {};
+  const espera = () => new Promise(r => { const t = setTimeout(r, 400); acorda = () => { clearTimeout(t); r(); }; }), vivo = () => { if (morto || video !== v) throw new Error('cancelado'); if (er) throw er; };
+  const mostra = p => { if (!morto) $('postar').textContent = 'Preparando ' + Math.floor(p * 100) + '% (cancelar)'; };
+  const eu = rec = {nativo: true, so: true, cancela(){ morto = true; acorda(); }, andamento(){}};
+  document.body.classList.add('gravando'); mostra(0); aviso(''); v.pause();
+  try {
+    try { trava = await navigator.wakeLock.request('screen'); } catch (e) {}
+    const fim = Math.min(isFinite(v.duration) ? v.duration : LIMITE, LIMITE), am = []; let avcC = null;
+    enc = new VideoEncoder({error: e => { er = e; acorda(); }, output: (c, m) => { if (m && m.decoderConfig && m.decoderConfig.description){ const d = m.decoderConfig.description; avcC = new Uint8Array(d.buffer ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0)); } const u = new Uint8Array(c.byteLength); c.copyTo(u); am.push({u, t: c.timestamp, k: c.type === 'key'}); acorda(); }});
+    const base = {width: W, height: H, framerate: 30, bitrate: fim <= 15 ? 20e6 : fim <= 30 ? 16e6 : 12e6, avc: {format: 'avc'}}, safari = /AppleWebKit/.test(navigator.userAgent) && !/Chrom(e|ium)/.test(navigator.userAgent); let cfg = null;
+    for (const c of safari ? ['avc1.42e028', 'avc1.640028'] : ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) for (const h of ['prefer-hardware', 'no-preference']) if (!cfg && (!gravBom || gravBom === c + h)){ const q = {...base, codec: c, hardwareAcceleration: h, latencyMode: 'quality', bitrateMode: 'variable'}; try { if ((await VideoEncoder.isConfigSupported(q)).supported && (gravBom || await provaGravador(q))){ cfg = q; gravBom = c + h; } } catch (e) {} vivo(); }
+    if (!cfg) throw new Error('sem gravador'); enc.configure(cfg); await luzCenas(v); vivo();
+    let I = null; try { I = await leIndice(f); if (!window.VideoDecoder) throw new Error('sem leitor'); const q = {codec: I.v.cd, codedWidth: I.v.lw, codedHeight: I.v.lh, ...(I.v.desc ? {description: I.v.desc} : {})}; if (!(await VideoDecoder.isConfigSupported(q)).supported) throw new Error('leitor ' + I.v.cd); I.q = q; } catch (e) { window.__indice = String(e.message); I = I && I.s ? {s: I.s} : I && !I.temSom ? {} : null; }
+    const ler = leitor(f);
+    // ----- som
+    let A = null;
+    if (I && I.s){
+      const s = I.s, L = s.L; let a = L.findIndex(q => q.s + q.n / s.esc > s.atraso + 1e-6); a = Math.max(0, a - 2); const z = L.findIndex(q => q.s >= Math.min(fim, s.atraso + s.dur)), P = L.slice(a, z < 0 ? L.length : z); const b = P.length ? P[0].d : 0; A = {esc: s.esc, can: s.can, hz: s.hz, cfg: s.cfg, atraso: s.atraso, mt: Math.max(0, s.ini - b), am: []};
+      for (const q of P){ A.am.push({u: (await ler(q.o, q.t)).slice(), dts: q.d - b, pts: q.d - b, n: q.n}); } vivo();
+      const u = P[P.length - 1]; A.dur = u ? Math.min(fim - s.atraso, (u.d + u.n - Math.max(b, s.ini)) / s.esc) : 0; if (!A.am.length) A = null;
+    } else if (!I || I.temSom) A = await somNovo(f, fim);
+    vivo();
+    let n = 0; const pinta = async (fo, s, t, gira) => {                       // um quadro pronto
+      for (let t = Date.now(); enc.encodeQueueSize > 5;){ await espera(); vivo(); if (Date.now() - t > 15000){ gravBom = null; throw new Error('gravador parado'); } }
+      v.refaz = true; sobSuja = sobSuja || n === 0; quadro(fo, s, gira); const q = new VideoFrame(g, {timestamp: Math.round(t * 1e6), duration: 33333}); enc.encode(q, {keyFrame: n % 60 === 0}); q.close(); n++; mostra(.02 + .96 * s / fim);
+    };
+    enc.addEventListener && enc.addEventListener('dequeue', () => acorda());
+    if (I && I.v){
+      // ----- imagem: lê e desmonta o arquivo. Até 34 quadros por segundo sai com o tempo original; acima disso, 30 certinhos.
+      const T = I.v, ate = Math.min(fim, T.atraso + T.dur), us = q => Math.round(q.s * 1e6), ve = T.L.filter(q => q.s > -1e-4 && q.s < ate - 1e-4).sort((a, b) => a.s - b.s); if (!ve.length) throw new Error('vazio');
+      const fps = (ve.length - 1) / Math.max(.1, ve[ve.length - 1].s - ve[0].s), plano = new Map(), poe = (q, t) => { const k = us(q); plano.has(k) ? plano.get(k).push(t) : plano.set(k, [t]); };
+      if (fps <= 34) ve.forEach((q, i) => poe(q, i ? Math.max(0, q.s) : 0)); else { let j = 0; for (let i = 0, N = Math.round(ate * 30); i < N; i++){ const t = i / 30; while (j + 1 < ve.length && ve[j + 1].s <= t + .002) j++; poe(ve[j], t); } }
+      const ult = us(ve[ve.length - 1]), {w, h} = caixa(), tr = T.gira % 2, tela = document.createElement('canvas'), tx = tela.getContext('2d', {alpha: false});
+      dec = new VideoDecoder({output: q => { fila.push(q); acorda(); }, error: e => { er = e; acorda(); }}); dec.configure(I.q);
+      let i = 0, acabou = false, cheio = false, flu = null, fei = 0; const tot = plano.size, N = T.L.length; let pronto1 = false, direto = true, i0 = 0; T.L.forEach((q, k) => { if (q.k && q.s <= 1e-4) i0 = k; }); i = i0; let ultimo = i0; T.L.forEach((q, k) => { if (q.s <= ve[ve.length - 1].s + 1e-6) ultimo = Math.max(ultimo, k); });
+      while (fei < tot){
+        vivo();
+        while (i <= ultimo && dec.decodeQueueSize < 8 && fila.length < 4){ const q = T.L[i++], u = await ler(q.o, q.t); vivo(); dec.decode(new EncodedVideoChunk({type: q.k ? 'key' : 'delta', timestamp: us(q), data: u})); }
+        if (i > ultimo && !flu) flu = dec.flush().catch(e => { er = er || e; }).then(() => { acabou = true; acorda(); });
+        if (!fila.length){ if (acabou) break; await espera(); continue; }
+        const q = fila.shift(), ts = plano.get(q.timestamp);
+        try { if (ts){                                                 // o quadro vai direto para a placa, do mesmo jeito que na prévia: a cor sai igual
+          if (!pronto1){ pronto1 = true; gl.getError(); try { gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q); direto = gl.getError() === gl.NO_ERROR; } catch (e) { direto = false; } }
+          if (!direto){ const a = q.displayWidth, b = q.displayHeight, e = Math.min(1, Math.max(w / (tr ? b : a), h / (tr ? a : b))); tela.width = Math.max(2, Math.round(a * e)); tela.height = Math.max(2, Math.round(b * e)); tx.imageSmoothingQuality = 'high'; tx.drawImage(q, 0, 0, tela.width, tela.height); }
+          fei++; for (const t of ts) await pinta(direto ? q : tela, t, t, T.gira);
+        } } finally { q.close(); }
+      }
+      if (fei < tot * .97) throw new Error('faltou imagem ' + fei + '/' + tot);
+    } else {
+      // ----- arquivo que não dá para desmontar: passa quadro por quadro no próprio vídeo
+      for (let i = 0, N = Math.round(fim * 30); i < N; i++){
+        vivo(); await new Promise(ok => { const t = setTimeout(ok, 1500); v.onseeked = () => { v.onseeked = null; clearTimeout(t); v.requestVideoFrameCallback ? (setTimeout(ok, 60), v.requestVideoFrameCallback(() => ok())) : ok(); }; v.currentTime = Math.min(fim - .001, i / 30 + .004); }); await pinta(v, i / 30, i / 30);
+      }
+    }
+    await Promise.race([enc.flush(), new Promise((r, no) => setTimeout(no, 20000, new Error('gravador parado')))]); vivo(); if (!avcC || !am.length) throw new Error('gravador vazio');
+    const E = 90000, P = am.map(q => Math.round(q.t * E / 1e6)), o = [...P].sort((a, b) => a - b), at = Math.max(0, ...o.map((d, i) => d - P[i])), V = {esc: E, avcC, atraso: 0, mt: at + 0, dur: 0, am: am.map((q, i) => ({u: q.u, k: q.k, dts: o[i], pts: P[i] + at, n: 3000}))}; V.dur = (o[o.length - 1] + 3000) / E;
+    const r = escreveMP4(V, A); if (video === v && minha === vez){ arquivo = r; feito = true; }
+  } catch (e) { if (!morto && video === v){ f.planoB = true; window.__falha = String(e && e.message || e); aviso('Esse vídeo não preparou. Toque de novo que eu tento de outro jeito.'); } }
+  finally {
+    for (const q of fila) q.close(); for (const k of [dec, enc]) try { if (k && k.state !== 'closed') k.close(); } catch (e) {} if (trava) trava.release().catch(() => {}); v.onseeked = null;
+    if (rec === eu){ rec = null; document.body.classList.remove('gravando'); sobSuja = true; v.refaz = true; if (video === v){ v.currentTime = 0; v.play().catch(() => {}); $('postar').textContent = feito ? 'Postar no Story' : 'Preparar vídeo'; } }
+  }
 }
 // Grava em tempo real, com o som original. Precisa do toque para o iPhone liberar o áudio.
 async function grava(){
