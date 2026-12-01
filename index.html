@@ -183,7 +183,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
 
 <div id="canais" role="dialog" aria-label="Escolha o canal" hidden>
   <button id="irMichel" aria-label="Michel TV"><canvas id="cMichel"></canvas></button>
-  <button id="irMDD" aria-label="Manual de Donos"><canvas id="cMDD"></canvas><span id="kitDica" hidden>Só na primeira vez: abrir o arquivo do kit</span></button>
+  <button id="irMDD" aria-label="Manual de Donos"><canvas id="cMDD"></canvas><span id="kitDica" hidden>Abra pelo link do Manual de Donos</span></button>
 </div>
 <div id="tvTx" role="dialog" aria-label="Texto" hidden>
   <div class="linha"><button class="b" id="txX">Cancelar</button><button class="b post" id="txP">Pronto</button></div>
@@ -205,7 +205,6 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   <p>Cada linha é uma legenda.</p>
   <div class="linha" style="max-width:none"><button class="b poeM" type="button">Pôr M✱</button><button class="b" id="legTira">Tirar legenda</button><button class="b post" id="legOk">Pronto</button></div>
 </div>
-<input type="file" id="fKit" accept=".json,application/json" hidden>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fVid" accept="video/*" capture="environment" hidden>
 <input type="file" id="fLogo" accept="image/png,image/svg+xml,image/webp,image/*" hidden>
@@ -259,7 +258,7 @@ marcas.meu = {w0: 1, h0: 1, img: null, on: false, x: 0, y: 0, w: 0};
 let alvo = null, zoom = 1;                                             // alvo: logo que recebe cor e pinça (null = linha)
 
 // ---------------------------------------------------------------- MANUAL DE DONOS TV
-// As fontes oficiais não ficam neste site: vêm de dentro do app (window.MDD_KIT) ou do kit que o dono abriu uma vez neste navegador.
+// As fontes oficiais não ficam neste site: vêm de dentro do app (window.MDD_KIT) ou do arquivo trancado, que só abre com a chave do link (depois do #).
 const KIT = window.MDD_KIT || (() => { try { return JSON.parse(localStorage.getItem('mddKit')); } catch (e) { return null; } })();
 const SAL = '#fd4434', BOR = '#3a080c', BEG = '#fff1df', CHU = '#212121';
 // f: fundo · t: texto · d: tarja · dt: texto da tarja
@@ -1673,18 +1672,22 @@ if (KIT){
   const pinta = (id, w, h, f) => { const t = $(id); t.width = w; t.height = h; const x = t.getContext('2d'); f(x); };
   $('canal').hidden = false; $('canais').hidden = false; $('canal').onclick = () => { if (!rec) $('canais').hidden = false; };
   pinta('cMichel', 760, 100, x => { const d = escreve('MICHEL ✱ TV'), k = 700 / d.w; x.fillStyle = '#fff'; x.setTransform(k, 0, 0, k, 30, 84); x.fill(d.p); });
-  $('irMichel').onclick = () => setCanal(false); $('irMDD').onclick = () => { if (can.pronto) setCanal(true); else if (!KIT) escolhe('fKit'); };
+  $('irMichel').onclick = () => setCanal(false); $('irMDD').onclick = () => { if (can.pronto) setCanal(true); else if (!KIT) abreLink(); };
   pinta('cMDD', 1000, 160, x => logoMDD(x, (1000 - larguraLogo(70)) / 2, 45, 70, '#212121'));
-  if (KIT) ligaKit().then(() => { $('cSimb').width = 540; $('cSimb').height = 960; }).catch(() => { try { localStorage.removeItem('mddKit'); } catch (e) {} kitDica('O kit não abriu. Toque para abrir o arquivo de novo.'); $('irMDD').onclick = () => escolhe('fKit'); });
-  else $('kitDica').hidden = false;
+  if (KIT) ligaKit().then(() => { $('cSimb').width = 540; $('cSimb').height = 960; }).catch(() => { try { localStorage.removeItem('mddKit'); } catch (e) {} kitDica('Não abriu. Feche e abra o link de novo.'); });
+  else abreLink();
   function kitDica(t){ $('kitDica').hidden = false; $('kitDica').textContent = t; }
-  $('fKit').oncancel = () => { escolhendo = false; };
-  $('fKit').onchange = async e => {
-    escolhendo = saiu = false; const f = e.target.files[0]; e.target.value = ''; if (!f) return; let k = null;
-    try { k = JSON.parse(await f.text()); if (!k.serrif || !k.greed || !k.black) k = null; } catch (x) { k = null; }
-    if (!k) return kitDica('Esse não é o arquivo do kit. Toque para tentar de novo.');
-    try { localStorage.setItem('mddKit', JSON.stringify(k)); location.reload(); } catch (x) { kitDica('O navegador não deixou guardar. Saia da aba anônima e tente de novo.'); }
-  };
+  async function abreLink(){
+    const ch = location.hash.slice(1), b = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); if (abreLink.vai) return;
+    if (!/^[\w-]{43}$/.test(ch)) return kitDica('Abra pelo link do Manual de Donos');
+    abreLink.vai = true; kitDica('Abrindo…'); let d, k;
+    try { const r = await fetch('mdd.bin'); if (!r.ok) throw 0; d = new Uint8Array(await r.arrayBuffer()); } catch (e) { abreLink.vai = false; return kitDica('Sem internet. Toque para tentar de novo.'); }
+    try { k = new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: d.subarray(0, 12)}, await crypto.subtle.importKey('raw', b(ch), 'AES-GCM', false, ['decrypt']), d.subarray(12))); JSON.parse(k); } catch (e) { abreLink.vai = false; return kitDica('Esse link não vale mais. Peça o link de novo.'); }
+    try { localStorage.setItem('mddKit', k); } catch (e) { abreLink.vai = false; return kitDica('Saia da aba anônima e abra o link de novo.'); }
+    if (Date.now() - ((history.state || {}).mdd || 0) < 15000) return kitDica('Saia da aba anônima e abra o link de novo.');      // o navegador não guardou: não fica recarregando
+    history.replaceState({mdd: Date.now()}, ''); if (foto || video || rec) return kitDica('Pronto. Feche e abra de novo.'); location.reload();
+  }
+  if (!KIT) addEventListener('hashchange', abreLink);
 }
 
 // O editor do texto: a letra já aparece na fonte e na cor certas.
