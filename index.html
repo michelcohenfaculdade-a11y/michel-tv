@@ -62,6 +62,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 #canais canvas{height:auto;max-height:none;aspect-ratio:auto;border-radius:0;background:none;touch-action:auto}
 #irMichel{background:#000}#irMDD{background:#fd4434;align-content:center;gap:18px}#kitDica{font:600 15px/1.3 -apple-system,system-ui,sans-serif;color:#212121;padding:0 24px;text-align:center}
 #cMichel{width:54vw;max-width:300px}#cMDD{width:88vw;max-width:500px}
+#tvTx{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px 16px}#tvTx>.linha{width:100%;max-width:520px;flex-wrap:nowrap}#tvTx>.linha:first-child{justify-content:space-between}#tvTx>.linha:first-child .b{flex:0 0 auto;padding:0 20px}#txF .b{flex:1}#txF #txM{flex:0 0 auto;order:9}#txC{width:auto;flex:none;gap:6px}#txC .cor{flex:0 0 34px;position:relative}#tvTx>.linha .b{padding:0 12px}#txA{width:100%;max-width:520px;min-height:180px;margin-top:8px;border:0;border-radius:14px;padding:14px;resize:none;outline:0;caret-color:#fff}#txA::placeholder{color:inherit;opacity:.45}
 #tvTextos{position:fixed;inset:0;z-index:8;background:#000;display:flex;flex-direction:column;gap:14px;padding:max(20px,env(safe-area-inset-top)) 20px 20px}
 #tvTextos label{font-size:14px;color:#c9c9c9;display:flex;flex-direction:column;gap:6px}
 #tvTextos{overflow-y:auto}#tvTextos input,#tvTextos textarea{font:17px/1.4 -apple-system,sans-serif;padding:13px 14px;border-radius:12px;border:0;background:#222;color:#fff;width:100%;resize:none}
@@ -184,9 +185,13 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   <button id="irMichel" aria-label="Michel TV"><canvas id="cMichel"></canvas></button>
   <button id="irMDD" aria-label="Manual de Donos"><canvas id="cMDD"></canvas><span id="kitDica" hidden>Só na primeira vez: abrir o arquivo do kit</span></button>
 </div>
+<div id="tvTx" role="dialog" aria-label="Texto" hidden>
+  <div class="linha"><button class="b" id="txX">Cancelar</button><button class="b post" id="txP">Pronto</button></div>
+  <div class="linha" id="txF"><button class="b" id="txM">M✱</button></div>
+  <div class="linha"><div class="linha" id="txC"></div><button class="b" id="txB" aria-pressed="false">Fundo</button><button class="b" id="txL" aria-pressed="false">À esquerda</button></div>
+  <textarea id="txA" rows="4" autocapitalize="sentences" aria-label="Escreva o texto" placeholder="Escreva aqui"></textarea>
+</div>
 <div id="tvTextos" role="dialog" aria-label="Textos" hidden>
-  <label>Texto livre<textarea id="tx-livre" rows="2" autocapitalize="sentences"></textarea></label>
-  <div class="linha" id="tvFundo" style="max-width:none"><button class="b" data-fundo="chumbo">Chumbo</button><button class="b" data-fundo="cor">Cor</button><button class="b" data-fundo="nada">Sem fundo</button></div>
   <label class="soApp">Nome<input id="tx-nome" maxlength="40" autocomplete="off" autocapitalize="words"></label>
   <label class="soApp">Embaixo do nome<input id="tx-cargo" maxlength="60" autocomplete="off"></label>
   <label>Black: um item por linha (item | detalhe)<textarea id="tx-black" rows="6"></textarea></label>
@@ -282,9 +287,9 @@ const BLACK = ['# Na Black', 'Compre um, leve dois | Seu sócio entra grátis', 
 // Cada item acha a própria imagem pela palavra. As imagens também vêm de dentro do app; sem elas a faixa vai só com texto.
 const FOTOS = [[/leve dois|sócio|2 por 1/i, 'dois'], [/\bMBA\b/i, 'mba'], [/imersão/i, 'imersao'], [/coleção|físic/i, 'colecao'], [/mentoria/i, 'mentoria'], [/manuais/i, 'manuais'], [/sistemas/i, 'sistemas'], [/IA de donos|diretor/i, 'ia'], [/grava|80h/i, 'gravado'], [/comunidade|7 mil/i, 'comunidade'], [/\bapp\b|aplicativo/i, 'app']], fotos = {};
 const can = {on: false, pronto: false, moldura: 'limpa', cor: 'salmao', nome: false, abertura: false, legenda: false, link: false, black: false, livre: false, fundo: 'chumbo',
-  txt: {nome: 'Michel Cohen', cargo: 'Manual de Donos', black: BLACK.join('\n'), livre: ''}, leg: {blocos: [], pos: 'baixo'}, lum: null};
+  txt: {nome: 'Michel Cohen', cargo: 'Manual de Donos', black: BLACK.join('\n')}, leg: {blocos: [], pos: 'baixo'}, lum: null};
 try { can.fundo = localStorage.getItem('tvFundo') || 'chumbo'; } catch (e) {}
-try { Object.assign(can.txt, JSON.parse(localStorage.getItem('tvTextos') || '{}')); delete can.txt.link; delete can.txt.frase; Object.assign(can.leg, JSON.parse(localStorage.getItem('tvLeg') || '{}'), {blocos: []}); } catch (e) {}
+try { Object.assign(can.txt, JSON.parse(localStorage.getItem('tvTextos') || '{}')); delete can.txt.livre; delete can.txt.link; delete can.txt.frase; Object.assign(can.leg, JSON.parse(localStorage.getItem('tvLeg') || '{}'), {blocos: []}); } catch (e) {}
 const MOLDURAS = {limpa: 'Limpa', lombada: 'Lombada', reticula: 'Retícula'};
 const tema = () => TEMAS[can.cor] || TEMAS.salmao;
 const janela = () => null;                                  // a imagem é sempre a tela inteira
@@ -408,24 +413,31 @@ function tarjaBlack(x, t, e, y){
   x.restore();
 }
 
-// Texto livre: o que ele quiser, onde quiser. Arrasta com o dedo, dois dedos mudam o tamanho. Só "M✱" vira o símbolo sozinho.
-marcas.livre = {w0: 1, h0: 1, on: false, x: 0, y: 0, w: 0, id: ''};
-function acertaLivre(x){
-  const m = marcas.livre, s = can.txt.livre.trim(); m.on = can.livre && !!s && (can.on || !KIT); if (!m.on) return null;
-  const l = s.split('\n').map(q => q.trim()), so = /^M[*✱]$/.test(s), id = s + can.pronto; x.font = ser(56);
-  if (m.id !== id){ const e = m.id && m.w0 > 1 ? m.w / m.w0 : 0; m.w0 = so ? 619.91 : Math.max(...l.map(q => mede(x, q))) + 56; m.h0 = so ? 323.78 : l.length * 68 + 28; m.w = so !== m.so || !e ? (so ? 260 : Math.min(900, m.w0)) : Math.min(W, m.w0 * e); m.so = so; m.id = id; if (!m.x){ m.x = W / 2; m.y = 1120; } }
-  return {l, so};
+// Texto como no Story: quantos quiser, com as fontes e as cores da marca. Arrasta com o dedo, dois dedos mudam o tamanho, toque edita.
+const ehTx = k => !!k && k.startsWith('livre');
+const TXC = {bege: [BEG, BOR, 'Bege'], salmao: [SAL, CHU, 'Salmão'], bordo: [BOR, BEG, 'Bordô'], chumbo: [CHU, BEG, 'Chumbo']};   // cor, a letra quando ela vira fundo
+const TXF = {serif: ['Serrif', ser, 1], greed: ['Greed', gre, 1.1]};
+const TX = []; let txN = 0, txU = {f: 'serif', c: 'bege', b: 0, al: 'c'};
+try { const g = JSON.parse(localStorage.getItem('tvTx')) || {}; if (TXF[g.f]) txU.f = g.f; if (TXC[g.c]) txU.c = g.c; txU.b = g.b ? 1 : 0; txU.al = g.al === 'l' ? 'l' : 'c'; } catch (e) {}
+const PXT = 72, TXLADO = 34, TXALTO = 16;
+function linhasTx(x, s){
+  const o = []; for (const p of s.split('\n')){ let l = ''; for (const w of p.trim().split(/\s+/)){ const n = l ? l + ' ' + w : w; if (l && mede(x, n) > 880){ o.push(l); l = w; } else l = n; } o.push(l); } return o;
 }
-function pintaLivre(x){
-  x.save(); const o = acertaLivre(x); if (!o){ x.restore(); return; } const m = marcas.livre, e = m.w / m.w0, h = m.h0 * e, a = m.x - m.w / 2, b = m.y - h / 2, C = tema();
-  const cor = !o.so && (can.fundo === 'chumbo' || can.fundo === 'cor') ? null : tinta(Math.max(0, a), Math.max(0, b), m.w, h);
-  x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fontKerning = 'normal';
-  const bota = () => { x.save(); x.translate(a, b); x.scale(e, e); if (o.so) x.fill(PM); else { x.font = ser(56); o.l.forEach((q, i) => escr(x, q, (m.w0 - mede(x, q)) / 2, 14 + i * 68 + 34 + 56 * CAP * .47, .04)); } x.restore(); };
-  if (o.so) { const f = can.fundo === 'cor' ? C.f : null; if (f){ x.fillStyle = f; bota(); } else solta(x, cor, bota); }
-  else if (cor) solta(x, cor, bota);
-  else { x.fillStyle = can.fundo === 'cor' ? C.f : CHU; x.beginPath(); x.roundRect(a, b, m.w, h, 12 * e); x.fill(); x.fillStyle = can.fundo === 'cor' ? C.t : BEG; bota(); }
-  x.restore();
+function acertaTx(x, t){
+  const m = marcas[t.k]; x.font = TXF[t.f][1](PXT); const id = t.s + t.f + can.pronto; m.on = can.on || !KIT;
+  if (m.id !== id){ const e = m.id ? m.w / m.w0 : 1; t.l = linhasTx(x, t.s); t.lw = t.l.map(q => mede(x, q)); m.w0 = Math.max(60, ...t.lw) + TXLADO * 2; m.h0 = t.l.length * PXT * TXF[t.f][2] + TXALTO * 2; m.w = !m.id && /^M[*✱]$/.test(t.s) ? 300 : Math.min(W, m.w0 * e); m.id = id; }
+  return m;
 }
+function pintaTx(x, t){
+  const m = acertaTx(x, t); if (!m.on) return; const e = m.w / m.w0, lh = PXT * TXF[t.f][2], [cor, sobre] = TXC[t.c];
+  x.translate(m.x - m.w / 2, m.y - m.h0 * e / 2); x.scale(e, e); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fontKerning = 'normal';
+  const cap = x.measureText('H').actualBoundingBoxAscent, a = i => t.al === 'l' ? TXLADO : (m.w0 - t.lw[i]) / 2;
+  if (t.b){ x.fillStyle = cor; t.l.forEach((q, i) => { if (!q) return; x.beginPath(); x.roundRect(a(i) - 22, TXALTO + i * lh - 7, t.lw[i] + 44, lh + 14, 10); x.fill(); }); x.fillStyle = sobre; }
+  else { x.fillStyle = cor; x.shadowColor = t.c === 'bege' ? 'rgba(0,0,0,.5)' : t.c === 'salmao' ? 'rgba(0,0,0,.28)' : 'rgba(255,241,223,.4)'; x.shadowBlur = 26; }
+  t.l.forEach((q, i) => { if (q) escr(x, q, a(i), TXALTO + i * lh + (lh + cap) / 2, .046); });
+}
+function pintaLivre(x){ for (const t of TX){ x.save(); pintaTx(x, t); x.restore(); } }
+function zeraTx(){ for (const t of TX) delete marcas[t.k]; TX.length = 0; if (ehTx(alvo)) alvo = null; }
 
 // Pinta tudo que vai por cima da imagem. t = segundos do vídeo (null = foto, tudo parado no lugar).
 function pintaTV(x, t){
@@ -703,7 +715,7 @@ let tSob = null;
 const tempoV = () => tSob != null ? tSob : video ? video.currentTime : null;
 function texto(ctx){
   if (can.on) return pintaTV(ctx, tempoV());
-  for (const k in marcas) if (marcas[k].on && k !== 'dupla' && k !== 'livre') logo(ctx, marcas[k]);
+  for (const k in marcas) if (marcas[k].on && k !== 'dupla' && !ehTx(k)) logo(ctx, marcas[k]);
   pintaMarca(ctx, est);
   if (can.legenda) legendaM(ctx);
   if (!KIT) pintaLivre(ctx);
@@ -1243,7 +1255,7 @@ UV.BOR.fio.f = x => { cantos(x, 0, H); x.save(); x.shadowColor = 'rgba(0,0,0,.3)
 UV.BOR.fiop.f = x => { cantos(x, 0, H); x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 8; x.fillStyle = '#fff'; x.beginPath(); const ja = new Set(); for (const [a, b, c, d] of tracos(26)){ const D = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(D / 20)); for (let i = 0; i <= n; i++){ const X = a + (c - a) * i / n, Y = b + (d - b) * i / n, id = Math.round(X / 4) + '_' + Math.round(Y / 4); if (ja.has(id)) continue; ja.add(id); x.moveTo(X + 4.6, Y); x.arc(X, Y, 4.6, 0, 7); } } x.fill(); x.restore(); };
 // ---------- entrada e saída (só vídeo)
 const nomeUV = () => UV.NOM[est] ? est : 'padrao';
-function logosM(x){ for (const k in marcas) if (marcas[k].on && k !== 'dupla' && k !== 'livre') logo(x, marcas[k]); pintaMarca(x, est); }
+function logosM(x){ for (const k in marcas) if (marcas[k].on && k !== 'dupla' && !ehTx(k)) logo(x, marcas[k]); pintaMarca(x, est); }
 const TLM = {x: null, id: ''};
 UV.marcaApp = (x, al) => {
   const id = JSON.stringify([est, lugar(est), cor, horaTxt(quando || new Date()), VG.r, AE, Object.keys(marcas).filter(k => marcas[k].on).map(k => [k, marcas[k].x, marcas[k].y, marcas[k].w, marcas[k].cor, marcas[k].img && String(marcas[k].img.src || '').slice(-24)])]);
@@ -1431,13 +1443,13 @@ $('clica').onclick = async () => {
 
 // Saiu do app e voltou: começa do zero. Abrir a câmera ou a galeria não conta como sair.
 function zera(){
-  vez++; fechaCam(); semDupla(); fechaVideo(); foto = arquivo = ini = null; fx = 'grao'; horizontal = cam = flash = false; $('rec').setAttribute('aria-pressed', false); $('flash').setAttribute('aria-pressed', false); px = py = 0; base = BASE; cor = '#ffffff'; zoom = 1; pos = {}; leHora.f = null; $('horaFoto').hidden = true; tira();
+  vez++; zeraTx(); fechaCam(); semDupla(); fechaVideo(); foto = arquivo = ini = null; fx = 'grao'; horizontal = cam = flash = false; $('rec').setAttribute('aria-pressed', false); $('flash').setAttribute('aria-pressed', false); px = py = 0; base = BASE; cor = '#ffffff'; zoom = 1; pos = {}; leHora.f = null; $('horaFoto').hidden = true; tira();
   ctx.clearRect(0, 0, W, H); fundo.getContext('2d').clearRect(0, 0, W, H);
   if (!$('reserva').hidden) $('rFechar').onclick();
   document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fx === fx));
   $('cabe').setAttribute('aria-pressed', false); $('daFoto').replaceChildren(); marca(); dica(); aviso('');
   $('postar').disabled = true; $('vazio').hidden = false;
-  c.hidden = $('g').hidden = true; linhasUI(false); (can.on ? ensaio : ensaioTV)(); $('tvTextos').hidden = $('tvLeg').hidden = true; ouvindo = false;
+  c.hidden = $('g').hidden = true; linhasUI(false); (can.on ? ensaio : ensaioTV)(); $('tvTextos').hidden = $('tvLeg').hidden = $('tvTx').hidden = true; txE = null; ouvindo = false;
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){ saiu = !escolhendo && !(rec && rec.nativo); return; }     // preparando o vídeo: continua quando voltar
@@ -1558,7 +1570,7 @@ function tvMarca(){
   marcaLegM();
   document.querySelectorAll('[data-mold]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mold === can.moldura));
   document.querySelectorAll('[data-tcor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tcor === can.cor));
-  document.querySelectorAll('[data-peca]').forEach(b => { const k = b.dataset.peca; b.setAttribute('aria-pressed', !!(can[k] && (k === 'abertura' || k === 'legenda' || k === 'link' || can.txt[k].trim()))); });
+  document.querySelectorAll('[data-peca]').forEach(b => { const k = b.dataset.peca; b.setAttribute('aria-pressed', k === 'livre' ? TX.length > 0 : !!(can[k] && (k === 'abertura' || k === 'legenda' || k === 'link' || can.txt[k].trim()))); });
   document.querySelector('[data-peca=abertura]').hidden = !video; document.querySelector('[data-peca=legenda]').hidden = !video || !nativo;
 }
 // Miniatura de cada moldura com a própria imagem dele.
@@ -1600,7 +1612,7 @@ $('tvPecas').onclick = e => {
   const c = e.target.closest('[data-tcor]'); if (c){ can.cor = c.dataset.tcor; return pecaMuda(); }
   const p = e.target.closest('[data-peca]'); if (!p) return; const k = p.dataset.peca;
   if (k === 'textos') return abreTextos();
-  if (k === 'livre' && !can.livre){ can.livre = true; if (can.txt.livre.trim()){ dica('Arraste. Dois dedos mudam o tamanho. Toque para editar.'); setTimeout(() => { if (!ini) dica(); }, 2400); return pecaMuda(); } return abreTextos('livre'); }
+  if (k === 'livre') return foto || video ? abreTx() : aviso('Abra uma foto ou um vídeo primeiro.');
   if (k === 'legenda') return pedeLegenda();
   can[k] = !can[k]; if (can[k] && can.txt[k] !== undefined && !can.txt[k].trim()) return abreTextos(k);
   if (k === 'abertura' && can[k] && video) video.currentTime = 0;
@@ -1639,18 +1651,16 @@ function fechaLeg(){ if (document.activeElement) document.activeElement.blur(); 
 // Último campo em que ele escreveu: é lá que o M✱ entra, no lugar do cursor.
 let campo = null;
 document.addEventListener('focusin', e => { if (e.target.matches('#tvTextos input,#tvTextos textarea,#legTxt')) campo = e.target; });
-document.querySelectorAll('.poeM').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { const f = b.closest('#tvLeg') ? $('legTxt') : campo && campo.id !== 'legTxt' ? campo : $('tx-livre'); f.focus(); f.setRangeText('M✱', f.selectionStart, f.selectionEnd, 'end'); }; });
-const marcaFundo = () => document.querySelectorAll('[data-fundo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fundo === can.fundo));
-$('tvFundo').onclick = e => { const b = e.target.closest('[data-fundo]'); if (!b) return; can.fundo = b.dataset.fundo; marcaFundo(); try { localStorage.setItem('tvFundo', can.fundo); } catch (x) {} };
-$('textoWeb').hidden = !!KIT; $('textoWeb').onclick = () => { if (!rec) abreTextos('livre'); };
+document.querySelectorAll('.poeM').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { const f = b.closest('#tvLeg') ? $('legTxt') : campo && campo.id !== 'legTxt' ? campo : $('tx-nome'); f.focus(); f.setRangeText('M✱', f.selectionStart, f.selectionEnd, 'end'); }; });
+$('textoWeb').hidden = !!KIT; $('textoWeb').onclick = () => { if (!rec) abreTx(); };
 document.querySelectorAll('.soApp').forEach(b => b.hidden = !KIT);
-function abreTextos(foco){ campo = null; marcaFundo(); for (const k in can.txt) $('tx-' + k).value = can.txt[k]; $('tvTextos').hidden = false; if (foco) $('tx-' + foco).focus(); }
+function abreTextos(foco){ campo = null; for (const k in can.txt) $('tx-' + k).value = can.txt[k]; $('tvTextos').hidden = false; if (foco) $('tx-' + foco).focus(); }
 $('txOk').onclick = () => {
   for (const k in can.txt){ const v = $('tx-' + k).value.trim(); if (v && v !== can.txt[k] && can[k] !== undefined) can[k] = true; can.txt[k] = v; }
-  for (const k of ['nome', 'black', 'livre']) if (!can.txt[k]) can[k] = false;
+  for (const k of ['nome', 'black']) if (!can.txt[k]) can[k] = false;
   if (can.txt.cargo && can.txt.nome && document.activeElement === $('tx-cargo')) can.nome = true;
   try { localStorage.setItem('tvTextos', JSON.stringify(can.txt)); } catch (e) {}
-  if (document.activeElement) document.activeElement.blur(); $('tvTextos').hidden = true; pecaMuda(); $('faixaWeb').setAttribute('aria-pressed', can.black); $('textoWeb').setAttribute('aria-pressed', can.livre); if (faixaWeb()) fotosWeb().then(() => { if (foto || video) pronto(true); });
+  if (document.activeElement) document.activeElement.blur(); $('tvTextos').hidden = true; pecaMuda(); $('faixaWeb').setAttribute('aria-pressed', can.black); if (faixaWeb()) fotosWeb().then(() => { if (foto || video) pronto(true); });
 };
 $('faixaWeb').hidden = true; document.querySelector('[data-peca=black]').hidden = true; $('tx-black').closest('label').hidden = true;
 $('faixaWeb').onclick = async () => { if (rec || !(foto || video)) return; can.black = !can.black; $('faixaWeb').setAttribute('aria-pressed', can.black); pronto(true); if (can.black){ await fotosWeb(); if (can.black && (foto || video)) pronto(true); } };
@@ -1676,6 +1686,35 @@ if (KIT){
     try { localStorage.setItem('mddKit', JSON.stringify(k)); location.reload(); } catch (x) { kitDica('O navegador não deixou guardar. Saia da aba anônima e tente de novo.'); }
   };
 }
+
+// O editor do texto: a letra já aparece na fonte e na cor certas.
+let txE = null;
+const txVale = () => {
+  const t = txE, [cor, sobre] = TXC[t.c], a = $('txA');
+  a.style.font = TXF[t.f][1](44).replace('44px', '44px/' + (t.f === 'serif' ? 1.05 : 1.12)); a.style.color = t.b ? sobre : cor; a.style.background = t.b ? cor : 'none'; a.style.textAlign = t.al === 'l' ? 'left' : 'center'; a.style.webkitTextStroke = t.f === 'serif' ? '.046em currentColor' : '0';
+  document.querySelectorAll('[data-txf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.txf === t.f)); document.querySelectorAll('[data-txc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.txc === t.c));
+  $('txB').setAttribute('aria-pressed', !!t.b); $('txL').setAttribute('aria-pressed', t.al === 'l');
+};
+function abreTx(k){
+  const v = TX.find(t => t.k === k); txE = v ? {...v} : {...txU, k: null, s: ''}; $('txA').value = txE.s; $('txX').textContent = v ? 'Apagar' : 'Cancelar'; $('tvTx').hidden = false; dica(); txVale(); $('txA').focus();
+}
+const fechaTx = () => { if (document.activeElement) document.activeElement.blur(); $('tvTx').hidden = true; txE = null; pecaMuda(); };
+for (const k in TXF){ const b = document.createElement('button'); b.className = 'b'; b.dataset.txf = k; b.textContent = TXF[k][0]; b.style.font = TXF[k][1](20); $('txF').append(b); }
+for (const k in TXC){ const b = document.createElement('button'); b.className = 'cor'; b.dataset.txc = k; b.setAttribute('aria-label', TXC[k][2]); b.style.setProperty('--c', TXC[k][0]); b.append(document.createElement('i')); $('txC').append(b); }
+$('tvTx').querySelectorAll('button').forEach(b => { b.onpointerdown = e => e.preventDefault(); });      // não deixa o teclado fechar
+$('txF').onclick = e => { const b = e.target.closest('[data-txf]'); if (b){ txE.f = b.dataset.txf; txVale(); } };
+$('txC').onclick = e => { const b = e.target.closest('[data-txc]'); if (b){ txE.c = b.dataset.txc; txVale(); } };
+$('txB').onclick = () => { txE.b = txE.b ? 0 : 1; txVale(); }; $('txL').onclick = () => { txE.al = txE.al === 'l' ? 'c' : 'l'; txVale(); };
+$('txM').onclick = () => { $('txA').focus(); $('txA').setRangeText('M✱', $('txA').selectionStart, $('txA').selectionEnd, 'end'); };
+const tiraTx = k => { const i = TX.findIndex(t => t.k === k); if (i >= 0) TX.splice(i, 1); delete marcas[k]; if (alvo === k) alvo = null; };
+$('txX').onclick = () => { if (txE.k) tiraTx(txE.k); fechaTx(); };
+$('txP').onclick = () => {
+  const s = $('txA').value.trim(), t = txE; txU = {f: t.f, c: t.c, b: t.b, al: t.al}; try { localStorage.setItem('tvTx', JSON.stringify(txU)); } catch (e) {}
+  if (!s){ if (t.k) tiraTx(t.k); return fechaTx(); }
+  const v = TX.find(q => q.k === t.k);
+  if (v) Object.assign(v, txU, {s}); else { const k = 'livre' + ++txN, n = TX.length; marcas[k] = {w0: 1, h0: 1, on: false, x: W / 2, y: 1000 + (n % 4) * 150 - (n > 3 ? 600 : 0), w: 0, id: ''}; TX.push({...txU, k, s}); dica('Arraste. Dois dedos mudam o tamanho. Toque para editar.'); setTimeout(() => { if (!ini) dica(); }, 2400); }
+  fechaTx();
+};
 
 for (const q in MARCAS){ const b = document.createElement('button'), t = document.createElement('canvas'), s = document.createElement('span'); b.className = 'mold'; b.dataset.marca = q; t.width = t.height = 168; s.textContent = MARCAS[q]; b.append(t, s); $('estilos').append(b); }
 $('estilos').onclick = e => {
@@ -1734,7 +1773,7 @@ tela.onpointerdown = e => {
   let l = Object.keys(marcas).reverse().find(perto);
   if (l && naLinha && Math.abs(y - my0) < Math.abs(y - marcas[l].y)) l = null;            // linha e logo coladas: vale a mais perto
   ini = {id: e.pointerId, x: e.clientX, y: e.clientY, k, px, py, mx: marcaDe(est).cx, my: lugar(est).y, logo: l || null, lx: l && marcas[l].x, ly: l && marcas[l].y, linha: !l && naLinha, mexeu: false};
-  if (l) escolheAlvo(l); else if (ini.linha || alvo === 'dupla' || alvo === 'livre') escolheAlvo(null);
+  if (l) escolheAlvo(l); else if (ini.linha || alvo === 'dupla' || ehTx(alvo)) escolheAlvo(null);
 };
 tela.onpointermove = e => {
   if (!ini || !dedos.has(e.pointerId)) return;
@@ -1767,7 +1806,7 @@ tela.onpointerup = tela.onpointercancel = e => {
   dedos.delete(e.pointerId);
   if (!ini || dedos.size) return;                                     // espera o último dedo sair
   const {linha, logo, sobre, pinca, mexeu} = ini; ini = null; dica();
-  if (!mexeu){ if (logo === 'dupla' && !pinca && e.type === 'pointerup') troca(); if (logo === 'livre' && !pinca && e.type === 'pointerup') abreTextos('livre'); return; }
+  if (!mexeu){ if (logo === 'dupla' && !pinca && e.type === 'pointerup') troca(); if (ehTx(logo) && !pinca && e.type === 'pointerup') abreTx(logo); return; }
   if (pinca && alvo === 'dupla' && outra){ pronto(); return; }
   pronto(sobre || (!pinca && (linha || !!logo)));
 };
