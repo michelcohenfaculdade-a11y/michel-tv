@@ -60,7 +60,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 #canais{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column}
 #canais button{flex:1;border:0;display:grid;place-items:center;cursor:pointer;padding:0}
 #canais canvas{height:auto;max-height:none;aspect-ratio:auto;border-radius:0;background:none;touch-action:auto}
-#irMichel{background:#000}#irMDD{background:#fd4434}
+#irMichel{background:#000}#irMDD{background:#fd4434;align-content:center;gap:18px}#kitDica{font:600 15px/1.3 -apple-system,system-ui,sans-serif;color:#212121;padding:0 24px;text-align:center}
 #cMichel{width:54vw;max-width:300px}#cMDD{width:88vw;max-width:500px}
 #tvTextos{position:fixed;inset:0;z-index:8;background:#000;display:flex;flex-direction:column;gap:14px;padding:max(20px,env(safe-area-inset-top)) 20px 20px}
 #tvTextos label{font-size:14px;color:#c9c9c9;display:flex;flex-direction:column;gap:6px}
@@ -182,7 +182,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
 
 <div id="canais" role="dialog" aria-label="Escolha o canal" hidden>
   <button id="irMichel" aria-label="Michel TV"><canvas id="cMichel"></canvas></button>
-  <button id="irMDD" aria-label="Manual de Donos"><canvas id="cMDD"></canvas></button>
+  <button id="irMDD" aria-label="Manual de Donos"><canvas id="cMDD"></canvas><span id="kitDica" hidden>Só na primeira vez: abrir o arquivo do kit</span></button>
 </div>
 <div id="tvTextos" role="dialog" aria-label="Textos" hidden>
   <label>Texto livre<textarea id="tx-livre" rows="2" autocapitalize="sentences"></textarea></label>
@@ -200,6 +200,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   <p>Cada linha é uma legenda.</p>
   <div class="linha" style="max-width:none"><button class="b poeM" type="button">Pôr M✱</button><button class="b" id="legTira">Tirar legenda</button><button class="b post" id="legOk">Pronto</button></div>
 </div>
+<input type="file" id="fKit" accept=".json,application/json" hidden>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fVid" accept="video/*" capture="environment" hidden>
 <input type="file" id="fLogo" accept="image/png,image/svg+xml,image/webp,image/*" hidden>
@@ -253,8 +254,8 @@ marcas.meu = {w0: 1, h0: 1, img: null, on: false, x: 0, y: 0, w: 0};
 let alvo = null, zoom = 1;                                             // alvo: logo que recebe cor e pinça (null = linha)
 
 // ---------------------------------------------------------------- MANUAL DE DONOS TV
-// As fontes e a grade oficiais não ficam neste site: vêm de dentro do app (window.MDD_KIT). Sem elas, só existe o Michel TV.
-const KIT = window.MDD_KIT || null;
+// As fontes oficiais não ficam neste site: vêm de dentro do app (window.MDD_KIT) ou do kit que o dono abriu uma vez neste navegador.
+const KIT = window.MDD_KIT || (() => { try { return JSON.parse(localStorage.getItem('mddKit')); } catch (e) { return null; } })();
 const SAL = '#fd4434', BOR = '#3a080c', BEG = '#fff1df', CHU = '#212121';
 // f: fundo · t: texto · d: tarja · dt: texto da tarja
 const TEMAS = {
@@ -1441,10 +1442,15 @@ function zera(){
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){ saiu = !escolhendo && !(rec && rec.nativo); return; }     // preparando o vídeo: continua quando voltar
   if (!saiu) return;
-  saiu = false; zera();
+  saiu = false; zera(); temNova();
   if (compartilhando && navigator.onLine) location.reload();     // limpa um compartilhar que o iPhone deixou aberto
 });
 addEventListener('pageshow', e => { if (e.persisted) zera(); });
+const temNova = async () => {
+  if (nativo || foto || video) return;
+  try { const m = (await fetch(location.pathname, {method: 'HEAD', cache: 'no-cache'})).headers.get('last-modified'); if (!m || Date.parse(m) < Date.parse(document.lastModified) + 1500 || sessionStorage.getItem('tvNova') === m || foto || video || escolhendo) return; sessionStorage.setItem('tvNova', m); location.reload(); } catch (e) {}
+};
+temNova();
 
 $('ajustes').onclick = e => {
   const b = e.target.closest('[data-fx]'); if (!b || !(foto || video)) return;
@@ -1652,11 +1658,23 @@ if (KIT){
   for (const k in MOLDURAS){ const b = document.createElement('button'), t = document.createElement('canvas'), s = document.createElement('span'); b.className = 'mold'; b.dataset.mold = k; t.width = 108; t.height = 192; s.textContent = MOLDURAS[k]; b.append(t, s); $('tvMold').append(b); }
   const cs = $('tvPecas'), pr = cs.firstChild;
   for (const k in TEMAS){ const b = document.createElement('button'); b.className = 'cor'; b.dataset.tcor = k; b.setAttribute('aria-label', TEMAS[k].nome); b.style.setProperty('--c', TEMAS[k].f); b.append(document.createElement('i')); cs.insertBefore(b, pr); }
+}
+{
   const pinta = (id, w, h, f) => { const t = $(id); t.width = w; t.height = h; const x = t.getContext('2d'); f(x); };
   $('canal').hidden = false; $('canais').hidden = false; $('canal').onclick = () => { if (!rec) $('canais').hidden = false; };
   pinta('cMichel', 760, 100, x => { const d = escreve('MICHEL ✱ TV'), k = 700 / d.w; x.fillStyle = '#fff'; x.setTransform(k, 0, 0, k, 30, 84); x.fill(d.p); });
-  $('irMichel').onclick = () => setCanal(false); $('irMDD').onclick = () => { if (can.pronto) setCanal(true); };
-  ligaKit().then(() => { pinta('cMDD', 1000, 160, x => logoMDD(x, (1000 - larguraLogo(70)) / 2, 45, 70, CHU)); $('cSimb').width = 540; $('cSimb').height = 960; });
+  $('irMichel').onclick = () => setCanal(false); $('irMDD').onclick = () => { if (can.pronto) setCanal(true); else if (!KIT) escolhe('fKit'); };
+  pinta('cMDD', 1000, 160, x => logoMDD(x, (1000 - larguraLogo(70)) / 2, 45, 70, '#212121'));
+  if (KIT) ligaKit().then(() => { $('cSimb').width = 540; $('cSimb').height = 960; }).catch(() => { try { localStorage.removeItem('mddKit'); } catch (e) {} kitDica('O kit não abriu. Toque para abrir o arquivo de novo.'); $('irMDD').onclick = () => escolhe('fKit'); });
+  else $('kitDica').hidden = false;
+  function kitDica(t){ $('kitDica').hidden = false; $('kitDica').textContent = t; }
+  $('fKit').oncancel = () => { escolhendo = false; };
+  $('fKit').onchange = async e => {
+    escolhendo = saiu = false; const f = e.target.files[0]; e.target.value = ''; if (!f) return; let k = null;
+    try { k = JSON.parse(await f.text()); if (!k.serrif || !k.greed || !k.black) k = null; } catch (x) { k = null; }
+    if (!k) return kitDica('Esse não é o arquivo do kit. Toque para tentar de novo.');
+    try { localStorage.setItem('mddKit', JSON.stringify(k)); location.reload(); } catch (x) { kitDica('O navegador não deixou guardar. Saia da aba anônima e tente de novo.'); }
+  };
 }
 
 for (const q in MARCAS){ const b = document.createElement('button'), t = document.createElement('canvas'), s = document.createElement('span'); b.className = 'mold'; b.dataset.marca = q; t.width = t.height = 168; s.textContent = MARCAS[q]; b.append(t, s); $('estilos').append(b); }
@@ -1681,7 +1699,7 @@ $('legM').onclick = () => pedeLegenda();
 $('horaFoto').onclick = () => { if (!feita || rec) return; const v = $('horaFoto').getAttribute('aria-pressed') !== 'true'; $('horaFoto').setAttribute('aria-pressed', v); quando = v ? feita : new Date(); pronto(true); };
 $('fecha').onclick = () => { if (!rec) zera(); };
 $('canal2').onclick = () => { if (!rec) $('canais').hidden = false; };
-$('canal2').hidden = !KIT;
+$('canal2').hidden = false;
 // Aba Cena: borda, entrada, saída e o ✱. E a letra da legenda, no painel dela.
 const poeFila = (id, L, nome, sel) => { const z = $(id); for (const k of L){ const b = document.createElement('button'); b.className = 'b'; b.dataset.k = k; b.textContent = nome(k); z.append(b); } z.vale = () => z.querySelectorAll('.b').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === sel())); z.vale(); };
 poeFila('bordas', BORS, k => UV.BOR[k].n, () => BO); poeFila('entradas', ENTS, k => k === 'nenhuma' ? 'Sem entrada' : UV.ENT[k].n, () => EN); poeFila('saidas', SAIS, k => k === 'nenhuma' ? 'Sem saída' : UV.SAI[k].n, () => SA); poeFila('asts', ASTS, k => UV.AST[k].n, () => AE);
