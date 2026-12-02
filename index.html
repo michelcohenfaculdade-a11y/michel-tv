@@ -200,6 +200,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
 </div>
 <div id="tvLeg" role="dialog" aria-label="Legenda" hidden>
   
+  <div class="linha" id="legTam"><button class="b" data-tam="p">Pequena</button><button class="b" data-tam="m">Média</button><button class="b" data-tam="g">Grande</button></div>
   <div class="linha" id="legPos"><button class="b" data-pos="cima">Em cima</button><button class="b" data-pos="meio">No meio</button><button class="b" data-pos="baixo">Embaixo</button></div>
   <div class="rola" id="legEst"></div>
   <textarea id="legTxt" spellcheck="true" aria-label="Texto da legenda" placeholder="Escreva o que é falado"></textarea>
@@ -287,7 +288,7 @@ const BLACK = ['# Na Black', 'Compre um, leve dois | Seu sócio entra grátis', 
 // Cada item acha a própria imagem pela palavra. As imagens também vêm de dentro do app; sem elas a faixa vai só com texto.
 const FOTOS = [[/leve dois|sócio|2 por 1/i, 'dois'], [/\bMBA\b/i, 'mba'], [/imersão/i, 'imersao'], [/coleção|físic/i, 'colecao'], [/mentoria/i, 'mentoria'], [/manuais/i, 'manuais'], [/sistemas/i, 'sistemas'], [/IA de donos|diretor/i, 'ia'], [/grava|80h/i, 'gravado'], [/comunidade|7 mil/i, 'comunidade'], [/\bapp\b|aplicativo/i, 'app']], fotos = {};
 const can = {on: false, pronto: false, moldura: 'limpa', cor: 'salmao', nome: false, abertura: false, legenda: false, link: false, black: false, livre: false, fundo: 'chumbo',
-  txt: {nome: 'Michel Cohen', cargo: 'Manual de Donos', black: BLACK.join('\n')}, leg: {blocos: [], pos: 'baixo'}, lum: null};
+  txt: {nome: 'Michel Cohen', cargo: 'Manual de Donos', black: BLACK.join('\n')}, leg: {blocos: [], pos: 'baixo', tam: 'p'}, lum: null};
 try { can.fundo = localStorage.getItem('tvFundo') || 'chumbo'; } catch (e) {}
 try { Object.assign(can.txt, JSON.parse(localStorage.getItem('tvTextos') || '{}')); delete can.txt.livre; delete can.txt.link; delete can.txt.frase; Object.assign(can.leg, JSON.parse(localStorage.getItem('tvLeg') || '{}'), {blocos: []}); } catch (e) {}
 const MOLDURAS = {limpa: 'Limpa', lombada: 'Lombada', reticula: 'Retícula'};
@@ -374,12 +375,13 @@ function falaDeAgora(t){
   const L = can.leg; if (t == null || !can.legenda || !L.blocos.length) return null;
   const i = L.blocos.findIndex((b, i) => t >= b.ini - .08 && t < (L.blocos[i + 1] ? Math.min(L.blocos[i + 1].ini - .08, b.fim + .7) : b.fim + .5)); return i < 0 ? null : L.blocos[i];
 }
+const TAMLEG = {p: .74, m: .87, g: 1};
 function legenda(x, t, teto, cx){
   const b = falaDeAgora(t); if (!b) return; const L = can.leg, s = b.ps.map(p => p.w).join(' ').replace(/[.,;:…]+$/, '');
-  x.save(); x.textAlign = 'left'; const px = cabeTxt(x, s, ser, 48, 880), w = mede(x, s), k = ease((t - b.ini + .08) / .14), h = 74, lw = w + 48, a = cx - lw / 2;
+  x.save(); x.textAlign = 'left'; const E = TAMLEG[L.tam] || 1, px = cabeTxt(x, s, ser, 48 * E, 880), w = mede(x, s), k = ease((t - b.ini + .08) / .14), h = Math.round(74 * E), lw = w + Math.round(48 * E), a = cx - lw / 2;
   const y = L.pos === 'cima' ? 220 : L.pos === 'meio' ? 960 - h / 2 : Math.min(1610, teto || 1610) - h;
   x.globalAlpha = k; x.fillStyle = CHU; x.beginPath(); x.roundRect(a, y, lw, h, 10); x.fill();
-  x.globalAlpha = k; x.font = ser(px); x.fillStyle = BEG; escr(x, s, a + 24, y + h / 2 + px * CAP * .47, .046); x.restore();
+  x.globalAlpha = k; x.font = ser(px); x.fillStyle = BEG; escr(x, s, a + Math.round(24 * E), y + h / 2 + px * CAP * .47, .046); x.restore();
 }
 
 // Faixa da Black: imagem + o que é, passando sem emenda. Linha com # vira o título do trecho. Feita uma vez, depois só desliza.
@@ -1312,7 +1314,7 @@ const legChave = t => { const p = palavraDe(t); return p ? can.leg.blocos.indexO
 function legendaM(x){
   const p = palavraDe(tempoV()); if (!p) return; UV.AG = p; const B = marcaDe(est).b, L = can.leg.pos; let y = L === 'cima' ? 330 : L === 'meio' ? 1000 : borOn() ? 1440 : 1490;
   if (B[0] < 900 && B[2] > 180 && B[1] < y + 70 && B[3] > y - 170) y = L === 'cima' ? B[3] + 190 : B[1] - 90;
-  x.save(); x.translate(0, y - 1440); x.textAlign = 'left'; try { UV.LEG[LE].f(x, {ast: AE}, 0); } finally { x.restore(); }
+  const E = TAMLEG[can.leg.tam] || 1; x.save(); x.translate(540, y); x.scale(E, E); x.translate(-540, -1440); x.textAlign = 'left'; try { UV.LEG[LE].f(x, {ast: AE}, 0); } finally { x.restore(); }
 }
 
 // Desenha e já deixa o arquivo pronto: o iPhone só abre o compartilhar se for no toque, sem espera.
@@ -1638,6 +1640,37 @@ $('tvPecas').onclick = e => {
   if (k === 'abertura' && can[k] && video) video.currentTime = 0;
   pecaMuda();
 };
+// Legenda na internet: o próprio aparelho escreve a fala. O ouvido baixa uma vez (fica guardado) e o som não sai daqui.
+const OUVIDO = `
+import {pipeline, env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1/dist/transformers.min.js';
+env.allowLocalModels = false; let p = null;
+self.onmessage = async e => { const {id, som} = e.data; try {
+  if (!p){ const l = {}; p = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', {dtype: 'q8', device: 'wasm', progress_callback: q => { if (q.status === 'progress' && q.total > 1e6){ l[q.file] = [q.loaded, q.total]; let a = 0, b = 0; for (const k in l){ a += l[k][0]; b += l[k][1]; } self.postMessage({id, baixou: a / Math.max(b, 7.5e7)}); } }}); }
+  self.postMessage({id, ouvindo: true});
+  const r = await p(som, {language: 'portuguese', task: 'transcribe', return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5});
+  self.postMessage({id, l: (r.chunks || []).map(c => [c.text.trim(), c.timestamp[0], c.timestamp[1]]).filter(c => c[0] && c[1] != null)});
+} catch (er) { self.postMessage({id, erro: String(er && er.message || er)}); } };`;
+let orelha = null, orelhaN = 0;
+function ouveAqui(som, diz){
+  return new Promise((ok, no) => {
+    try { if (!orelha) orelha = new Worker(URL.createObjectURL(new Blob([OUVIDO], {type: 'text/javascript'})), {type: 'module'}); } catch (e) { return no(e); }
+    const id = ++orelhaN, w = orelha, f = e => { const d = e.data; if (d.id !== id) return; if (d.baixou != null) return diz('Baixando ' + Math.min(99, Math.floor(d.baixou * 100)) + '%'); if (d.ouvindo) return diz('Ouvindo…'); w.removeEventListener('message', f); d.erro ? no(new Error(d.erro)) : ok(d.l); };
+    w.addEventListener('message', f); w.onerror = e => { orelha = null; w.terminate(); no(new Error('ouvido ' + (e.message || ''))); }; w.postMessage({id, som}, [som.buffer]);
+  });
+}
+async function ouveWeb(som, minha){
+  const n = (som.length - 44) >> 1, v = new DataView(som.buffer, som.byteOffset), f = new Float32Array(n); for (let i = 0; i < n; i++) f[i] = v.getInt16(44 + i * 2, true) / 32768;
+  let ja = false; try { ja = !!localStorage.getItem('tvOuvido'); } catch (e) {}
+  botaoLeg(ja ? 'Ouvindo…' : 'Baixando…'); if (!ja) aviso('Na primeira vez a página baixa o ouvido (uns 80 MB). Depois fica guardado.');
+  let l; try { l = await ouveAqui(f, s => { if (ouvindo === minha) botaoLeg(s); }); } catch (e) { if (ouvindo === minha) escreveLeg('Não consegui ouvir sozinho. Escreva a legenda.'); return; }
+  if (ouvindo !== minha) return; try { localStorage.setItem('tvOuvido', '1'); } catch (e) {} aviso('');
+  // o ouvido às vezes inventa frase no silêncio: só fica palavra que cai onde tem voz
+  const temVoz = (a, b) => !vozes.length || vozes.some(u => Math.min(b, u[1]) - Math.max(a, u[0]) > -.15);
+  // pontuação solta gruda na palavra de antes; "de Donas" é sempre "de Donos"
+  const lp = []; for (const c of l){ if (/^[.,;:!?…]+$/.test(c[0]) && lp.length) lp[lp.length - 1][0] += c[0]; else if (/^[,.:]\d\d$/.test(c[0]) && lp.length && /^\d{1,2}$/.test(lp[lp.length - 1][0])){ lp[lp.length - 1][0] += ':' + c[0].slice(1); lp[lp.length - 1][2] = c[2]; } else lp.push([...c]); }
+  lp.forEach((c, i) => { if (i && /^de$/i.test(lp[i - 1][0]) && /^donas\b/i.test(c[0])) c[0] = c[0].replace(/^donas/i, 'Donos'); }); l = lp;
+  chegouLegenda(l.filter(([w, a, b]) => temVoz(a, b ?? a + .3) && !/amara\.org|legendas pela comunidade/i.test(w)).map(([w, a, b]) => [w, a, b ?? a + .3]));
+}
 // Legendar: o som vai para o próprio iPhone, que escreve a fala. Nada sai do aparelho.
 let ouvindo = false;
 async function somDe(f){
@@ -1654,7 +1687,7 @@ async function pedeLegenda(){
   if (!video || rec || ouvindo) return;
   if (can.leg.blocos.length){ can.legenda = true; return abreLegenda(); }
   ouvindo = true; botaoLeg('Ouvindo…'); aviso(''); const minha = ouvindo = {};
-  try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; vozes = achaVozes(nome === 'voz.wav' && som, video.duration); if (!nativo) return escreveLeg(); mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); }
+  try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; vozes = achaVozes(nome === 'voz.wav' && som, video.duration); if (!nativo) return nome === 'voz.wav' ? ouveWeb(som, minha) : escreveLeg('Não achei som nesse vídeo. Escreva a legenda.'); mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); }
   catch (e) { legFalhou('Não consegui ouvir o som desse vídeo.'); }
 }
 function legFalhou(t){ if (!ouvindo) return; if (can.on && video) return escreveLeg(t); ouvindo = false; botaoLeg('Legendar'); aviso(t); }
@@ -1664,8 +1697,8 @@ function chegouLegenda(ps){
   can.leg.blocos = montaBlocos(ps.map(([w, ini, fim]) => ({w, ini, fim}))); can.legenda = true; tvMarca(); pronto(); if (video){ video.currentTime = 0; video.play().catch(() => {}); } abreLegenda();
 }
 function abreLegenda(){ $('legTxt').value = textoLegenda(); marcaLeg(); $('tvLeg').hidden = false; tvMarca(); sobSuja = true; }
-function marcaLeg(){ document.querySelectorAll('[data-pos]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pos === can.leg.pos)); try { localStorage.setItem('tvLeg', JSON.stringify({pos: can.leg.pos})); } catch (e) {} }
-$('tvLeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pos) can.leg.pos = b.dataset.pos; else return; marcaLeg(); pronto(); };
+function marcaLeg(){ document.querySelectorAll('[data-pos]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pos === can.leg.pos)); document.querySelectorAll('[data-tam]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tam === can.leg.tam)); try { localStorage.setItem('tvLeg', JSON.stringify({pos: can.leg.pos, tam: can.leg.tam})); } catch (e) {} }
+$('tvLeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pos) can.leg.pos = b.dataset.pos; else if (b.dataset.tam) can.leg.tam = b.dataset.tam; else return; marcaLeg(); pronto(); };
 $('legOk').onclick = () => { if ($('legTxt').value.trim() !== textoLegenda().trim()) corrigeLegenda($('legTxt').value); can.legenda = can.leg.blocos.length > 0; fechaLeg(); };
 $('legTira').onclick = () => { can.legenda = false; fechaLeg(); };
 function fechaLeg(){ if (document.activeElement) document.activeElement.blur(); $('tvLeg').hidden = true; tvMarca(); pronto(); }
