@@ -56,7 +56,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 .mdd .b{font-family:"MDD Greed",-apple-system,sans-serif;font-weight:700}
 .mdd .b[aria-pressed=true],.mdd .b.post{background:#fd4434;color:#212121}
 .mdd .b.post{font-size:18px}
-.mdd [data-fx=pb],.mdd #rec,.mdd #cabe{display:none!important}
+.mdd [data-fx=pb],.mdd [data-fx=filme],.mdd #rec,.mdd #cabe{display:none!important}
 #canais{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column}
 #canais button{flex:1;border:0;display:grid;place-items:center;cursor:pointer;padding:0}
 #canais canvas{height:auto;max-height:none;aspect-ratio:auto;border-radius:0;background:none;touch-action:auto}
@@ -134,6 +134,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
 <div class="linha" id="ajustes" hidden>
   <button class="b" data-fx="original" aria-pressed="false">Natural</button>
   <button class="b" data-fx="grao" aria-pressed="true">Grão</button>
+  <button class="b" data-fx="filme" aria-pressed="false">Filme</button>
   <button class="b" id="flash" aria-pressed="false" aria-label="Flash noturno">Flash</button>
   <button class="b" id="rec" aria-pressed="false" aria-label="Câmera analógica"><span style="color:#ff3b30">●</span> REC</button>
   <button class="b" id="cabe" aria-pressed="false">Horizontal</button>
@@ -595,6 +596,18 @@ function pegaRuido(){
 const curva = v => { v = (v - 128) * 1.08 + 128; if (v > 224) v = 224 + 31 * (1 - Math.exp(-(v - 224) / 31)); if (v < 24) v = 24 - 19 * (1 - Math.exp(-(24 - v) / 19)); return v; };
 const lut = m => Float32Array.from({length:256}, (_, v) => curva(v * m));
 const L1 = lut(1), LR = lut(1.04), LB = lut(.93), FR = lut(1.01), FB = lut(.985);   // com flash, cor quase neutra
+// Filme: câmera descartável. Cor um pouco lavada, preto de leite, sombra puxando para o verde, luz amarelada, canto escuro e grão mais aberto.
+const ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+function filmePx(d, i, u, v, z){
+  let r = d[i] / 255, g = d[i+1] / 255, b = d[i+2] / 255; const l = .2126 * r + .7152 * g + .0722 * b;
+  r = l + (r - l) * .86; g = l + (g - l) * .86; b = l + (b - l) * .86;
+  r += (r * r * (3 - 2 * r) - r) * .22; g += (g * g * (3 - 2 * g) - g) * .22; b += (b * b * (3 - 2 * b) - b) * .22;
+  const s = 1 - ss(0, .5, l), h = ss(.45, 1, l);
+  r += -.008 * s + .045 * h; g += .01 * s + .028 * h; b += .002 * s - .06 * h;
+  r = (.075 + r * .855) * 1.045; g = .075 + g * .855; b = (.075 + b * .855) * .9;
+  const du = u - .5, dv = (v - .5) * 1.15, vi = 1 - .22 * ss(.2, .75, (du * du + dv * dv) * 2);
+  d[i] = r * vi * 255 + z; d[i+1] = g * vi * 255 + z; d[i+2] = b * vi * 255 + z;
+}
 // Como no filme: grão mais forte nos meios-tons, discreto no branco e no preto.
 const FORCA = Float32Array.from({length:256}, (_, v) => { const l = v / 255; return 9.2 * (.38 + .62 * Math.pow(4 * l * (1 - l), .8)); });
 
@@ -618,12 +631,13 @@ function trata(X, Y, w2, h2){
   if (fx === 'original'){ if (!ex) return; const im = ctx.getImageData(X, Y, w2, h2), d = im.data; for (let i = 0; i < d.length; i += 4){ d[i] = le[d[i]]; d[i+1] = le[d[i+1]]; d[i+2] = le[d[i+2]]; } ctx.putImageData(im, X, Y); return; }
     // Só dentro da foto: a faixa preta do horizontal fica chapada.
     const im = ctx.getImageData(X, Y, w2, h2), d = im.data, n = pegaRuido();
-    const pb = fx === 'pb', TR = flash ? FR : LR, TB = flash ? FB : LB, o = cam ? d.slice() : null;
+    const pb = fx === 'pb', fi = fx === 'filme', TR = flash ? FR : LR, TB = flash ? FB : LB, o = cam ? d.slice() : null;
     for (let j = 0, i = 0; j < h2; j++) for (let k = (j + Y) * W + X, f = k + w2; k < f; k++, i += 4){
       if (cam){ d[i] = o[i - (k % W > 2 ? 12 : 0)]; d[i+2] = o[i + 2 + (k % W < W - 3 ? 12 : 0)]; }   // cor desalinhada de leve
       if (ex){ d[i] = le[d[i]]; d[i+1] = le[d[i+1]]; d[i+2] = le[d[i+2]]; }
       const l = .2126 * d[i] + .7152 * d[i+1] + .0722 * d[i+2], z = n[k] * FORCA[l | 0];
-      if (pb) d[i] = d[i+1] = d[i+2] = L1[l | 0] + z;
+      if (fi) filmePx(d, i, (k % W - X) / w2, j / h2, z * 1.3);
+      else if (pb) d[i] = d[i+1] = d[i+2] = L1[l | 0] + z;
       else { d[i] = TR[d[i]] + z; d[i+1] = L1[d[i+1]] + z; d[i+2] = TB[d[i+2]] + z; }
     }
     ctx.putImageData(im, X, Y);
@@ -1620,7 +1634,7 @@ function setCanal(mdd){
   if (rec) return;
   can.on = !!mdd && can.pronto; document.body.classList.toggle('mdd', can.on); $('canais').hidden = true;
   alvo = null; for (const k in marcas) if (k !== 'dupla') marcas[k].on = false; selo();
-  if (can.on){ cam = false; if (fx === 'pb') fx = 'grao'; if (horizontal){ horizontal = false; } }
+  if (can.on){ cam = false; if (fx === 'pb' || fx === 'filme') fx = 'grao'; if (horizontal){ horizontal = false; } }
   px = py = 0; zoom = 1; $('rec').setAttribute('aria-pressed', cam); $('cabe').setAttribute('aria-pressed', horizontal);
   document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fx === fx));
   $('rotVazio').textContent = can.on ? 'Gravar' : 'Tirar foto'; $('camera').textContent = can.on ? 'Câmera' : 'Foto'; $('filmar').hidden = can.on && !!nativo;
@@ -1905,6 +1919,13 @@ precision highp float; in vec2 q; out vec4 cor;
 uniform sampler2D v, n, o; uniform vec4 caixa; uniform vec2 faixa, pulo; uniform int fx, cam; uniform vec2 px;
 uniform sampler2D m; uniform vec4 caixaM, luz, area; uniform vec3 wb; uniform vec2 mt; uniform int fl, so; uniform float ex;
 uniform sampler2D r; uniform vec4 fita, corF; uniform vec2 anda; uniform int gr;
+vec3 filme(vec3 c, vec2 u){                // câmera descartável (o mesmo da foto)
+  vec3 x = c / 255.; float l = dot(x, vec3(.2126, .7152, .0722));
+  x = mix(vec3(l), x, .86); x = mix(x, x * x * (3. - 2. * x), .22);
+  x += (1. - smoothstep(0., .5, l)) * vec3(-.008, .01, .002) + smoothstep(.45, 1., l) * vec3(.045, .028, -.06);
+  x = (.075 + x * .855) * vec3(1.045, 1., .9);
+  vec2 d = (u - .5) * vec2(1., 1.15); return x * (1. - .22 * smoothstep(.2, .75, dot(d, d) * 2.)) * 255.;
+}
 vec4 im(vec2 u){ return texture(v, gr == 1 ? vec2(u.y, 1. - u.x) : gr == 2 ? 1. - u : gr == 3 ? vec2(1. - u.y, u.x) : u); }
 vec3 curva(vec3 c){
   c = (c - 128.) * 1.08 + 128.;
@@ -1946,11 +1967,11 @@ void main(){
     }
     if (fl == 1) c = noite(c / 255., (p - caixaM.xy) / caixaM.zw, u) * 255.;
     if (ex > 0.) c = pow(clamp(c / 255., 0., 1.), vec3(1. + .35 * ex)) * (1. - .16 * ex) * 255.;
-    if (fx < 2){
+    if (fx != 2){
       float l = dot(c, vec3(.2126, .7152, .0722)), k = l / 255.;
       float z = (texture(n, (p + pulo) / vec2(1080., 1920.)).r * 255. - 128.) / 36. * 6.8 * (.38 + .62 * pow(max(4. * k * (1. - k), 0.), .8));
-      c = fx == 1 ? curva(vec3(l)) : curva(c * (fl == 1 ? vec3(1.01, 1., .985) : vec3(1.04, 1., .93)));
-      c += z;
+      if (fx == 3) c = filme(c, vec2(p.x / 1080., (p.y - faixa.x) / faixa.y)) + z * 1.3;
+      else { c = fx == 1 ? curva(vec3(l)) : curva(c * (fl == 1 ? vec3(1.01, 1., .985) : vec3(1.04, 1., .93))); c += z; }
     }
     if (cam == 1 && mod(p.y - faixa.x, 4.) < 2.) c *= .93;
   }
@@ -2025,7 +2046,7 @@ function quadro(fo, ts, gira){
   gl.uniform1i(U.gr, gira || 0); if (flash && seg) pedeLuz(video);
   gl.uniform4f(U.caixa, x, y, w, h); gl.uniform2f(U.faixa, Y, bh);
   gl.uniform2f(U.pulo, Math.floor(Math.random() * W), Math.floor(Math.random() * H));
-  gl.uniform1i(U.fx, fx === 'grao' ? 0 : fx === 'pb' ? 1 : 2); gl.uniform1i(U.cam, cam ? 1 : 0); gl.uniform2f(U.px, 1 / Math.max(w, 1), 1 / Math.max(h, 1));
+  gl.uniform1i(U.fx, fx === 'grao' ? 0 : fx === 'pb' ? 1 : fx === 'filme' ? 3 : 2); gl.uniform1i(U.cam, cam ? 1 : 0); gl.uniform2f(U.px, 1 / Math.max(w, 1), 1 / Math.max(h, 1));
   gl.uniform1f(U.ex, exV()); gl.uniform1i(U.so, 0); gl.uniform1i(U.fl, 0); gl.uniform4f(U.area, 0, Y, W, bh);
   if (flash && seg){
     try { luzVideo(video); poeLuz(video.luz, x, y, w, h); }
@@ -2220,7 +2241,7 @@ async function exporta(){
       for (let i = 0; i < r.length; i++) im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = 128 + r[i] * 36, im.data[i * 4 + 3] = 255;
       qx.putImageData(im, 0, 0); await pede('ruido', {b64: await emPNG(q)});
     }
-    const r = await pede('exporta', {caixa: [x, y, w, h], faixa: [Y, bh], fx: fx === 'grao' ? 0 : fx === 'pb' ? 1 : 2, cam: !!cam, fim, ex: exV(), fita: fita && {e: fita.e, y: fita.y, v: fita.v, w: fita.w, cor: corHex(fita.cor)}});
+    const r = await pede('exporta', {caixa: [x, y, w, h], faixa: [Y, bh], fx: fx === 'grao' ? 0 : fx === 'pb' ? 1 : fx === 'filme' ? 3 : 2, cam: !!cam, fim, ex: exV(), fita: fita && {e: fita.e, y: fita.y, v: fita.v, w: fita.w, cor: corHex(fita.cor)}});
     if (r !== 'ok') throw new Error(r || 'falhou');
     if (video === v && minha === vez){ arquivo = {nativo: true, name: 'michel-tv.mp4'}; feito = true; }
   } catch (e) { if (!morto){ f.planoB = true; aviso('Esse vídeo não preparou. Toque de novo que eu tento de outro jeito.'); } window.__falha = String(e && e.message || e); }
