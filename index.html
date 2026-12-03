@@ -94,6 +94,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 #estilos{gap:12px}#estilos .mold{font:600 11px -apple-system,system-ui,sans-serif;min-width:58px}#estilos .mold[aria-pressed=true] canvas{box-shadow:0 0 0 2px #000,0 0 0 4px #fff}
 body.mdd #lugares,body:not([data-aba=marca]) #lugares,#lugares.some,body:has(#estilos[hidden]) #lugares{display:none!important}.vaga{position:relative;flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:#fff;font:600 13px/1 -apple-system,sans-serif;opacity:.55}.vaga i{position:absolute;left:11px;top:4px;width:22px;height:36px;border:1.5px solid currentColor;border-radius:6px}.vaga i::after{content:"";position:absolute;width:8px;height:5px;border-radius:2px;background:currentColor;left:calc((100% - 12px)*var(--fa) + 2px);top:calc((100% - 9px)*var(--fb) + 2px)}.vaga[aria-pressed=true]{opacity:1}#emPe{width:auto;padding:0 12px}
 #estilos .mold[hidden],#outra[hidden]{display:none}
+#estilos.rola{justify-content:safe center!important}
 .cena{display:flex;align-items:center;gap:8px;min-width:0;width:100%}.cena>b{flex:none;width:58px;font:600 12px/1 -apple-system,system-ui,sans-serif;opacity:.55}.cena>.rola,#legEst{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1;justify-content:flex-start;scrollbar-width:none}.cena .b,#legEst .b{flex:none;min-height:40px;padding:0 13px;font-size:13px;white-space:nowrap}#legEst{flex:none}body.mdd .cena,body.mdd #legEst,body:not([data-aba=luz]) #cBorda,body:not([data-aba=vid]) #cEnt,body:not([data-aba=vid]) #cSai,body:not([data-aba=marca]) #cAst,body:has(#estilos[hidden]) .cena,body:not(.vid) .soVid{display:none!important}
 #expoL{gap:12px;font:600 14px -apple-system,system-ui,sans-serif;min-height:44px}
 #expo{flex:1;min-width:0;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
@@ -138,28 +139,22 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   <button class="b" data-fx="original" aria-pressed="false">Natural</button>
   <button class="b" data-fx="grao" aria-pressed="true">Grão</button>
   <button class="b" data-fx="filme" aria-pressed="false">Filme</button>
-  <button class="b" id="flash" aria-pressed="false" aria-label="Flash noturno">Flash</button>
+  <button class="b" id="flash" aria-pressed="false" aria-label="Flash noturno" hidden>Flash</button>
   <button class="b" id="rec" aria-pressed="false" aria-label="Câmera analógica"><span style="color:#ff3b30">●</span> REC</button>
   <button class="b" id="cabe" aria-pressed="false">Horizontal</button>
   <button class="b" id="horaFoto" aria-pressed="false" hidden>Hora da foto</button>
   <label class="b hora" style="display:flex;align-items:center"><span id="horaTxt"></span><input type="time" id="hora" aria-label="Mudar o horário"></label>
 </div>
 
-<div class="linha rola" id="lugares"></div>
 <div class="cena" id="cBorda"><b>Borda</b><div class="rola" id="bordas"></div></div>
 <div class="cena soVid" id="cEnt"><b>Entrada</b><div class="rola" id="entradas"></div></div>
 <div class="cena soVid" id="cSai"><b>Saída</b><div class="rola" id="saidas"></div></div>
-<div class="cena" id="cAst"><b>✱</b><div class="rola" id="asts"></div></div>
 <div class="linha" id="cores" hidden>
   <button class="cor auto" data-cor="auto" aria-label="Automática" style="--c:linear-gradient(135deg,#fff 50%,#111 50%)"><i></i></button>
   <button class="cor" data-cor="#ffffff" aria-label="Branco" style="--c:#fff"><i></i></button>
-  <button class="cor" data-cor="#ece6da" aria-label="Osso" style="--c:#ece6da"><i></i></button>
-  <button class="cor" data-cor="#c9bfae" aria-label="Areia" style="--c:#c9bfae"><i></i></button>
   <button class="cor" data-cor="#8f8a82" aria-label="Pedra" style="--c:#8f8a82"><i></i></button>
-  <button class="cor" data-cor="#44423f" aria-label="Grafite" style="--c:#44423f"><i></i></button>
-  <button class="cor" data-cor="#111111" aria-label="Preto" style="--c:#111"><i></i></button>
   <span id="daFoto" style="display:contents"></span>
-  <label class="cor" id="outra" hidden style="--c:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)"><i></i><input type="color" id="livre" value="#ffffff" aria-label="Outra cor"></label>
+  <label class="cor" id="outra" style="--c:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)"><i></i><input type="color" id="livre" value="#ffffff" aria-label="Outra cor"></label>
 </div>
 <div class="linha rola" id="tvMold" hidden></div>
 <div class="linha rola" id="tvPecas" hidden><button class="b" data-peca="legenda" aria-pressed="false" hidden>Legendar</button><button class="b" data-peca="livre" aria-pressed="false">Texto</button><button class="b" data-peca="nome" aria-pressed="false">Nome</button><button class="b" data-peca="link" aria-pressed="false">Link</button><button class="b" data-peca="black" aria-pressed="false">Black</button><button class="b" data-peca="abertura" aria-pressed="false" hidden>Abertura</button><button class="b" data-peca="textos">Textos</button></div>
@@ -171,7 +166,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   <button class="b" data-logo="reb" aria-pressed="false">Rebels</button>
   <button class="b" data-logo="wbc" aria-pressed="false" aria-label="Wellness Builders Club">WBC</button>
   <button class="b" data-logo="meu" aria-pressed="false" hidden>Meu</button>
-  <button class="b mais" id="maisLogo" aria-label="Adicionar meu logo">+</button>
+  <button class="b mais" id="maisLogo" aria-label="Adicionar meu logo" hidden>+</button>
 </div>
 </div>
 <div class="linha" id="captura">
@@ -1244,21 +1239,28 @@ Object.assign(UV.LEG, {
 // ---------- sempre uma palavra por vez, nas duas caixas: maiúscula e minúscula
 { const G = UV.LEG, ordem = ['relevo', 'placam', 'placap', 'pontos', 'alta', 'nuvem', 'painel', 'maquina', 'palavra', 'poster'], vira = (it, c) => ({...it, f: (x, o, t) => { const a = UV.CASO; UV.CASO = c; try { it.f(x, o, t); } finally { UV.CASO = a; } }}), N = {}, mai = [], min = [];
   for (const k of ordem){ const K = k === 'palavra' ? 'palavrag' : k, m = k === 'palavra' ? 'palavra' : k + '_m'; N[K] = vira(G[k], 'M'); N[m] = {...vira(G[k], 'm')}; mai.push(K); min.push(m); }
-  UV.LEG = N; UV.LEGMAI = Object.fromEntries(mai.map(k => [k, N[k]])); UV.LEGMIN = Object.fromEntries(min.map(k => [k, N[k]])); }
+  UV.LEG = N; UV.LEGMAI = Object.fromEntries(mai.map(k => [k, N[k]])); UV.LEGMIN = Object.fromEntries(min.map(k => [k, N[k]]));
+  // Simples (Michel, 03/12): letra serifada em negrito, pequena, sem enfeite.
+  N.simples = {n: 'Simples', d: 'Serifada em negrito, pequena.', f: x => { const w = UV.AG.w; if (!w) return; x.save(); x.font = '700 76px ui-serif, "New York", Georgia, "Times New Roman", serif'; const l = x.measureText(w).width; if (l > 920){ x.translate(540, 1440); x.scale(920 / l, 920 / l); x.translate(-540, -1440); } x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 14 * x.getTransform().a; x.shadowOffsetY = 1; x.fillText(w, 540, 1440); x.restore(); }}; }
 })();
 
 
 // ---------------------------------------------------------------- O UNIVERSO DENTRO DO APP
 // Escolhas: BO borda, EN entrada, SA saída, AE o ✱, LE a legenda. Ficam guardadas no aparelho.
-const BORS = ['nenhuma', 'tubo', 'fio', 'filme', 'luzes', 'bilhete', 'franja', 'franjap', 'fiop'], ENTS = ['nenhuma', 'iris', 'vinheta', 'corte', 'seis', 'obturador', 'acende', 'retic'], SAIS = ['nenhuma', 'desliga', 'engole', 'apaga', 'fecha', 'retic'], ASTS = ['atual', 'anel', 'pontos'];
-const LEGS = ['poster', 'palavra', 'alta', 'pontos', 'placam_m', 'relevo_m', 'relevo', 'placam', 'placap', 'poster_m', 'pontos_m', 'alta_m', 'nuvem_m', 'painel_m', 'maquina_m'].filter(k => UV.LEG[k]);
+// Michel, 03/12: ficou só o que ele marcou para manter.
+const BORS = ['nenhuma', 'tubo', 'fio', 'filme', 'luzes', 'bilhete'], ENTS = ['nenhuma', 'iris', 'vinheta', 'corte'], SAIS = ['nenhuma', 'desliga', 'engole', 'apaga', 'fecha', 'retic'], ASTS = ['atual'];
+const LEGS = ['simples', 'palavra', 'pontos'].filter(k => UV.LEG[k]);
 const le1 = (n, L, p) => { try { const v = localStorage.getItem(n); return L.includes(v) ? v : p; } catch (e) { return p; } };
-BO = le1('tvBorda', BORS, 'nenhuma'); let EN = le1('tvEntra', ENTS, 'nenhuma'), SA = le1('tvSai', SAIS, 'nenhuma'); AE = le1('tvAst', ASTS, 'atual'); let LE = le1('tvLegE', LEGS, LEGS[0]);
+BO = le1('tvBorda', BORS, 'nenhuma'); let EN = le1('tvEntra', ENTS, 'nenhuma'), SA = le1('tvSai', SAIS, 'nenhuma'); AE = le1('tvAst', ASTS, 'atual'); let LE = le1('tvLegE2', LEGS, LEGS[0]);
 // logos novas, no mesmo tamanho pequeno das outras
 for (const k of Object.keys(ARTE)){ const d0 = ARTE[k].d, N = UV.NOM[k]; if (N) ARTE[k].d = (x, hs, ...r) => { if (AE === 'atual') return d0(x, hs, ...r); UV.nome(x, k, AE, N.x0, N.y0, N.w0); UV.LOGO.ARTE[k].d(x, hs); }; }
 for (const k of ['pontos', 'alta', 'dupla', 'placa']){ const N = UV.NOM[k], A = UV.LOGO.ARTE[k]; ARTE[k] = {n: N.n, w: A.w, h: A.h, d(x, hs){ UV.nome(x, k, AE, N.x0, N.y0, N.w0); A.d(x, hs); }}; MARCAS[k] = N.n; LUGAR[k] = {x: 0, y: 0}; }
 for (const k of ['cinema', 'lateral']){ const n = MARCAS[k]; delete MARCAS[k]; MARCAS[k] = n; }
 try { const e = localStorage.getItem('tvMarca'); if (MARCAS[e]) est = e; } catch (e) {}
+// Michel, 03/12: ficam Clássica, Pontos e Lateral. Sem escolher lugar nem pôr em pé.
+for (const k of Object.keys(MARCAS)) if (!['classica', 'pontos', 'lateral'].includes(k)) delete MARCAS[k];
+if (!MARCAS[est]) est = 'classica';
+VG = JSON.parse(VG0); guardaVG();
 // MICHEL ✱ TV na letra do carimbo, com o ✱ escolhido
 const NA = {};
 function nomeA(solto = SOLTA){
@@ -1553,7 +1555,7 @@ function escolheAlvo(k){ if (alvo === k) return; alvo = k; selo(); }
 function tira(){ alvo = null; for (const k in marcas) marcas[k].on = false; selo(); }
 function poe(k){
   const m = marcas[k]; m.w = k === 'mdd' ? W - 2 * MARGEM : k === 'meu' ? Math.min(360, 300 * m.w0 / m.h0) : k === 'fit' ? 400 : 480;
-  if (m.p) m.cor = k === 'mdd' ? '#fd4434' : k === 'wbc' ? '#ffa9ed' : '#ffffff';
+  if (m.p) m.cor = '#ffffff';
   const alto = x => x.h0 * x.w / x.w0, outras = Object.values(marcas).filter(x => x.on && x !== marcas.dupla);
   m.x = W / 2; m.y = Math.max(base + 34, ...outras.map(x => x.y + alto(x) / 2 + 40)) + alto(m) / 2;   // embaixo da linha, uma sob a outra
   if (m.y > 1500) m.y = 900;
@@ -1798,9 +1800,6 @@ $('estilos').onclick = e => {
   marcaUI(); b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); if (antes !== noQuadro()){ px = py = 0; zoom = 1; pronto(); } else pronto(true);
 };
 $('abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (!b) return; aba = b.dataset.aba; marcaUI(); miniMarcas(); };
-for (const [v, n] of [['-1,-1', 'Em cima, esquerda'], ['0,-1', 'Em cima, centro'], ['1,-1', 'Em cima, direita'], ['-1,0', 'Meio, esquerda'], ['1,0', 'Meio, direita'], ['-1,1', 'Embaixo, esquerda'], ['0,1', 'Embaixo, centro'], ['1,1', 'Embaixo, direita']]){ const b = document.createElement('button'), [a, c] = v.split(','); b.className = 'vaga'; b.dataset.vaga = v; b.setAttribute('aria-label', n); b.style.cssText = `--fa:${(+a + 1) / 2};--fb:${(+c + 1) / 2}`; b.innerHTML = '<i></i>'; $('lugares').append(b); }
-{ const b = document.createElement('button'); b.className = 'vaga'; b.id = 'emPe'; b.textContent = 'Em pé'; $('lugares').append(b); }
-$('lugares').onclick = e => { const b = e.target.closest('button'); if (!b || rec || !ARTE[est]) return; VG.e = lugar(est).e; if (b.id === 'emPe') VG.r = VG.r ? 0 : 1; else { VG.a = b.dataset.vaga.split(',').map(Number); VG.livre = null; } refazLogos(); guardaVG(); marcaUI(); if (foto || video) pronto(true); };
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { if (can.on || !ARTE[est] || !pos[est]) return; VG.e = pos[est].e; guardaVG(); }, 0));
 // Exposição: desliza e vê na hora; ao soltar, guarda e já deixa pronto.
 let pedeEx = false;
@@ -1816,13 +1815,12 @@ $('fecha').onclick = () => { if (!rec) zera(); };
 $('canal2').onclick = () => { if (!rec) $('canais').hidden = false; };
 // Aba Cena: borda, entrada, saída e o ✱. E a letra da legenda, no painel dela.
 const poeFila = (id, L, nome, sel) => { const z = $(id); for (const k of L){ const b = document.createElement('button'); b.className = 'b'; b.dataset.k = k; b.textContent = nome(k); z.append(b); } z.vale = () => z.querySelectorAll('.b').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === sel())); z.vale(); };
-poeFila('bordas', BORS, k => UV.BOR[k].n, () => BO); poeFila('entradas', ENTS, k => k === 'nenhuma' ? 'Sem entrada' : UV.ENT[k].n, () => EN); poeFila('saidas', SAIS, k => k === 'nenhuma' ? 'Sem saída' : UV.SAI[k].n, () => SA); poeFila('asts', ASTS, k => UV.AST[k].n, () => AE);
-poeFila('legEst', LEGS, k => /_m$|^palavra$/.test(k) ? UV.LEG[k].n.toLowerCase() : UV.LEG[k].n.toUpperCase(), () => LE);
+poeFila('bordas', BORS, k => UV.BOR[k].n, () => BO); poeFila('entradas', ENTS, k => k === 'nenhuma' ? 'Sem entrada' : UV.ENT[k].n, () => EN); poeFila('saidas', SAIS, k => k === 'nenhuma' ? 'Sem saída' : UV.SAI[k].n, () => SA); 
+poeFila('legEst', LEGS, k => UV.LEG[k].n, () => LE);
 const guarda1 = (n, v) => { try { localStorage.setItem(n, v); } catch (e) {} }, tocou = (id, f) => { $(id).onclick = e => { const b = e.target.closest('[data-k]'); if (!b || rec) return; f(b.dataset.k); $(id).vale(); b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); }; };
 function poeBorda0(){ BO = 'nenhuma'; guarda1('tvBorda', BO); if (ARTE[est]) VG.e = lugar(est).e; refazLogos(); $('bordas').vale(); }
 function poeBorda(k){ BO = k; guarda1('tvBorda', k); if (ARTE[est]) VG.e = lugar(est).e; refazLogos(); if (k !== 'nenhuma'){ horizontal = cam = false; $('cabe').setAttribute('aria-pressed', false); $('rec').setAttribute('aria-pressed', false); } px = py = 0; zoom = 1; $('bordas').vale(); if (foto || video) pronto(); }
 tocou('bordas', poeBorda);
-tocou('asts', k => { AE = k; guarda1('tvAst', k); if (foto || video) pronto(true); });
 tocou('entradas', k => { EN = k; guarda1('tvEntra', k); if (video){ video.currentTime = 0; video.play().catch(() => {}); } if (foto || video) pronto(true); });
 tocou('saidas', k => { SA = k; guarda1('tvSai', k); const c = cenas(); if (video && c.s){ video.currentTime = Math.max(0, c.fim - c.s - .4); video.play().catch(() => {}); } if (foto || video) pronto(true); });
 tocou('legEst', k => { LE = k; guarda1('tvLegE', k); if (video) pronto(true); });
