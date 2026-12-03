@@ -28,6 +28,7 @@ canvas{height:100%;object-fit:contain;border-radius:0;touch-action:none}
 .b[aria-pressed=true]{background:#fff;color:#000}
 #ajustes,#logos{gap:5px}#logos .mais{flex:0 0 42px;font-size:18px!important}#logos .b.alvo{box-shadow:0 0 0 2px #0a84ff}#ajustes .b,#logos .b{font-size:12.5px;padding:0 3px;flex:1 1 auto;justify-content:center}#ajustes{gap:4px}#ajustes .b{font-size:12px;padding:0 2px}
 .b.post{min-height:58px;font-size:18px;background:#fff;color:#000}
+#legM{flex:0 0 auto;min-height:58px;padding:0 18px;font-size:17px}
 .b:disabled{opacity:.35}
 .hora{flex:0 0 auto;position:relative;overflow:hidden}
 .hora input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
@@ -161,7 +162,6 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
 <div class="linha rola" id="tvMold" hidden></div>
 <div class="linha rola" id="tvPecas" hidden><button class="b" data-peca="legenda" aria-pressed="false" hidden>Legendar</button><button class="b" data-peca="livre" aria-pressed="false">Texto</button><button class="b" data-peca="nome" aria-pressed="false">Nome</button><button class="b" data-peca="link" aria-pressed="false">Link</button><button class="b" data-peca="black" aria-pressed="false">Black</button><button class="b" data-peca="abertura" aria-pressed="false" hidden>Abertura</button><button class="b" data-peca="textos">Textos</button></div>
 <div class="linha" id="logos" hidden>
-  <button class="b" id="legM" aria-pressed="false" hidden>Legenda</button>
   <button class="b" id="faixaWeb" aria-pressed="false" hidden>Black</button>
   <button class="b" id="textoWeb" aria-pressed="false" hidden>Texto</button>
   <button class="b" data-logo="mdd" aria-pressed="false" aria-label="Manual de Donos">Manual</button>
@@ -180,6 +180,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   <button class="b" id="galeria">Galeria</button>
 </div>
 <div class="linha" id="barra" hidden>
+  <button class="b" id="legM" aria-pressed="false" hidden>Legenda</button>
   <button class="b post" id="postar" disabled>Postar no Story</button>
 </div>
 
