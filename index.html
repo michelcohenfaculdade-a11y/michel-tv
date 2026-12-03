@@ -636,7 +636,7 @@ function trata(X, Y, w2, h2){
       if (cam){ d[i] = o[i - (k % W > 2 ? 12 : 0)]; d[i+2] = o[i + 2 + (k % W < W - 3 ? 12 : 0)]; }   // cor desalinhada de leve
       if (ex){ d[i] = le[d[i]]; d[i+1] = le[d[i+1]]; d[i+2] = le[d[i+2]]; }
       const l = .2126 * d[i] + .7152 * d[i+1] + .0722 * d[i+2], z = n[k] * FORCA[l | 0];
-      if (fi) filmePx(d, i, (k % W - X) / w2, j / h2, z * 1.3);
+      if (fi) filmePx(d, i, (k % W - X) / w2, j / h2, z * .05);
       else if (pb) d[i] = d[i+1] = d[i+2] = L1[l | 0] + z;
       else { d[i] = TR[d[i]] + z; d[i+1] = L1[d[i+1]] + z; d[i+2] = TB[d[i+2]] + z; }
     }
@@ -1704,7 +1704,7 @@ async function pedeLegenda(){
   try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; vozes = achaVozes(nome === 'voz.wav' && som, video.duration); if (!nativo) return nome === 'voz.wav' ? ouveWeb(som, minha) : escreveLeg('Não achei som nesse vídeo. Escreva a legenda.'); mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); }
   catch (e) { legFalhou('Não consegui ouvir o som desse vídeo.'); }
 }
-function legFalhou(t){ if (!ouvindo) return; if (can.on && video) return escreveLeg(t); ouvindo = false; botaoLeg('Legendar'); aviso(t); }
+function legFalhou(t){ if (!ouvindo) return; if (video) return escreveLeg(t); ouvindo = false; botaoLeg('Legendar'); aviso(t); }
 function escreveLeg(t){ ouvindo = false; botaoLeg('Legendar'); if (!vozes.length) vozes = achaVozes(null, video.duration); abreLegenda(); aviso(t || ''); }
 function chegouLegenda(ps){
   if (!ouvindo) return; ouvindo = false; botaoLeg('Legendar'); if (!ps.length) return can.on && video ? escreveLeg('Não ouvi fala nesse vídeo.') : aviso('Não ouvi fala nesse vídeo.');
@@ -1970,7 +1970,7 @@ void main(){
     if (fx != 2){
       float l = dot(c, vec3(.2126, .7152, .0722)), k = l / 255.;
       float z = (texture(n, (p + pulo) / vec2(1080., 1920.)).r * 255. - 128.) / 36. * 6.8 * (.38 + .62 * pow(max(4. * k * (1. - k), 0.), .8));
-      if (fx == 3) c = filme(c, vec2(p.x / 1080., (p.y - faixa.x) / faixa.y)) + z * 1.3;
+      if (fx == 3) c = filme(c, vec2(p.x / 1080., (p.y - faixa.x) / faixa.y)) + z * .05;
       else { c = fx == 1 ? curva(vec3(l)) : curva(c * (fl == 1 ? vec3(1.01, 1., .985) : vec3(1.04, 1., .93))); c += z; }
     }
     if (cam == 1 && mod(p.y - faixa.x, 4.) < 2.) c *= .93;
