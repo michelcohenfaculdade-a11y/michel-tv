@@ -94,7 +94,7 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 #estilos{gap:12px}#estilos .mold{font:600 11px -apple-system,system-ui,sans-serif;min-width:58px}#estilos .mold[aria-pressed=true] canvas{box-shadow:0 0 0 2px #000,0 0 0 4px #fff}
 body.mdd #lugares,body:not([data-aba=marca]) #lugares,#lugares.some,body:has(#estilos[hidden]) #lugares{display:none!important}.vaga{position:relative;flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:#fff;font:600 13px/1 -apple-system,sans-serif;opacity:.55}.vaga i{position:absolute;left:11px;top:4px;width:22px;height:36px;border:1.5px solid currentColor;border-radius:6px}.vaga i::after{content:"";position:absolute;width:8px;height:5px;border-radius:2px;background:currentColor;left:calc((100% - 12px)*var(--fa) + 2px);top:calc((100% - 9px)*var(--fb) + 2px)}.vaga[aria-pressed=true]{opacity:1}#emPe{width:auto;padding:0 12px}
 #estilos .mold[hidden],#outra[hidden]{display:none}
-.cena{display:flex;align-items:center;gap:8px;min-width:0;width:100%}.cena>b{flex:none;width:58px;font:600 12px/1 -apple-system,system-ui,sans-serif;opacity:.55}.cena>.rola,#legEst{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1;justify-content:flex-start;scrollbar-width:none}.cena .b,#legEst .b{flex:none;min-height:40px;padding:0 13px;font-size:13px;white-space:nowrap}#legEst{flex:none}body.mdd .cena,body.mdd #legEst,body:not([data-aba=cena]) .cena,body:has(#estilos[hidden]) .cena,body:not(.vid) .soVid{display:none!important}body:not(.mdd)[data-aba=cena] #ajustes,body:not(.mdd)[data-aba=cena] #cores{display:none!important}
+.cena{display:flex;align-items:center;gap:8px;min-width:0;width:100%}.cena>b{flex:none;width:58px;font:600 12px/1 -apple-system,system-ui,sans-serif;opacity:.55}.cena>.rola,#legEst{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1;justify-content:flex-start;scrollbar-width:none}.cena .b,#legEst .b{flex:none;min-height:40px;padding:0 13px;font-size:13px;white-space:nowrap}#legEst{flex:none}body.mdd .cena,body.mdd #legEst,body:not([data-aba=luz]) #cBorda,body:not([data-aba=vid]) #cEnt,body:not([data-aba=vid]) #cSai,body:not([data-aba=marca]) #cAst,body:has(#estilos[hidden]) .cena,body:not(.vid) .soVid{display:none!important}
 #expoL{gap:12px;font:600 14px -apple-system,system-ui,sans-serif;min-height:44px}
 #expo{flex:1;min-width:0;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
 #expo::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#4a4a4a var(--p,100%),#fff 0)}
@@ -106,8 +106,10 @@ body:not(.mdd) #tvLeg .poeM{display:none}
 .gravando #sobre,.gravando #abas{visibility:hidden}
 body:not(.mdd).aberto{gap:8px}
 body:not(.mdd).aberto #captura{display:none}
-body:not(.mdd):not([data-aba=marca]) #estilos,body:not(.mdd):not([data-aba=luz]) #expoL,body:not(.mdd):not([data-aba=logos]) #logos,body:not(.mdd)[data-aba=marca] #ajustes,body:not(.mdd)[data-aba=logos] #ajustes,body:not(.mdd)[data-aba=luz] #cores,body:not(.mdd)[data-aba=mais] #cores{display:none}
-body:not(.mdd)[data-aba=luz] #ajustes>#rec,body:not(.mdd)[data-aba=luz] #ajustes>#cabe,body:not(.mdd)[data-aba=luz] #ajustes>#horaFoto,body:not(.mdd)[data-aba=luz] #ajustes>.hora,body:not(.mdd)[data-aba=mais] #ajustes>[data-fx],body:not(.mdd)[data-aba=mais] #ajustes>#flash{display:none!important}
+body:not(.mdd):not([data-aba=marca]) #estilos,body:not(.mdd):not([data-aba=luz]) #expoL,body:not(.mdd):not([data-aba=logos]) #logos,body:not(.mdd)[data-aba=marca] #ajustes,body:not(.mdd)[data-aba=logos] #ajustes,body:not(.mdd)[data-aba=luz] #cores,body:not(.mdd)[data-aba=vid] #cores,body:not(.mdd)[data-aba=vid] #ajustes{display:none}
+body:not(.mdd)[data-aba=luz] #ajustes{flex-wrap:wrap;row-gap:6px}body:not(.mdd)[data-aba=luz] #ajustes>[data-fx],body:not(.mdd)[data-aba=luz] #ajustes>#flash{flex:1 1 21%}body:not(.mdd)[data-aba=luz] #ajustes>#rec,body:not(.mdd)[data-aba=luz] #ajustes>#cabe,body:not(.mdd)[data-aba=luz] #ajustes>#horaFoto,body:not(.mdd)[data-aba=luz] #ajustes>.hora{flex:1 1 30%}
+body:not(.mdd) #rotVazio,body:not(.mdd) #canal{display:none!important}#canal2{margin-left:auto}
+#legM[aria-busy=true]::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#ff3b30;margin-right:8px;animation:pisca 1s infinite}@keyframes pisca{50%{opacity:.2}}
 body:not(.mdd) #ajustes .b,body:not(.mdd) #logos .b{min-height:44px;font-size:14px}
 body:not(.mdd) .vazio{background:none;padding:0;position:relative;display:grid;place-items:center;overflow:hidden}
 #cSimb{display:block;height:100%;width:auto;max-width:100%;border-radius:18px;background:#000;aspect-ratio:9/16;touch-action:auto}.vazio i{display:none}
@@ -128,7 +130,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
 <p class="aviso" id="aviso" role="status"></p>
 <div class="linha" id="ultimoL" hidden><button class="b" id="ultimo">Abrir o último vídeo</button></div>
 
-<div class="linha" id="abas" hidden><button data-aba="marca">Marca</button><button data-aba="luz">Imagem</button><button data-aba="cena">Cena</button><button data-aba="logos">Logos</button><button data-aba="mais">Mais</button></div>
+<div class="linha" id="abas" hidden><button data-aba="marca">Estilo</button><button data-aba="luz">Imagem</button><button data-aba="logos">Texto</button><button data-aba="vid" class="soVid">Abertura</button></div>
 <div id="painel">
 <div class="linha" id="expoL" hidden><span>Exposição</span><input type="range" id="expo" min="-50" max="0" value="0" step="1" aria-label="Baixar exposição"><output id="expoN">0</output></div>
 <div class="linha rola" id="estilos" hidden></div>
@@ -144,10 +146,10 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
 </div>
 
 <div class="linha rola" id="lugares"></div>
-<div class="cena"><b>Borda</b><div class="rola" id="bordas"></div></div>
-<div class="cena soVid"><b>Entrada</b><div class="rola" id="entradas"></div></div>
-<div class="cena soVid"><b>Saída</b><div class="rola" id="saidas"></div></div>
-<div class="cena"><b>✱</b><div class="rola" id="asts"></div></div>
+<div class="cena" id="cBorda"><b>Borda</b><div class="rola" id="bordas"></div></div>
+<div class="cena soVid" id="cEnt"><b>Entrada</b><div class="rola" id="entradas"></div></div>
+<div class="cena soVid" id="cSai"><b>Saída</b><div class="rola" id="saidas"></div></div>
+<div class="cena" id="cAst"><b>✱</b><div class="rola" id="asts"></div></div>
 <div class="linha" id="cores" hidden>
   <button class="cor auto" data-cor="auto" aria-label="Automática" style="--c:linear-gradient(135deg,#fff 50%,#111 50%)"><i></i></button>
   <button class="cor" data-cor="#ffffff" aria-label="Branco" style="--c:#fff"><i></i></button>
@@ -956,7 +958,7 @@ function miniMarcas(){
   }
   est = g0; [px, py, zoom] = guarda;
 }
-function marcaUI(){ document.querySelectorAll('[data-marca]').forEach(b => b.setAttribute('aria-pressed', b.dataset.marca === est)); if ($('lugares')){ $('lugares').classList.toggle('some', !ARTE[est]); document.querySelectorAll('[data-vaga]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vaga === VG.a.join())); $('emPe').setAttribute('aria-pressed', !!VG.r); } document.querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aba === aba)); document.body.dataset.aba = aba; $('expo').value = -Math.round(expo * 100); $('expoN').textContent = expo ? '−' + Math.round(expo * 100) : '0'; $('expo').style.setProperty('--p', 100 - expo * 200 + '%'); }
+function marcaUI(){ if (aba === 'vid' && !video) aba = 'marca'; document.querySelectorAll('[data-marca]').forEach(b => b.setAttribute('aria-pressed', b.dataset.marca === est)); if ($('lugares')){ $('lugares').classList.toggle('some', !ARTE[est]); document.querySelectorAll('[data-vaga]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vaga === VG.a.join())); $('emPe').setAttribute('aria-pressed', !!VG.r); } document.querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aba === aba)); document.body.dataset.aba = aba; $('expo').value = -Math.round(expo * 100); $('expoN').textContent = expo ? '−' + Math.round(expo * 100) : '0'; $('expo').style.setProperty('--p', 100 - expo * 200 + '%'); }
 // A hora em que a foto ou o vídeo foi feito, quando o arquivo guarda.
 let feita = null;
 async function leHora(f){
@@ -1338,7 +1340,7 @@ function pronto(soTexto){
   $('horaTxt').textContent = horaTxt(quando);
   if (video){
     if (!soTexto) pedeCores = true;
-    medeCor(); $('postar').textContent = 'Preparar vídeo'; $('postar').disabled = false;
+    medeCor(); $('postar').textContent = rotPrep(); $('postar').disabled = false;
     sobSuja = true; quadro(); return;
   }
   $('postar').textContent = 'Postar no Story';
@@ -1435,6 +1437,7 @@ if (nativo){
     falha(t){ partes = []; aviso(t); }
   };
 }
+function rotPrep(){ return typeof nativo !== 'undefined' && nativo ? 'Postar no Story' : 'Preparar vídeo'; }
 async function compartilhaNativo(){
   if (arquivo.nativo) return nativo.postMessage({acao: 'compartilha', nome: arquivo.name, pronto: true});
   const u = new Uint8Array(await arquivo.arrayBuffer()), p = 786432;       // múltiplo de 3: cada pedaço fecha em base64
@@ -1587,7 +1590,7 @@ function guardaLogo(f){
 try { const d = localStorage.getItem('meuLogo'); if (d) carregaLogo(d); } catch (e) {}
 
 // Canal: Michel TV ou Manual de Donos TV. A mesma foto ou vídeo continua aberta na troca.
-const linhasUI = v => { document.body.classList.toggle('aberto', v); for (const k of ['abas', 'estilos', 'expoL', 'sobre']) $(k).hidden = !v || can.on; if (v && !can.on) setTimeout(miniMarcas, 80); $('ultimoL').hidden = v || !temUltimo; $('ajustes').hidden = $('barra').hidden = !v; $('cores').hidden = $('logos').hidden = !v || can.on; $('tvMold').hidden = $('tvPecas').hidden = !can.on; marcaLegM(); if (can.on){ tvMarca(); miniaturas(); } };
+const linhasUI = v => { document.body.classList.toggle('aberto', v); for (const k of ['abas', 'estilos', 'expoL']) $(k).hidden = !v || can.on; $('sobre').hidden = can.on; $('fecha').hidden = !v; $('canal2').hidden = v; if (v && !can.on) setTimeout(miniMarcas, 80); $('ultimoL').hidden = v || !temUltimo; $('ajustes').hidden = $('barra').hidden = !v; $('cores').hidden = $('logos').hidden = !v || can.on; $('tvMold').hidden = $('tvPecas').hidden = !can.on; marcaLegM(); if (aba === 'vid' && !video) marcaUI(); if (can.on){ tvMarca(); miniaturas(); } };
 const aff = J => { J = J || {x: 0, y: 0, w: W, h: H}; return {s: Math.max(J.w / W, J.h / H), cx: J.x + J.w / 2, cy: J.y + J.h / 2, J}; };
 function mapa2(x, y, w, de, para){
   const a = aff(de), b = aff(para), J = can.on ? {x: 100, y: 190, w: 880, h: 1430} : b.J, f = b.s / a.s;
@@ -1696,19 +1699,19 @@ async function somDe(f){
   for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); return new Uint8Array(b.buffer);
 }
 function mandaPartes(u){ const p = 786432; for (let i = 0; i < u.length; i += p){ let s = ''; const f = u.subarray(i, i + p); for (let k = 0; k < f.length; k += 8192) s += String.fromCharCode(...f.subarray(k, k + 8192)); nativo.postMessage({acao: 'parte', b64: btoa(s)}); } }
-const botaoLeg = s => { document.querySelector('[data-peca=legenda]').textContent = s; $('legM').textContent = s === 'Legendar' ? 'Legenda' : s; };
+const botaoLeg = s => { document.querySelector('[data-peca=legenda]').textContent = s; $('legM').textContent = s === 'Legendar' ? 'Legenda' : s; $('legM').setAttribute('aria-busy', /…$/.test(s)); };
 function marcaLegM(){ document.body.classList.toggle('vid', !!video); $('legM').hidden = !video || !nativo || can.on; $('legM').setAttribute('aria-pressed', !!can.legenda); }
 async function pedeLegenda(){
   if (!video || rec || ouvindo) return;
   if (can.leg.blocos.length){ can.legenda = true; return abreLegenda(); }
   ouvindo = true; botaoLeg('Ouvindo…'); aviso(''); const minha = ouvindo = {};
-  try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; vozes = achaVozes(nome === 'voz.wav' && som, video.duration); if (!nativo) return nome === 'voz.wav' ? ouveWeb(som, minha) : escreveLeg('Não achei som nesse vídeo. Escreva a legenda.'); mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); }
+  try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; vozes = achaVozes(nome === 'voz.wav' && som, video.duration); if (!nativo) return nome === 'voz.wav' ? ouveWeb(som, minha) : escreveLeg('Não achei som nesse vídeo. Escreva a legenda.'); mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); aviso('Ouvindo a fala do vídeo. Leva uns segundos.'); setTimeout(() => { if (ouvindo === minha) legFalhou('Demorou demais para ouvir. Escreva a legenda.'); }, 120000); }
   catch (e) { legFalhou('Não consegui ouvir o som desse vídeo.'); }
 }
 function legFalhou(t){ if (!ouvindo) return; if (video) return escreveLeg(t); ouvindo = false; botaoLeg('Legendar'); aviso(t); }
 function escreveLeg(t){ ouvindo = false; botaoLeg('Legendar'); if (!vozes.length) vozes = achaVozes(null, video.duration); abreLegenda(); aviso(t || ''); }
 function chegouLegenda(ps){
-  if (!ouvindo) return; ouvindo = false; botaoLeg('Legendar'); if (!ps.length) return can.on && video ? escreveLeg('Não ouvi fala nesse vídeo.') : aviso('Não ouvi fala nesse vídeo.');
+  if (!ouvindo) return; ouvindo = false; botaoLeg('Legendar'); aviso(''); if (!ps.length) return can.on && video ? escreveLeg('Não ouvi fala nesse vídeo.') : aviso('Não ouvi fala nesse vídeo.');
   can.leg.blocos = montaBlocos(ps.map(([w, ini, fim]) => ({w, ini, fim}))); can.legenda = true; tvMarca(); pronto(); if (video){ video.currentTime = 0; video.play().catch(() => {}); } abreLegenda();
 }
 function abreLegenda(){ $('legTxt').value = textoLegenda(); marcaLeg(); $('tvLeg').hidden = false; tvMarca(); sobSuja = true; }
@@ -1803,7 +1806,7 @@ for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTim
 let pedeEx = false;
 const guardaEx = () => { try { localStorage.setItem('tvExpo', expo); } catch (e) {} };
 $('expo').oninput = e => {
-  expo = -e.target.value / 100; marcaUI(); vez++; arquivo = null; if (!video) $('postar').disabled = true; else { $('postar').textContent = 'Preparar vídeo'; quadro(); return; }
+  expo = -e.target.value / 100; marcaUI(); vez++; arquivo = null; if (!video) $('postar').disabled = true; else { $('postar').textContent = rotPrep(); quadro(); return; }
   if (!pedeEx && foto){ pedeEx = true; requestAnimationFrame(() => { pedeEx = false; if (foto) desenha(true); }); }
 };
 $('expo').onchange = () => { guardaEx(); if (foto || video) pronto(); };
@@ -1811,7 +1814,6 @@ $('legM').onclick = () => pedeLegenda();
 $('horaFoto').onclick = () => { if (!feita || rec) return; const v = $('horaFoto').getAttribute('aria-pressed') !== 'true'; $('horaFoto').setAttribute('aria-pressed', v); quando = v ? feita : new Date(); pronto(true); };
 $('fecha').onclick = () => { if (!rec) zera(); };
 $('canal2').onclick = () => { if (!rec) $('canais').hidden = false; };
-$('canal2').hidden = false;
 // Aba Cena: borda, entrada, saída e o ✱. E a letra da legenda, no painel dela.
 const poeFila = (id, L, nome, sel) => { const z = $(id); for (const k of L){ const b = document.createElement('button'); b.className = 'b'; b.dataset.k = k; b.textContent = nome(k); z.append(b); } z.vale = () => z.querySelectorAll('.b').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === sel())); z.vale(); };
 poeFila('bordas', BORS, k => UV.BOR[k].n, () => BO); poeFila('entradas', ENTS, k => k === 'nenhuma' ? 'Sem entrada' : UV.ENT[k].n, () => EN); poeFila('saidas', SAIS, k => k === 'nenhuma' ? 'Sem saída' : UV.SAI[k].n, () => SA); poeFila('asts', ASTS, k => UV.AST[k].n, () => AE);
@@ -2221,7 +2223,7 @@ async function exporta(){
   let morto = false, feito = false;
   const mostra = p => { if (!morto) $('postar').textContent = 'Preparando ' + Math.floor(p * 100) + '% (cancelar)'; };
   rec = {nativo: true, mostra: p => mostra(.25 + p * .75), cancela(){ morto = true; nativoR.postMessage({acao: 'cancela'}).catch(() => {}); fecha(); }, andamento(){}};
-  const eu = rec, fecha = () => { if (rec !== eu) return; rec = null; document.body.classList.remove('gravando'); if (video === v){ v.play().catch(() => {}); $('postar').textContent = feito ? 'Postar no Story' : 'Preparar vídeo'; } };
+  const eu = rec, fecha = () => { if (rec !== eu) return; rec = null; document.body.classList.remove('gravando'); if (video === v){ v.play().catch(() => {}); $('postar').textContent = feito ? 'Postar no Story' : rotPrep(); } };
   document.body.classList.add('gravando'); mostra(0); aviso(''); v.pause();
   try {
     const fim = Math.min(isFinite(v.duration) ? v.duration : LIMITE, LIMITE);
@@ -2246,7 +2248,7 @@ async function exporta(){
     if (r !== 'ok') throw new Error(r || 'falhou');
     if (video === v && minha === vez){ arquivo = {nativo: true, name: 'michel-tv.mp4'}; feito = true; }
   } catch (e) { if (!morto){ f.planoB = true; aviso('Esse vídeo não preparou. Toque de novo que eu tento de outro jeito.'); } window.__falha = String(e && e.message || e); }
-  finally { fecha(); }
+  finally { fecha(); if (feito && arquivo && arquivo.nativo && video === v && minha === vez) compartilhaNativo(); }
 }
 // ---------------------------------------------------------------- PREPARO NA INTERNET
 // Cada quadro é lido, pintado e gravado na sua vez, igual ao app: não corre contra o relógio, então não pula nenhum. O som sai sem mexer.
@@ -2392,7 +2394,7 @@ async function prepara(){
   } catch (e) { if (!morto && video === v){ f.planoB = true; window.__falha = String(e && e.message || e); aviso('Esse vídeo não preparou. Toque de novo que eu tento de outro jeito.'); } }
   finally {
     for (const q of fila) q.close(); for (const k of [dec, enc]) try { if (k && k.state !== 'closed') k.close(); } catch (e) {} if (trava) trava.release().catch(() => {}); v.onseeked = null;
-    if (rec === eu){ rec = null; document.body.classList.remove('gravando'); sobSuja = true; v.refaz = true; if (video === v){ v.currentTime = 0; v.play().catch(() => {}); $('postar').textContent = feito ? 'Postar no Story' : 'Preparar vídeo'; } }
+    if (rec === eu){ rec = null; document.body.classList.remove('gravando'); sobSuja = true; v.refaz = true; if (video === v){ v.currentTime = 0; v.play().catch(() => {}); $('postar').textContent = feito ? 'Postar no Story' : rotPrep(); } }
   }
 }
 // Grava em tempo real, com o som original. Precisa do toque para o iPhone liberar o áudio.
@@ -2405,7 +2407,7 @@ async function grava(){
   const para = () => { if (parou) return; parou = true; clearInterval(relogio); if (mr && mr.state !== 'inactive') mr.stop(); else limpa(); };
   const limpa = () => {
     rec = null; document.body.classList.remove('gravando'); if (trava) trava.release().catch(() => {});
-    if (video === v){ v.onended = null; v.muted = v.loop = true; v.play().catch(() => {}); $('postar').textContent = arquivo ? 'Postar no Story' : 'Preparar vídeo'; }
+    if (video === v){ v.onended = null; v.muted = v.loop = true; v.play().catch(() => {}); $('postar').textContent = arquivo ? 'Postar no Story' : rotPrep(); }
   };
   rec = {
     cancela(){ morto = true; para(); },
