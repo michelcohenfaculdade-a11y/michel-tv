@@ -106,7 +106,7 @@ body:not(.mdd) #tvLeg .poeM{display:none}
 #sobre button{pointer-events:auto;border:0;min-width:44px;height:44px;border-radius:22px;background:rgba(0,0,0,.45);color:#fff;font:600 15px -apple-system,system-ui,sans-serif;padding:0 14px;cursor:pointer}
 .gravando #sobre,.gravando #abas{visibility:hidden}
 body:not(.mdd).aberto{gap:8px}
-body:not(.mdd).aberto #captura{display:none}
+body:not(.mdd).aberto #captura{display:none} #captura{flex-wrap:wrap} #story{flex-basis:100%}
 body:not(.mdd):not([data-aba=marca]) #estilos,body:not(.mdd):not([data-aba=luz]) #expoL,body:not(.mdd):not([data-aba=logos]) #logos,body:not(.mdd)[data-aba=marca] #ajustes,body:not(.mdd)[data-aba=logos] #ajustes,body:not(.mdd)[data-aba=luz] #cores,body:not(.mdd)[data-aba=vid] #cores,body:not(.mdd)[data-aba=vid] #ajustes{display:none}
 body:not(.mdd)[data-aba=luz] #ajustes{flex-wrap:wrap;row-gap:6px}body:not(.mdd)[data-aba=luz] #ajustes>[data-fx],body:not(.mdd)[data-aba=luz] #ajustes>#flash{flex:1 1 21%}body:not(.mdd)[data-aba=luz] #ajustes>#rec,body:not(.mdd)[data-aba=luz] #ajustes>#cabe,body:not(.mdd)[data-aba=luz] #ajustes>#horaFoto,body:not(.mdd)[data-aba=luz] #ajustes>.hora{flex:1 1 30%}
 body:not(.mdd) #rotVazio,body:not(.mdd) #canal{display:none!important}#canal2{margin-left:auto}
@@ -175,6 +175,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   <button class="b" id="filmar">Vídeo</button>
   <button class="b" id="duas" aria-label="Câmera dupla: frente e trás">Dupla</button>
   <button class="b" id="galeria">Galeria</button>
+  <button class="b" id="story" hidden aria-label="Story Making: vários trechos num vídeo só">Story Making</button>
 </div>
 <div class="linha" id="barra" hidden>
   <button class="b" id="legM" aria-pressed="false" hidden>Legenda</button>
@@ -1354,7 +1355,7 @@ UV.marcaApp = (x, al) => {
 UV.moldura = x => { if (borOn()) x.drawImage(bordaTela(), 0, 0); else { const {Y, bh} = faixaDe(); x.save(); cantos(x, Y, bh); x.restore(); } };
 UV.corApp = () => cor; UV.vg = () => VG;
 UV.cantoApp = k => { const P = lugar(est); if (ARTE[est]) return VG.r ? null : UV.poe(k, P.e, P.x, P.y); if (est === 'classica'){ const o = marcaDe(est).it[1]; return {a: o[2], y: o[3], w: o[0].w * o[1], e: P.e}; } return null; };
-const fimV = () => video && isFinite(video.duration) ? Math.min(video.duration, LIMITE) : 0;
+const fimV = () => video && isFinite(video.duration) ? Math.min(video.duration, limV()) : 0;
 // duração de cada uma: nunca mais de um terço do vídeo
 function cenas(){ const fim = fimV(), m = fim * .35; return {fim, e: !can.on && fim && EN !== 'nenhuma' ? Math.min(UV.ENT[EN].s, m) : 0, s: !can.on && fim && SA !== 'nenhuma' ? Math.min(UV.SAI[SA].s, m) : 0}; }
 function cenaDe(s){ if (!video || can.on) return null; const c = cenas(); if (c.e && s < c.e) return {l: 'E', f: UV.ENT[EN], k: s / c.e}; if (c.s && s > c.fim - c.s) return {l: 'S', f: UV.SAI[SA], k: Math.min(1, (s - c.fim + c.s) / Math.max(.1, c.s - .1))}; return null; }
@@ -1473,7 +1474,7 @@ function camFalhou(e){ fechaCam(); aviso(e && e.name === 'NotAllowedError' ? 'A 
 // Dentro do app nativo: abre a câmera dupla do próprio iPhone (frente e trás juntas, foto ou vídeo).
 const nativo = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.micheltv;
 let temUltimo = false;
-const nativoR = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.micheltvr;      // o que responde: prepara o vídeo sem pressa
+const nativoR = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.micheltvr; if (nativo && nativoR && window.MTV_STORY) $('story').hidden = false;   // Story Making: só no app novo      // o que responde: prepara o vídeo sem pressa
 const deB64 = (s, tipo) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], {type: tipo}); };
 if (nativo){
   let partes = [];
@@ -1482,7 +1483,7 @@ if (nativo){
     async fotos(a, b, x, y, w){ const [i, j] = await Promise.all([a, b].map(s => imagem(deB64(s, 'image/jpeg')))); vez++; fechaVideo(); semDupla(); poeDupla(i, j, x, y, w); },
     foto(a){ abre(new File([deB64(a, 'image/jpeg')], 'dupla.jpg', {type: 'image/jpeg'})); },
     parte(s){ partes.push(deB64(s, 'video/mp4')); },
-    video(id){ const f = new File(partes, 'dupla.mp4', {type: 'video/mp4'}); partes = []; if (id) f.noApp = id; abre(f); },
+    video(id, story){ const f = new File(partes, 'dupla.mp4', {type: 'video/mp4'}); partes = []; if (id) f.noApp = id; if (story) f.story = true; abre(f); },
     andamento(p){ if (rec && rec.nativo) rec.mostra(p); },
     ultimo(tem){ temUltimo = !!tem; $('ultimoL').hidden = !tem || !!(foto || video); },
     moldura(k){ if (MOLDURAS[k]) mudaMoldura(k); }, legenda(l){ chegouLegenda(l); }, semLegenda(t){ legFalhou(t); },
@@ -1499,12 +1500,12 @@ async function compartilhaNativo(){
   }
   nativo.postMessage({acao: 'compartilha', nome: arquivo.name});
 }
-async function abreDupla(forma, modo){
+async function abreDupla(forma, modo, story){
   if (rec) return;
   if (nativo){
     aviso(''); if (video) video.pause();
     const m = {acao: 'dupla'}; if (can.on) Object.assign(m, {forma: forma === 'uma' ? 'uma' : 'duas', atual: can.moldura, capas: capasNativas()});
-    if (modo){ m.forma = 'uma'; m.modo = modo; } nativo.postMessage(m); return;
+    if (modo){ m.forma = 'uma'; m.modo = modo; } if (story) m.story = true; nativo.postMessage(m); return;
   }
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ aviso('Este navegador não abre a câmera dupla. Use o Safari do iPhone.'); return; }
   aviso(''); if (video) video.pause();
@@ -1512,7 +1513,7 @@ async function abreDupla(forma, modo){
   try { if (!await ligaCam(lado)) return; $('dTxt').textContent = ''; $('clica').disabled = $('dVira').disabled = false; } catch (e) { camFalhou(e); }
 }
 $('ultimo').onclick = () => { if (nativo) nativo.postMessage({acao: 'ultimo'}); };
-$('duas').onclick = () => abreDupla();
+$('duas').onclick = () => abreDupla(); $('story').onclick = () => abreDupla('uma', 'video', true);
 $('dSai').onclick = () => { fechaCam(); if (video) video.play().catch(() => {}); };
 $('dVira').onclick = () => { lado = lado === 'user' ? 'environment' : 'user'; abreDupla(); };
 $('clica').onclick = async () => {
@@ -1745,7 +1746,7 @@ async function ouveWeb(som, minha){
 let ouvindo = false;
 async function somDe(f){
   const ac = new (window.AudioContext || window.webkitAudioContext)(), a = await ac.decodeAudioData(await f.arrayBuffer()); ac.close();
-  const n = Math.ceil(Math.min(a.duration, LIMITE) * 16000), of = new OfflineAudioContext(1, n, 16000), s = of.createBufferSource(); s.buffer = a; s.connect(of.destination); s.start();
+  const n = Math.ceil(Math.min(a.duration, limV()) * 16000), of = new OfflineAudioContext(1, n, 16000), s = of.createBufferSource(); s.buffer = a; s.connect(of.destination); s.start();
   const d = (await of.startRendering()).getChannelData(0), b = new DataView(new ArrayBuffer(44 + n * 2)), w = (p, t) => { for (let i = 0; i < t.length; i++) b.setUint8(p + i, t.charCodeAt(i)); };
   w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 16000, true); b.setUint32(28, 32000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
   for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); return new Uint8Array(b.buffer);
@@ -1757,7 +1758,7 @@ async function pedeLegenda(){
   if (!video || rec || ouvindo) return;
   if (can.leg.blocos.length){ can.legenda = true; return abreLegenda(); }
   ouvindo = true; botaoLeg('Ouvindo…'); aviso(''); const minha = ouvindo = {};
-  try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; vozes = achaVozes(nome === 'voz.wav' && som, video.duration); if (!nativo) return nome === 'voz.wav' ? ouveWeb(som, minha) : escreveLeg('Não achei som nesse vídeo. Escreva a legenda.'); mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); aviso('Ouvindo a fala do vídeo. Leva uns segundos.'); setTimeout(() => { if (ouvindo === minha) legFalhou('Demorou demais para ouvir. Escreva a legenda.'); }, 120000); }
+  try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; vozes = achaVozes(nome === 'voz.wav' && som, video.duration); if (!nativo) return nome === 'voz.wav' ? ouveWeb(som, minha) : escreveLeg('Não achei som nesse vídeo. Escreva a legenda.'); mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); aviso('Ouvindo a fala do vídeo. Leva uns segundos.'); setTimeout(() => { if (ouvindo === minha) legFalhou('Demorou demais para ouvir. Escreva a legenda.'); }, arqVideo && arqVideo.story ? 300000 : 120000); }
   catch (e) { legFalhou('Não consegui ouvir o som desse vídeo.'); }
 }
 function legFalhou(t){ if (!ouvindo) return; if (video) return escreveLeg(t); ouvindo = false; botaoLeg('Legendar'); aviso(t); }
@@ -1965,6 +1966,7 @@ $('postar').onclick = async () => {
 // ---------------------------------------------------------------- VÍDEO
 // Mesmo tratamento da foto, feito na placa de vídeo do celular, quadro a quadro.
 const LIMITE = 60, ATRASO = .13, g = $('g');
+const limV = () => arqVideo && arqVideo.story ? 180 : LIMITE;   // Story Making: até 3 min (o app parte em pedaços de 60 s ao postar)
 const sob = document.createElement('canvas'); sob.width = W; sob.height = H;       // texto + visor + cantos
 const sx2 = sob.getContext('2d');
 let gl = null, U = {}, sobSuja = true, sobChave = '', pedeCores = false, ac = null;
@@ -2255,8 +2257,8 @@ function abreVideo(f){
     video = v; foto = null; px = py = 0; zoom = 1; horizontal = false; $('cabe').setAttribute('aria-pressed', false); quando = new Date();
     $('hora').value = String(quando.getHours()).padStart(2,'0') + ':' + String(quando.getMinutes()).padStart(2,'0');
     $('vazio').hidden = c.hidden = true; g.hidden = false; linhasUI(true);
-    if (Math.min(v.videoWidth, v.videoHeight) < 1000) aviso(`Esse vídeo chegou em ${Math.min(v.videoWidth, v.videoHeight)}p. Para ficar mais nítido, filme na Câmera do iPhone e escolha em Galeria.`);
-    if (v.duration > LIMITE) aviso('Story aceita até 60 segundos: vou usar só o começo.');
+    if (Math.min(v.videoWidth, v.videoHeight) < 1000 && !f.story) aviso(`Esse vídeo chegou em ${Math.min(v.videoWidth, v.videoHeight)}p. Para ficar mais nítido, filme na Câmera do iPhone e escolha em Galeria.`);
+    if (v.duration > limV()) aviso(f.story ? 'O Story Making vai até 3 minutos: vou usar só o começo.' : 'Story aceita até 60 segundos: vou usar só o começo.');
     laco(v); pronto();
     v.play().catch(() => {});
   };
@@ -2279,7 +2281,7 @@ async function exporta(){
   const eu = rec, fecha = () => { if (rec !== eu) return; rec = null; document.body.classList.remove('gravando'); if (video === v){ v.play().catch(() => {}); $('postar').textContent = feito ? 'Postar no Story' : rotPrep(); } };
   document.body.classList.add('gravando'); mostra(0); aviso(''); v.pause();
   try {
-    const fim = Math.min(isFinite(v.duration) ? v.duration : LIMITE, LIMITE);
+    const fim = Math.min(isFinite(v.duration) ? v.duration : limV(), limV());
     f.noApp = f.noApp || 'g' + Date.now() + Math.random().toString(36).slice(2);
     if (!await pede('comeca', {fonte: f.noApp})){                                   // veio da galeria: entrega o arquivo ao app, um pedaço de cada vez
       for (let i = 0; i < f.size; i += 1572864){ await pede('fonte', {b64: await emB64(f.slice(i, i + 1572864)), fonte: f.noApp, inicio: i === 0, fim: i + 1572864 >= f.size}); mostra(.1 * i / f.size); }
@@ -2300,7 +2302,7 @@ async function exporta(){
     const r = await pede('exporta', {caixa: [x, y, w, h], faixa: [Y, bh], fx: fx === 'grao' ? 0 : fx === 'pb' ? 1 : fx === 'filme' ? 3 : 2, cam: !!cam, fim, ex: exV(), fita: fita && {e: fita.e, y: fita.y, v: fita.v, w: fita.w, cor: corHex(fita.cor)}});
     if (r !== 'ok') throw new Error(r || 'falhou');
     if (video === v && minha === vez){ arquivo = {nativo: true, name: 'michel-tv.mp4'}; feito = true; }
-  } catch (e) { if (!morto){ f.planoB = true; aviso('Esse vídeo não preparou. Toque de novo que eu tento de outro jeito.'); } window.__falha = String(e && e.message || e); }
+  } catch (e) { if (!morto){ if (f.story) aviso('O story não preparou. Toque de novo.'); else { f.planoB = true; aviso('Esse vídeo não preparou. Toque de novo que eu tento de outro jeito.'); } } window.__falha = String(e && e.message || e); }
   finally { fecha(); if (feito && arquivo && arquivo.nativo && video === v && minha === vez) compartilhaNativo(); }
 }
 // ---------------------------------------------------------------- PREPARO NA INTERNET
