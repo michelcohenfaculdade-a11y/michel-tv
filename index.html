@@ -63,7 +63,12 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 #canais canvas{height:auto;max-height:none;aspect-ratio:auto;border-radius:0;background:none;touch-action:auto}
 #irMichel{background:#000}#irMDD{background:#fd4434;align-content:center;gap:18px}#kitDica{font:600 15px/1.3 -apple-system,system-ui,sans-serif;color:#212121;padding:0 24px;text-align:center}
 #cMichel{width:54vw;max-width:300px}#cMDD{width:88vw;max-width:500px}
-#tvTx{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px 16px}#tvTx>.linha{width:100%;max-width:520px;flex-wrap:nowrap}#tvTx>.linha:first-child{justify-content:space-between}#tvTx>.linha:first-child .b{flex:0 0 auto;padding:0 20px}#txF .b{flex:1}#txF #txM{flex:0 0 auto;order:9}#txC{width:auto;flex:none;gap:6px}#txC .cor{flex:0 0 34px;position:relative}#tvTx>.linha .b{padding:0 12px}#txA{width:100%;max-width:520px;min-height:180px;margin-top:8px;border:0;border-radius:14px;padding:14px;resize:none;outline:0;caret-color:#fff}#txA::placeholder{color:inherit;opacity:.45}
+#tvTx{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px 16px}#tvTx>.linha{width:100%;max-width:520px;flex-wrap:nowrap}#tvTx>.linha:first-child{justify-content:space-between}#tvTx>.linha:first-child .b{flex:0 0 auto;padding:0 20px}#txF .b{flex:1}#txF #txM{flex:0 0 auto;order:9}#txC{width:auto;flex:none;gap:6px}#txC .cor{flex:0 0 34px;position:relative}#tvTx>.linha .b{padding:0 12px}#tvTx{overflow-y:auto}#txI{display:flex;align-items:center;gap:6px}#txI>button,#txCorW{flex:none;width:38px;height:38px;border:0;border-radius:19px;padding:0;background:rgba(255,255,255,.14);color:#fff;font:600 16px -apple-system,system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;position:relative}#txCorW{background:none}#txCorW label.cor{flex:none;width:38px;height:38px}#txCorW .cor i{width:24px;height:24px;box-shadow:0 0 0 2px #fff}#txR{position:absolute;top:-7px;right:-9px;width:22px;height:22px;border:0;border-radius:11px;padding:0;background:#fff;color:#111;font:700 13px/22px -apple-system,sans-serif;cursor:pointer}#txEf span{font:900 21px Georgia,serif;line-height:1}#txDq span{font:700 15px -apple-system,system-ui,sans-serif;padding:0 3px;background:linear-gradient(transparent 52%,var(--c,#f7b62b) 52%,var(--c,#f7b62b) 92%,transparent 92%)}#txDq[aria-pressed=true]{background:#fff;color:#111}
+#tvTx.tvtx{background:rgba(0,0,0,.6);-webkit-backdrop-filter:none;backdrop-filter:none;overflow:hidden;gap:0;padding:max(10px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));bottom:auto;height:100%;justify-content:flex-start}#tvTx.tvtx.teclado{padding-bottom:6px}#tvTx.tvtx>#txTop{max-width:none;padding:0 10px;gap:6px;flex:none}#tvTx.tvtx>#txTop>.b{flex:none;min-height:38px;border-radius:19px;padding:0 13px;font-size:15px;background:rgba(255,255,255,.14)}#tvTx.tvtx>#txTop>.post{background:#fff;color:#111}
+#txPal{position:relative;flex:1;min-height:0;width:100%;touch-action:none}#txV{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:block;aspect-ratio:auto;border-radius:0;background:none}#txS{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:44px;height:min(250px,64%);touch-action:none;cursor:ns-resize}#txS b{position:absolute;inset:0 7px;background:rgba(255,255,255,.42);clip-path:polygon(0 0,100% 0,58% 100%,42% 100%);border-radius:4px}#txS i{position:absolute;left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}#txAv{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:6px 12px;border-radius:12px;font:600 13px -apple-system,system-ui,sans-serif;pointer-events:none;white-space:nowrap}
+#tvTx.tvtx>#txF,#tvTx.tvtx>#txD{order:5;width:100%;max-width:none;padding:8px 12px 0;gap:8px;flex:none}#tvTx.tvtx>#txF .b{min-height:38px;border-radius:19px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}#tvTx.tvtx>#txF .b[aria-pressed=true]{background:#fff;color:#111;box-shadow:none}#tvTx.tvtx:not(.dq)>#txD,#tvTx.tvtx.dq>#txF{display:none}#tvTx.tvtx #txD small{color:#ddd;font-size:13px;flex:none}
+body.escreve #abas,body.escreve #painel,body.escreve #barra,body.escreve #captura,body.escreve #sobre,body.escreve #aviso,body.escreve #ultimoL,body.escreve #dica{visibility:hidden}
+#tvTx.tvtx #txA{position:absolute;top:64px;left:50%;width:2px;height:30px;min-height:0;margin:0;padding:0;opacity:0;font-size:16px;color:transparent;caret-color:transparent;pointer-events:none}#tvTx.tvtx .mdso,#tvTx:not(.tvtx) .tvso{display:none}#txF.tvf{overflow-x:auto;justify-content:flex-start;scrollbar-width:none;flex:none}#txF.tvf::-webkit-scrollbar,#txD::-webkit-scrollbar{display:none}#txF.tvf .b{flex:0 0 auto;padding:0 14px}#txF .b span{display:inline-block;pointer-events:none}#tvTx .cor input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}#tvTx label.cor{flex:0 0 40px;height:40px}#txD{overflow-x:auto;justify-content:flex-start;gap:6px;scrollbar-width:none;flex:none;min-height:40px}#txD small{flex:none;color:#bbb;font:600 12px -apple-system,system-ui,sans-serif}#txDw{width:auto;max-width:none;flex:none;gap:6px;justify-content:flex-start}#txD .ch{flex:0 0 auto;border:0;border-radius:999px;min-height:34px;padding:0 12px;background:#2f2e2c;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;cursor:pointer}#txD .ch[aria-pressed=true]{background:var(--c);color:#111}#zona{position:absolute;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(253,68,52,.26);color:#fff;font:600 12px -apple-system,system-ui,sans-serif;text-align:center;padding:0 10px;text-shadow:0 1px 3px rgba(0,0,0,.6);z-index:3}#zona.cima{border-bottom:2px dashed rgba(255,255,255,.8)}#zona.baixo{border-top:2px dashed rgba(255,255,255,.8)}#txA{width:100%;max-width:520px;min-height:180px;margin-top:8px;border:0;border-radius:14px;padding:14px;resize:none;outline:0;caret-color:#fff}#txA::placeholder{color:inherit;opacity:.45}
 #tvTextos{position:fixed;inset:0;z-index:8;background:#000;display:flex;flex-direction:column;gap:14px;padding:max(20px,env(safe-area-inset-top)) 20px 20px}
 #tvTextos label{font-size:14px;color:#c9c9c9;display:flex;flex-direction:column;gap:6px}
 #tvTextos{overflow-y:auto}#tvTextos input,#tvTextos textarea{font:17px/1.4 -apple-system,sans-serif;padding:13px 14px;border-radius:12px;border:0;background:#222;color:#fff;width:100%;resize:none}
@@ -126,6 +131,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   <canvas id="g" width="1080" height="1920" hidden aria-label="Prévia do vídeo"></canvas>
   <div id="sobre" hidden><button id="fecha" aria-label="Fechar e voltar ao começo">✕</button><button id="canal2" hidden>Canal</button></div>
   <div id="dica" role="status" hidden></div>
+  <div id="zona" role="status" hidden></div>
 </div>
 
 <p class="aviso" id="aviso" role="status"></p>
@@ -187,9 +193,11 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   <button id="irMDD" aria-label="Manual de Donos"><canvas id="cMDD"></canvas><span id="kitDica" hidden>Abra pelo link do Manual de Donos</span></button>
 </div>
 <div id="tvTx" role="dialog" aria-label="Texto" hidden>
-  <div class="linha"><button class="b" id="txX">Cancelar</button><button class="b post" id="txP">Pronto</button></div>
+  <div class="linha" id="txTop"><button class="b" id="txX">Cancelar</button><span class="tvso" id="txI"><button id="txK" aria-label="Maiúsculas e minúsculas">Aa</button><button id="txEf" aria-label="Efeito"><span>A</span></button><span id="txCorW"><label class="cor" id="txCorL" aria-label="Cor do texto"><i></i><input type="color" id="txCor" value="#f7b62b"></label><button id="txR" aria-label="Voltar à cor do modelo" hidden>↺</button></span><button id="txDq" aria-label="Destacar palavras" aria-pressed="false"><span>ab</span></button></span><button class="b post" id="txP">Pronto</button></div>
   <div class="linha" id="txF"><button class="b" id="txM">M✱</button></div>
-  <div class="linha"><div class="linha" id="txC"></div><button class="b" id="txB" aria-pressed="false">Fundo</button><button class="b" id="txL" aria-pressed="false">À esquerda</button></div>
+  <div class="linha mdso"><div class="linha" id="txC"></div><button class="b" id="txB" aria-pressed="false">Fundo</button><button class="b" id="txL" aria-pressed="false">À esquerda</button></div>
+  <div class="tvso" id="txPal"><canvas id="txV" width="10" height="10" aria-hidden="true"></canvas><div id="txS" role="slider" aria-label="Tamanho do texto" aria-valuemin="0" aria-valuemax="100"><b></b><i></i></div><div id="txAv" role="status" hidden></div></div>
+  <div class="linha tvso" id="txD"><small id="txDs">Toque nas palavras</small><label class="cor" id="txC3L" aria-label="Cor do destaque"><i></i><input type="color" id="txC3" value="#f7b62b"></label><span id="txDw" class="linha"></span></div>
   <textarea id="txA" rows="4" autocapitalize="sentences" aria-label="Escreva o texto" placeholder="Escreva aqui"></textarea>
 </div>
 <div id="tvTextos" role="dialog" aria-label="Textos" hidden>
@@ -434,6 +442,7 @@ function acertaTx(x, t){
   return m;
 }
 function pintaTx(x, t){
+  if (!can.on) return pintaTxTV(x, t);
   const m = acertaTx(x, t); if (!m.on) return; const e = m.w / m.w0, lh = PXT * TXF[t.f][2], [cor, sobre] = TXC[t.c];
   x.translate(m.x - m.w / 2, m.y - m.h0 * e / 2); x.scale(e, e); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fontKerning = 'normal';
   const cap = x.measureText('H').actualBoundingBoxAscent, a = i => t.al === 'l' ? TXLADO : (m.w0 - t.lw[i]) / 2;
@@ -441,8 +450,98 @@ function pintaTx(x, t){
   else { x.fillStyle = cor; x.shadowColor = t.c === 'bege' ? 'rgba(0,0,0,.5)' : t.c === 'salmao' ? 'rgba(0,0,0,.28)' : 'rgba(255,241,223,.4)'; x.shadowBlur = 26; }
   t.l.forEach((q, i) => { if (q) escr(x, q, a(i), TXALTO + i * lh + (lh + cap) / 2, .046); });
 }
-function pintaLivre(x){ for (const t of TX){ x.save(); pintaTx(x, t); x.restore(); } }
+function pintaLivre(x){ for (const t of TX){ if (txE && txE.k === t.k && !can.on) continue; x.save(); pintaTx(x, t); x.restore(); } }
 function zeraTx(){ for (const t of TX) delete marcas[t.k]; TX.length = 0; if (ehTx(alvo)) alvo = null; }
+// Michel TV (04/12): o texto com a cara do canal. 5 modelos escolhidos pelo Michel, sem ✱ e sem itálico.
+// Cada modelo tem letra, caixa, cor, efeito e medidas próprios; caixa, efeito, cor e destaque mudam por cima.
+const TVL = {
+  grossa: px => `900 ${px}px system-ui, -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif`,
+  esticada: px => `800 ${px}px "Avenir Next Condensed", "Avenir Next", "Arial Narrow", sans-serif`,
+  cinema: px => `900 ${px}px "Iowan Old Style", Charter, Georgia, serif`,
+  fina: px => `400 ${px}px "Instrument Serif", Charter, Georgia, serif`,
+};
+const TVM = {
+  grossa:   {n: 'Grossa',   f: 'grossa',   caixa: 'min',  cor: '#e63a2a', ef: 'nada',   cor2: '#5c1209', px: 118, sp: -.05, sy: 1,   lh: .92,  prof: 10},
+  esticada: {n: 'Esticada', f: 'esticada', caixa: 'mai',  cor: '#fbfaf7', ef: 'suave',  cor2: '#111110', px: 96,  sp: -.01, sy: 2.1, lh: .82,  prof: 12},
+  fina:     {n: 'Serifada', f: 'fina',     caixa: 'como', cor: '#ece6da', ef: 'suave',  cor2: '#111110', px: 104, sp: -.01, sy: 1,   lh: 1,    prof: 10},
+  espacada: {n: 'Espaçada', f: 'fina',     caixa: 'mai',  cor: '#ece6da', ef: 'suave',  cor2: '#111110', px: 58,  sp: .16,  sy: 1,   lh: 1.3,  prof: 8},
+  cinema:   {n: 'Cinema',   f: 'cinema',   caixa: 'vers', cor: '#f7b62b', ef: 'volume', cor2: '#d2561a', px: 104, sp: .01,  sy: 1,   lh: 1.08, prof: 16},
+};
+const TVK = [['como', 'Aa', 'Como escrevi'], ['mai', 'AA', 'Tudo maiúsculo'], ['min', 'aa', 'Tudo minúsculo'], ['vers', 'Aᴀ', 'Versalete']];
+const TVVK = .66, TVLARG = 930, TVAMA = '#f7b62b', TXEMIN = .35, TXEMAX = 2.2;   // TXE: a régua de tamanho
+const tvNovo = (m = 'cinema') =>   // ef 0 = o efeito do próprio modelo; cor '' = a cor do modelo
+   ({m, caixa: TVM[m].caixa, ef: 0, cor: '', dq: [], c3: ''});
+let txT = tvNovo();
+try {   // lembra o último estilo: o próximo texto já sai igual
+  const g = JSON.parse(localStorage.getItem('tvTxTV2')) || {}, ok = h => /^#[0-9a-f]{6}$/i.test(h || '');
+  if (TVM[g.m]){ txT = tvNovo(g.m); if (TVK.some(k => k[0] === g.caixa)) txT.caixa = g.caixa; if (['nada', 'suave', 'volume', 'contorno'].includes(g.ef)) txT.ef = g.ef; if (ok(g.cor)) txT.cor = g.cor; if (ok(g.c3)) txT.c3 = g.c3; if (g.e >= .3 && g.e <= 2.5) txT.e = g.e; }
+} catch (e) {}
+const tvLS = typeof CanvasRenderingContext2D !== 'undefined' && 'letterSpacing' in CanvasRenderingContext2D.prototype;
+const tvCx = (s, c) => c === 'mai' || c === 'vers' ? s.toLocaleUpperCase('pt-BR') : c === 'min' ? s.toLocaleLowerCase('pt-BR') : s;
+const txChave = w => w.toLocaleLowerCase('pt-BR').replace(/[^\p{L}\p{N}]/gu, '');
+const tvRGB = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const tvHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+const tvMis = (a, b, k) => { const p = tvRGB(a), q = tvRGB(b); return tvHex(p.map((v, i) => v + (q[i] - v) * k)); };
+const tvLum = h => { const [r, g, b] = tvRGB(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const tvDist = (a, b) => { const p = tvRGB(a), q = tvRGB(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+const tvRGBA = (h, a) => `rgba(${tvRGB(h).join(',')},${a})`;
+// o estilo pronto de um texto: o modelo com o que a pessoa mudou por cima
+function tvEst(t){
+  const M = TVM[t.m] || TVM.cinema, cor = t.cor || M.cor, ef = t.ef || M.ef, claro = tvLum(cor) > .3;
+  let cor2 = M.cor2;
+  if (ef !== M.ef || cor !== M.cor) cor2 = ef === 'volume' ? (tvLum(cor) > .06 ? tvMis(cor, '#000000', .5) : tvMis(cor, '#ffffff', .45)) : ef === 'contorno' ? (claro ? '#111110' : '#fbfaf7') : claro ? '#111110' : '#fbfaf7';
+  const c3 = t.c3 || (tvDist(cor, TVAMA) < 110 ? '#fbfaf7' : TVAMA);   // destaque: amarelo; se o texto já é amarelo, branco
+  return {...M, caixa: t.caixa || M.caixa, cor, ef, cor2, c3, dq: new Set(t.dq || [])};
+}
+// pedaços de uma linha: [texto, escala, destacado]. No versalete a primeira letra de cada palavra é grande e o resto, pequeno.
+function tvPartes(s, o){
+  const r = []; for (const w of s.split(/(\s+)/)){
+    if (!w) continue; if (/^\s+$/.test(w)){ r.push([w, o.caixa === 'vers' ? TVVK : 1, false]); continue; }
+    const d = o.dq.has(txChave(w)), c = [...tvCx(w, o.caixa)];
+    if (o.caixa !== 'vers' || c.length < 2) r.push([c.join(''), 1, d]); else { r.push([c[0], 1, d]); r.push([c.slice(1).join(''), TVVK, d]); }
+  }
+  return r;
+}
+// desenha (modo 'f' ou 's') ou mede (modo null) um pedaço, com o espaço entre letras do modelo
+function tvCorre(x, s, sp, modo, a, y){
+  if (tvLS || !sp){ if (tvLS) x.letterSpacing = sp + 'px'; const w = x.measureText(s).width; if (modo === 'f') x.fillText(s, a, y); else if (modo === 's') x.strokeText(s, a, y); return w; }
+  let p = 0; for (const ch of s){ if (modo === 'f') x.fillText(ch, a + p, y); else if (modo === 's') x.strokeText(ch, a + p, y); p += x.measureText(ch).width + sp; } return p;
+}
+function tvLarg(x, o, s){ let t = 0; for (const [p, k] of tvPartes(s, o)){ x.font = TVL[o.f](o.px * k); t += tvCorre(x, p, o.sp * o.px * k, null); } if (tvLS) x.letterSpacing = '0px'; return t; }
+// uma linha com a esquerda em a e a base em y. cor: uma cor só (efeitos) ou null (texto, com o destaque)
+function tvLinha(x, o, s, a, y, modo, cor){
+  x.save(); x.translate(a, y); x.scale(1, o.sy); let p = 0;
+  for (const [q, k, d] of tvPartes(s, o)){ x.font = TVL[o.f](o.px * k); if (modo === 'f') x.fillStyle = cor || (d ? o.c3 : o.cor); p += tvCorre(x, q, o.sp * o.px * k, modo, p, 0); }
+  x.restore(); if (tvLS) x.letterSpacing = '0px';
+}
+function tvQuebra(x, o, s, lg = TVLARG){
+  const r = []; for (const p of s.split('\n')){ let l = ''; for (const w of p.trim().split(/\s+/)){ const n = l ? l + ' ' + w : w; if (l && tvLarg(x, o, n) > lg){ r.push(l); l = w; } else l = n; } r.push(l); }
+  return r;
+}
+function acertaTxTV(x, t){
+  const m = marcas[t.k], o = tvEst(t), lg = Math.round(TVLARG / Math.max(TXEMIN, t.e || 1)), id = 'tv' + JSON.stringify([t.s, t.m, o.caixa, [...o.dq], lg]); m.on = true; t.lg = lg;   // texto maior quebra em mais linhas, como no Instagram
+  if (m.id !== id){
+    const e = m.id ? m.w / m.w0 : 1; t.l = tvQuebra(x, o, t.s, lg);
+    x.font = TVL[o.f](o.px); t.cap = x.measureText('H').actualBoundingBoxAscent * o.sy; t.passo = o.px * o.lh * o.sy;
+    t.lw = t.l.map(q => tvLarg(x, o, q)); t.alto = (t.l.length - 1) * t.passo + t.cap; t.pad = Math.max(TXALTO, o.px * o.sy * .28);
+    m.w0 = Math.max(60, ...t.lw) + TXLADO * 2; m.h0 = t.alto + t.pad * 2; m.w = Math.min(W * 1.4, m.w0 * e); m.id = id;
+  }
+  return m;
+}
+// o bloco fica centrado no lugar do texto, girado e no tamanho dos dois dedos
+function pintaTxTV(x, t){
+  const m = acertaTxTV(x, t), o = tvEst(t), e = m.w / m.w0, mx = Math.max(...t.lw);
+  x.translate(m.x, m.y); if (m.rot) x.rotate(m.rot); x.scale(e, e);
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fontKerning = 'normal'; x.lineJoin = 'round';
+  t.l.forEach((s, i) => {
+    if (!s) return; const a = -t.lw[i] / 2, y = -t.alto / 2 + t.cap + i * t.passo;
+    if (o.ef === 'volume') for (let j = Math.round(o.prof); j >= 1; j--) tvLinha(x, o, s, a + j * .7, y + j * .7, 'f', o.cor2);
+    if (o.ef === 'contorno'){ x.strokeStyle = o.cor2; x.lineWidth = o.prof * .9; tvLinha(x, o, s, a, y, 's'); }
+    x.save(); if (o.ef === 'suave'){ x.shadowColor = tvRGBA(o.cor2, tvLum(o.cor2) > .5 ? .4 : .55); x.shadowBlur = o.prof * 2.2 * e; x.shadowOffsetY = o.prof * .25 * e; }
+    tvLinha(x, o, s, a, y, 'f'); x.restore();
+  });
+  return mx;
+}
 
 // Pinta tudo que vai por cima da imagem. t = segundos do vídeo (null = foto, tudo parado no lugar).
 function pintaTV(x, t){
@@ -756,7 +855,7 @@ function texto(ctx){
   for (const k in marcas) if (marcas[k].on && k !== 'dupla' && !ehTx(k)) logo(ctx, marcas[k]);
   pintaMarca(ctx, est);
   if (can.legenda) legendaM(ctx);
-  if (!KIT) pintaLivre(ctx);
+  pintaLivre(ctx);
   if (faixaWeb()) tarjaBlack(ctx, tempoV(), 0, (cam && !horizontal ? 1440 : 1600) - FX);
 }
 function logo(ctx, m){
@@ -1364,7 +1463,7 @@ const TCE = {x: null};
 function cenaSob(x, s){
   const c = cenaDe(s); if (!c) return false; TCE.x = TCE.x || novaTela(); const z = TCE.x; z.setTransform(1, 0, 0, 1, 0, 0); z.globalAlpha = 1; z.clearRect(0, 0, W, H);
   z.save(); try { c.f.f(z, {nome: nomeUV(), ast: AE, hora: horaTxt(quando || new Date()), lado: c.l}, c.k); } finally { z.restore(); } x.drawImage(z.canvas, 0, 0);
-  if (can.legenda && Math.abs(legY() - 960) > 260) legendaM(x); if (!KIT) pintaLivre(x); return true;
+  if (can.legenda && Math.abs(legY() - 960) > 260) legendaM(x); pintaLivre(x); return true;
 }
 // a luz da foto para a retícula: um quadro pequeno do próprio vídeo
 const LU = {}; let luN = 0; UV.luzApp = l => LU[l];
@@ -1542,7 +1641,7 @@ function zera(){
   document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fx === fx));
   $('cabe').setAttribute('aria-pressed', false); $('daFoto').replaceChildren(); marca(); dica(); aviso('');
   $('postar').disabled = true; $('vazio').hidden = false;
-  c.hidden = $('g').hidden = true; linhasUI(false); (can.on ? ensaio : ensaioTV)(); $('tvTextos').hidden = $('tvLeg').hidden = $('tvTx').hidden = true; txE = null; ouvindo = false;
+  c.hidden = $('g').hidden = true; linhasUI(false); (can.on ? ensaio : ensaioTV)(); $('tvTextos').hidden = $('tvLeg').hidden = $('tvTx').hidden = true; txE = null; document.body.classList.remove('escreve'); ouvindo = false;
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){ saiu = !escolhendo && !(rec && rec.nativo); return; }     // preparando o vídeo: continua quando voltar
@@ -1689,7 +1788,7 @@ function capasNativas(){
 }
 function setCanal(mdd){
   if (rec) return;
-  can.on = !!mdd && can.pronto; document.body.classList.toggle('mdd', can.on); $('canais').hidden = true;
+  can.on = !!mdd && can.pronto; document.body.classList.toggle('mdd', can.on); $('canais').hidden = true; zeraTx();
   alvo = null; for (const k in marcas) if (k !== 'dupla') marcas[k].on = false; selo();
   if (can.on){ cam = false; if (fx === 'pb' || fx === 'filme') fx = 'grao'; if (horizontal){ horizontal = false; } }
   px = py = 0; zoom = 1; $('rec').setAttribute('aria-pressed', cam); $('cabe').setAttribute('aria-pressed', horizontal);
@@ -1777,7 +1876,7 @@ function fechaLeg(){ if (document.activeElement) document.activeElement.blur(); 
 let campo = null;
 document.addEventListener('focusin', e => { if (e.target.matches('#tvTextos input,#tvTextos textarea,#legTxt')) campo = e.target; });
 document.querySelectorAll('.poeM').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { const f = b.closest('#tvLeg') ? $('legTxt') : campo && campo.id !== 'legTxt' ? campo : $('tx-nome'); f.focus(); f.setRangeText('M✱', f.selectionStart, f.selectionEnd, 'end'); }; });
-$('textoWeb').hidden = !!KIT; $('textoWeb').onclick = () => { if (!rec) abreTx(); };
+$('textoWeb').hidden = false; $('textoWeb').onclick = () => { if (!rec) abreTx(); };
 document.querySelectorAll('.soApp').forEach(b => b.hidden = !KIT);
 function abreTextos(foco){ campo = null; for (const k in can.txt) $('tx-' + k).value = can.txt[k]; $('tvTextos').hidden = false; if (foco) $('tx-' + foco).focus(); }
 $('txOk').onclick = () => {
@@ -1816,32 +1915,143 @@ if (KIT){
   if (!KIT) addEventListener('hashchange', abreLink);
 }
 
-// O editor do texto: a letra já aparece na fonte e na cor certas.
+// O editor do texto. No Manual de Donos a letra já aparece no campo; no Michel TV, numa prévia em cima dele.
 let txE = null;
+const TVEN = {nada: 'Sem efeito', suave: 'Sombra', volume: 'Volume', contorno: 'Contorno'};
 const txVale = () => {
-  const t = txE, [cor, sobre] = TXC[t.c], a = $('txA');
+  const t = txE, a = $('txA'), tv = !can.on; $('tvTx').classList.toggle('tvtx', tv); $('txV').hidden = !tv;
+  document.querySelectorAll('[data-txf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.txf === (tv ? t.m : t.f)));
+  if (tv){
+    const o = tvEst(t), k = TVK.find(q => q[0] === o.caixa), f = $('txEf').firstChild.style;
+    $('txK').textContent = k[1]; $('txK').setAttribute('aria-label', 'Maiúsculas e minúsculas: ' + k[2]);
+    $('txEf').setAttribute('aria-label', 'Efeito: ' + TVEN[o.ef]);   // o "A" do botão mostra o efeito
+    f.color = '#fff'; f.textShadow = o.ef === 'suave' ? '0 2px 5px rgba(0,0,0,.95)' : o.ef === 'volume' ? '1px 1px 0 #9a9a9a,2px 2px 0 #7a7a7a,3px 3px 0 #5a5a5a' : 'none'; f.webkitTextStroke = o.ef === 'contorno' ? '1.4px #fff' : '0'; if (o.ef === 'contorno') f.color = 'transparent';
+    $('txCorL').style.setProperty('--c', o.cor); $('txCor').value = o.cor; $('txR').hidden = !t.cor;
+    $('txC3L').style.setProperty('--c', o.c3); $('txC3').value = o.c3; $('txDq').style.setProperty('--c', o.c3);
+    $('txDq').setAttribute('aria-pressed', $('tvTx').classList.contains('dq'));
+    txSUI(); chipsTx(); return previaTx();
+  }
+  document.querySelectorAll('[data-txc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.txc === t.c));
+  $('txB').setAttribute('aria-pressed', !!t.b); $('txL').setAttribute('aria-pressed', t.al === 'l'); $('txB').textContent = 'Fundo';
+  const [cor, sobre] = TXC[t.c];
   a.style.font = TXF[t.f][1](44).replace('44px', '44px/' + (t.f === 'serif' ? 1.05 : 1.12)); a.style.color = t.b ? sobre : cor; a.style.background = t.b ? cor : 'none'; a.style.textAlign = t.al === 'l' ? 'left' : 'center'; a.style.webkitTextStroke = t.f === 'serif' ? '.046em currentColor' : '0';
-  document.querySelectorAll('[data-txf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.txf === t.f)); document.querySelectorAll('[data-txc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.txc === t.c));
-  $('txB').setAttribute('aria-pressed', !!t.b); $('txL').setAttribute('aria-pressed', t.al === 'l');
 };
-function abreTx(k){
-  const v = TX.find(t => t.k === k); txE = v ? {...v} : {...txU, k: null, s: ''}; $('txA').value = txE.s; $('txX').textContent = v ? 'Apagar' : 'Cancelar'; $('tvTx').hidden = false; dica(); txVale(); $('txA').focus();
+// Michel TV: como no Instagram, o texto aparece grande no meio da tela, já com a letra, a cor e o efeito,
+// no tamanho em que vai sair na foto. O campo de escrever fica escondido; o cursor é desenhado no texto.
+const txEv = e => Math.max(0, Math.min(1, Math.log(e / TXEMIN) / Math.log(TXEMAX / TXEMIN))), txVe = v => TXEMIN * (TXEMAX / TXEMIN) ** v;
+const txSUI = () => { const v = txEv(txE.e || 1); $('txS').lastChild.style.top = (1 - v) * 100 + '%'; $('txS').setAttribute('aria-valuenow', Math.round(v * 100)); };
+let txPisca = true;
+function previaTx(){
+  if (!txE || can.on || $('tvTx').hidden) return;
+  const c = $('txV'), r = c.getBoundingClientRect(), dp = devicePixelRatio || 1, cw = Math.round(r.width * dp), ch = Math.round(r.height * dp); if (!cw || !ch) return;
+  if (c.width !== cw || c.height !== ch){ c.width = cw; c.height = ch; }
+  const x = c.getContext('2d'), a = $('txA'), s = a.value, vazio = !s.trim(), t = {...txE, s: vazio ? 'Escreva aqui' : s, k: '_previa'};
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch);
+  const vis = $('g').hidden ? $('c') : $('g'), R = vis.getBoundingClientRect(), k = R.width ? Math.min(R.width / W, R.height / H) : r.width / W;   // px da tela por px do Story
+  marcas._previa = {w0: 1, h0: 1, on: true, x: cw / 2, y: ch * .46, w: 0, rot: 0, id: ''}; x.save();
+  const m = acertaTxTV(x, t), e = Math.min(txE.e || 1, W * 1.5 / m.w0), lado = 58 * dp;
+  let z = k * dp * e; z = Math.min(z, (cw - lado * 2) / m.w0, (ch - 24 * dp) / m.h0);      // não cabe: encolhe só na prévia
+  const meio = R.height ? (R.top + R.height / 2 - r.top) * dp : ch * .46, mh = m.h0 * z / 2 + 12 * dp; m.y = Math.max(mh, Math.min(ch - mh, meio)); if (R.width) m.x = (R.left + R.width / 2 - r.left) * dp;   // no meio da foto
+  m.w = m.w0 * z; if (vazio) x.globalAlpha = .45; pintaTxTV(x, t); x.restore();
+  previaTx.caixa = {x0: (m.x - m.w / 2) / dp - 24, x1: (m.x + m.w / 2) / dp + 24, y0: (m.y - m.h0 * z / 2) / dp - 24, y1: (m.y + m.h0 * z / 2) / dp + 24};
+  if (document.activeElement === a && txPisca){   // o cursor: onde ele está no texto
+    const o = tvEst(t), pre = vazio ? '' : s.slice(0, a.selectionStart), L = tvQuebra(x, o, pre, t.lg), i = Math.min(L.length - 1, t.l.length - 1);
+    let p = vazio ? 0 : tvLarg(x, o, L[L.length - 1]); if (/[^\S\n]$/.test(pre) && L[L.length - 1]) p += tvLarg(x, o, ' ');
+    x.save(); x.translate(m.x, m.y); x.scale(z, z); x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 4;
+    const cx = -t.lw[i] / 2 + p, cy = -t.alto / 2 + t.cap + i * t.passo; x.fillRect(cx + 4 / z, cy - t.cap * 1.08, 2.6 * dp / z, t.cap * 1.28); x.restore();
+  }
+  delete marcas._previa;
 }
-const fechaTx = () => { if (document.activeElement) document.activeElement.blur(); $('tvTx').hidden = true; txE = null; pecaMuda(); };
-for (const k in TXF){ const b = document.createElement('button'); b.className = 'b'; b.dataset.txf = k; b.textContent = TXF[k][0]; b.style.font = TXF[k][1](20); $('txF').append(b); }
-for (const k in TXC){ const b = document.createElement('button'); b.className = 'cor'; b.dataset.txc = k; b.setAttribute('aria-label', TXC[k][2]); b.style.setProperty('--c', TXC[k][0]); b.append(document.createElement('i')); $('txC').append(b); }
+setInterval(() => { if (txE && !can.on && !$('tvTx').hidden){ txPisca = !txPisca; previaTx(); } }, 530);
+const txMexeu = () => { txPisca = true; previaTx(); };
+// as palavras do texto viram botões: tocou, a palavra sai na cor do destaque
+function chipsTx(){
+  const d = $('txDw'), o = tvEst(txE), ws = new Map(); for (const w of $('txA').value.match(/\S+/g) || []){ const k = txChave(w); if (k && !ws.has(k)) ws.set(k, w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')); }
+  $('txDs').textContent = ws.size ? 'Toque nas palavras' : 'Escreva o texto primeiro'; d.textContent = '';
+  for (const [k, w] of ws){ const b = document.createElement('button'); b.className = 'ch'; b.dataset.dq = k; b.textContent = w; b.style.setProperty('--c', o.c3); b.setAttribute('aria-pressed', o.dq.has(k)); b.onpointerdown = e => e.preventDefault(); d.append(b); }
+}
+$('txA').addEventListener('input', () => { if (txE && !can.on){ chipsTx(); txMexeu(); } });
+$('txA').addEventListener('keyup', () => { if (txE && !can.on) txMexeu(); });
+document.addEventListener('selectionchange', () => { if (txE && !can.on && document.activeElement === $('txA')) txMexeu(); });
+const txAviso = s => { const v = $('txAv'); v.textContent = s; v.hidden = false; clearTimeout(txAviso.t); txAviso.t = setTimeout(() => { v.hidden = true; }, 1300); };
+const txFoco = () => { const a = $('txA'); a.focus(); const n = a.value.length; try { a.setSelectionRange(n, n); } catch (e) {} txMexeu(); };
+// a régua de tamanho, na esquerda, como no Instagram: para cima cresce, para baixo diminui
+$('txS').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); try { $('txS').setPointerCapture(e.pointerId); } catch (x) {} $('txS').arr = true; txRegua(e); };
+$('txS').onpointermove = e => { if ($('txS').arr) txRegua(e); };
+$('txS').onpointerup = $('txS').onpointercancel = () => { $('txS').arr = false; };
+function txRegua(e){ const r = $('txS').getBoundingClientRect(); txE.e = txVe(Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height))); txSUI(); txMexeu(); }
+// tocar no texto volta a escrever; tocar fora dele termina (como no Instagram)
+$('txPal').onpointerdown = e => { if (!e.target.closest('#txS')) e.preventDefault(); };
+$('txPal').onclick = e => {
+  if (e.target.closest('#txS') || !txE) return; const b = previaTx.caixa, q = $('txPal').getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top;
+  if (!$('txA').value.trim() || (b && x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1)) txFoco(); else $('txP').click();
+};
+// o teclado do iPhone cobre a parte de baixo: o editor acompanha a área visível
+const txVV = () => {
+  const d = $('tvTx'), v = window.visualViewport; if (d.hidden || can.on || !v){ d.style.top = d.style.height = ''; d.classList.remove('teclado'); return; }
+  d.style.top = v.offsetTop + 'px'; d.style.height = v.height + 'px'; d.classList.toggle('teclado', v.height < innerHeight - 80); previaTx();
+};
+if (window.visualViewport){ visualViewport.addEventListener('resize', txVV); visualViewport.addEventListener('scroll', txVV); }
+addEventListener('resize', () => previaTx());
+function botoesTx(){
+  const tv = !can.on; $('txF').querySelectorAll('[data-txf]').forEach(b => b.remove()); $('txC').textContent = ''; $('txF').classList.toggle('tvf', tv); $('txM').hidden = tv;
+  if (tv) for (const k in TVM){
+    const M = TVM[k], b = document.createElement('button'), n = document.createElement('span'); b.className = 'b'; b.dataset.txf = k; b.setAttribute('aria-label', M.n);
+    n.textContent = tvCx(M.n, M.caixa === 'vers' ? 'como' : M.caixa); n.style.font = TVL[M.f](M.sp > .1 ? 14 : 19); n.style.letterSpacing = M.sp + 'em';
+    if (M.caixa === 'vers') n.style.fontVariantCaps = 'small-caps'; if (M.sy > 1) n.style.transform = 'scaleY(1.45)';
+    b.append(n); b.onpointerdown = e => e.preventDefault(); $('txF').append(b);
+  }
+  else {
+    for (const k in TXF){ const b = document.createElement('button'); b.className = 'b'; b.dataset.txf = k; b.textContent = TXF[k][0]; b.style.font = TXF[k][1](20); b.onpointerdown = e => e.preventDefault(); $('txF').append(b); }
+    for (const k in TXC){ const b = document.createElement('button'); b.className = 'cor'; b.dataset.txc = k; b.setAttribute('aria-label', TXC[k][2]); b.style.setProperty('--c', TXC[k][0]); b.append(document.createElement('i')); b.onpointerdown = e => e.preventDefault(); $('txC').append(b); }
+  }
+}
+function abreTx(k){
+  botoesTx(); const v = TX.find(t => t.k === k);
+  txE = v ? {...v, dq: [...(v.dq || [])]} : can.on ? {...txU, k: null, s: ''} : {...txT, dq: [], k: null, s: ''};
+  if (v && !can.on){ const m = marcas[k]; txE.e = m && m.w0 > 1 ? m.w / m.w0 : v.e || 1; }      // o tamanho que está na tela (os dedos também mudam)
+  $('tvTx').classList.remove('dq');
+  $('txA').value = txE.s; $('txX').textContent = v ? 'Apagar' : 'Cancelar'; $('tvTx').hidden = false; dica(); txVale(); $('txA').focus();
+  if (!can.on){ document.body.classList.add('escreve'); txVV(); pecaMuda(); try { $('txA').setSelectionRange(txE.s.length, txE.s.length); } catch (e) {} requestAnimationFrame(previaTx); }   // o texto sai da foto e aparece grande no editor
+  const b = $('txF').querySelector('[aria-pressed=true]'); if (b) b.scrollIntoView({inline: 'center', block: 'nearest'});
+}
+const fechaTx = () => { if (document.activeElement) document.activeElement.blur(); $('tvTx').hidden = true; document.body.classList.remove('escreve'); txE = null; txVV(); pecaMuda(); };
 $('tvTx').querySelectorAll('button').forEach(b => { b.onpointerdown = e => e.preventDefault(); });      // não deixa o teclado fechar
-$('txF').onclick = e => { const b = e.target.closest('[data-txf]'); if (b){ txE.f = b.dataset.txf; txVale(); } };
+$('txF').onclick = e => {
+  const b = e.target.closest('[data-txf]'); if (!b) return;
+  if (can.on) txE.f = b.dataset.txf; else { Object.assign(txE, tvNovo(b.dataset.txf), {dq: txE.dq, c3: txE.c3, e: txE.e}); b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); }   // modelo novo: a caixa, a cor e o efeito dele
+  txVale();
+};
 $('txC').onclick = e => { const b = e.target.closest('[data-txc]'); if (b){ txE.c = b.dataset.txc; txVale(); } };
 $('txB').onclick = () => { txE.b = txE.b ? 0 : 1; txVale(); }; $('txL').onclick = () => { txE.al = txE.al === 'l' ? 'c' : 'l'; txVale(); };
 $('txM').onclick = () => { $('txA').focus(); $('txA').setRangeText('M✱', $('txA').selectionStart, $('txA').selectionEnd, 'end'); };
+$('txK').onclick = () => { const i = TVK.findIndex(q => q[0] === tvEst(txE).caixa), q = TVK[(i + 1) % TVK.length]; txE.caixa = q[0]; txVale(); txAviso(q[2]); };
+$('txEf').onclick = () => { const M = TVM[txE.m], l = [...new Set([M.ef, 'volume', 'contorno'])], n = l[(l.indexOf(txE.ef || M.ef) + 1) % l.length]; txE.ef = n === M.ef ? 0 : n; txVale(); txAviso(TVEN[n]); };
+$('txDq').onclick = () => { const d = $('tvTx'), on = !d.classList.contains('dq'); d.classList.toggle('dq', on); txVale(); txAviso(on ? 'Toque nas palavras para destacar' : 'Destaque pronto'); };
+$('txCor').addEventListener('change', () => { if (txE && !can.on) txFoco(); });     // depois de escolher a cor, volta a escrever
+$('txCor').oninput = e => { const v = e.target.value.toLowerCase(); txE.cor = v === TVM[txE.m].cor ? '' : v; txVale(); };
+$('txR').onclick = () => { txE.cor = ''; txVale(); };
+$('txC3').oninput = e => { txE.c3 = e.target.value.toLowerCase(); txVale(); };
+$('txDw').onclick = e => { const b = e.target.closest('[data-dq]'); if (!b) return; const k = b.dataset.dq, i = txE.dq.indexOf(k); if (i < 0) txE.dq.push(k); else txE.dq.splice(i, 1); txVale(); };
 const tiraTx = k => { const i = TX.findIndex(t => t.k === k); if (i >= 0) TX.splice(i, 1); delete marcas[k]; if (alvo === k) alvo = null; };
 $('txX').onclick = () => { if (txE.k) tiraTx(txE.k); fechaTx(); };
 $('txP').onclick = () => {
-  const s = $('txA').value.trim(), t = txE; txU = {f: t.f, c: t.c, b: t.b, al: t.al}; try { localStorage.setItem('tvTx', JSON.stringify(txU)); } catch (e) {}
+  const s = $('txA').value.trim(), t = txE; let pr;
+  if (can.on){ pr = {f: t.f, c: t.c, b: t.b, al: t.al}; txU = pr; try { localStorage.setItem('tvTx', JSON.stringify(pr)); } catch (e) {} }
+  else {
+    const ks = new Set((s.match(/\S+/g) || []).map(txChave)); pr = {m: t.m, caixa: t.caixa, ef: t.ef, cor: t.cor, c3: t.c3, dq: t.dq.filter(k => ks.has(k)), e: +(t.e || 1).toFixed(3)};
+    txT = {...pr, dq: []}; try { localStorage.setItem('tvTxTV2', JSON.stringify(txT)); } catch (e) {}      // o próximo texto já sai igual
+  }
   if (!s){ if (t.k) tiraTx(t.k); return fechaTx(); }
-  const v = TX.find(q => q.k === t.k);
-  if (v) Object.assign(v, txU, {s}); else { const k = 'livre' + ++txN, n = TX.length; marcas[k] = {w0: 1, h0: 1, on: false, x: W / 2, y: 1000 + (n % 4) * 150 - (n > 3 ? 600 : 0), w: 0, id: ''}; TX.push({...txU, k, s}); dica('Arraste. Dois dedos mudam o tamanho. Toque para editar.'); setTimeout(() => { if (!ini) dica(); }, 2400); }
+  const v = TX.find(q => q.k === t.k), tam = q => { const x = c.getContext('2d'); x.save(); const m = acertaTxTV(x, q); x.restore(); m.w = Math.max(90, Math.min(W * 1.5, m.w0 * (q.e || 1))); return m; };   // o tamanho da régua
+  if (v){ Object.assign(v, pr, {s}); if (!can.on) tam(v); } else {
+    const k = 'livre' + ++txN, n = TX.length, q = {...pr, k, s}; marcas[k] = {w0: 1, h0: 1, on: false, x: W / 2, y: 1000 + (n % 4) * 150 - (n > 3 ? 600 : 0), w: 0, rot: 0, id: ''};
+    if (!can.on){   // o texto novo procura um lugar livre, do meio para fora, longe do nome e da barra do Instagram
+      const m = tam(q), h = m.h0 * m.w / m.w0, ocupa = TX.map(t => marcas[t.k]).filter(o => o && o.w0 > 1).map(o => [o.y - o.h0 * o.w / o.w0 / 2, o.y + o.h0 * o.w / o.w0 / 2]);
+      for (let d = 0; d < 700; d += 20){ const y = [960 + d, 960 - d].find(y => y - h / 2 > ZCIMA + 10 && y + h / 2 < ZBAIXO - 10 && ocupa.every(([a, b]) => y + h / 2 + 12 < a || y - h / 2 - 12 > b)); if (y){ m.y = y; break; } }
+    }
+    TX.push(q); let viu = false; try { viu = !can.on && !!localStorage.getItem('tvTxDica'); localStorage.setItem('tvTxDica', '1'); } catch (e) {}   // no Michel TV, a dica aparece só da primeira vez
+    if (!viu){ dica(can.on ? 'Arraste. Dois dedos mudam o tamanho. Toque para editar.' : 'Arraste. Dois dedos mudam o tamanho e giram. Toque para editar.'); setTimeout(() => { if (!ini) dica(); }, 2400); } }
   fechaTx();
 };
 
@@ -1883,16 +2093,25 @@ const dica = t => { $('dica').textContent = t || ''; $('dica').hidden = !t; };
 // Dois dedos: tamanho do logo marcado; sem logo marcado, zoom da foto ou do vídeo.
 const dedos = new Map();
 const abre2 = () => { const [p, q] = [...dedos.values()]; return Math.hypot(p.x - q.x, p.y - q.y); };
+const gira2 = () => { const [p, q] = [...dedos.values()]; return Math.atan2(q.y - p.y, q.x - p.x); };
+// área segura do Story: a faixa vermelha aparece quando o texto entra onde o Instagram põe o nome (em cima) ou a resposta (embaixo)
+const ZCIMA = 250, ZBAIXO = 1580;
+function zona(tela, q){
+  const z = $('zona'); z.hidden = !q; if (!q) return;
+  const r = tela.getBoundingClientRect(), P = tela.parentElement.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), l = r.left - P.left + (r.width - W * k) / 2, t = r.top - P.top + (r.height - H * k) / 2;
+  z.className = q; z.textContent = q === 'cima' ? 'Aqui o nome do Instagram cobre o texto' : 'Aqui a barra de resposta cobre o texto';
+  Object.assign(z.style, {left: l + 'px', width: W * k + 'px', top: (q === 'cima' ? t : t + ZBAIXO * k) + 'px', height: (q === 'cima' ? ZCIMA : H - ZBAIXO) * k + 'px'});
+}
 for (const tela of [c, $('g')]){
 tela.onpointerdown = e => {
   if (!(foto || video) || rec || dedos.size > 1) return;
   if (e.isPrimary) dedos.clear();
   dedos.set(e.pointerId, {x: e.clientX, y: e.clientY});
   try { tela.setPointerCapture(e.pointerId); } catch (x) {}
-  if (dedos.size === 2 && ini){ ini.pinca = {d: abre2() || 1, zoom, w: alvo ? marcas[alvo].w : 0, e: ini.linha && !ini.mexeu || ini.linha ? lugar(est).e : 0, px, py}; return; }
+  if (dedos.size === 2 && ini){ ini.pinca = {d: abre2() || 1, a: gira2(), r: alvo && marcas[alvo].rot || 0, zoom, w: alvo ? marcas[alvo].w : 0, e: ini.linha && !ini.mexeu || ini.linha ? lugar(est).e : 0, px, py}; return; }
   const q = tela.getBoundingClientRect(), k = 1 / Math.min(q.width / W, q.height / H);   // px da tela -> px da imagem
   const y = (e.clientY - q.top - (q.height - H / k) / 2) * k, x = (e.clientX - q.left - (q.width - W / k) / 2) * k;
-  const perto = k => { const m = marcas[k], h = m.h0 * m.w / m.w0; return m.on && Math.abs(x - m.x) < Math.max(m.w / 2, 60) + 24 && Math.abs(y - m.y) < Math.max(h / 2, 34) + 10; };
+  const perto = k => { const m = marcas[k], h = m.h0 * m.w / m.w0, r = -(m.rot || 0), u = x - m.x, v = y - m.y, dx = u * Math.cos(r) - v * Math.sin(r), dy = u * Math.sin(r) + v * Math.cos(r); return m.on && Math.abs(dx) < Math.max(m.w / 2, 60) + 24 && Math.abs(dy) < Math.max(h / 2, 34) + 10; };   // texto girado: mede no sentido dele
   const naLinha = !can.on && pegouMarca(x, y), bm = !can.on && marcaDe(est).b, my0 = bm ? (bm[1] + bm[3]) / 2 : 0;
   let l = Object.keys(marcas).reverse().find(perto);
   const naLeg = !can.on && video && can.legenda && !l && y > LEGC.y0 && y < LEGC.y1;
@@ -1908,7 +2127,11 @@ tela.onpointermove = e => {
     if (dedos.size < 2) return;
     const f = abre2() / ini.pinca.d; mexe();
     if (ini.pinca.e){ const P = lugar(est); P.e = Math.max(ARTE[est] ? .6 : .7, Math.min(ARTE[est] ? 1.4 : est === 'classica' || est === 'fio' || est === 'quadro' ? 1.35 : 1.8, ini.pinca.e * f)); if (Math.abs(P.e - 1) < .05) P.e = 1; ini.sobre = true; carimbo(); return; }
-    if (alvo){ marcas[alvo].w = Math.max(90, Math.min(W, ini.pinca.w * f)); ini.sobre = true; carimbo(); }
+    if (alvo){
+      const tv = ehTx(alvo) && !can.on, m = marcas[alvo]; m.w = Math.max(90, Math.min(tv ? W * 1.5 : W, ini.pinca.w * f));
+      if (tv){ let r = ini.pinca.r + gira2() - ini.pinca.a; r = Math.atan2(Math.sin(r), Math.cos(r)); m.rot = Math.abs(r) < .07 ? 0 : r; }   // gira junto com os dedos; perto do reto, fica reto
+      ini.sobre = true; carimbo();
+    }
     else { zoom = Math.max(1, Math.min(4, ini.pinca.zoom * f)); px = ini.pinca.px * zoom / ini.pinca.zoom; py = ini.pinca.py * zoom / ini.pinca.zoom; if (video) quadro(); else desenha(false); }
     return;
   }
@@ -1919,7 +2142,10 @@ tela.onpointermove = e => {
   if (ini.logo){
     const m = marcas[ini.logo]; m.x = Math.max(0, Math.min(W, ini.lx + dx)); m.y = Math.max(0, Math.min(H, ini.ly + dy));
     if (Math.abs(m.x - W / 2) < 16) m.x = W / 2;                       // gruda no meio
-    dica(m.y < 250 ? 'Aqui seu nome no Instagram pode cobrir' : m.y > 1580 ? 'Aqui a barra de resposta pode cobrir' : '');
+    if (ehTx(ini.logo)){   // texto: conta a borda do texto (girado ou não), não o meio
+      const e = m.w / m.w0, r = m.rot || 0, h = Math.abs(m.w / 2 * Math.sin(r)) + Math.abs(m.h0 * e / 2 * Math.cos(r)), q = m.y - h < ZCIMA ? 'cima' : m.y + h > ZBAIXO ? 'baixo' : '';
+      dica(); zona(tela, q);
+    } else dica(m.y < 250 ? 'Aqui seu nome no Instagram pode cobrir' : m.y > 1580 ? 'Aqui a barra de resposta pode cobrir' : '');
     ini.sobre = true; carimbo();
   } else if (ini.leg){
     can.leg.y = Math.round(Math.max(330, Math.min(1700, ini.gy + dy))); if (Math.abs(can.leg.y - 1490) < 24) can.leg.y = 1490;
@@ -1934,8 +2160,8 @@ tela.onpointermove = e => {
 tela.onpointerup = tela.onpointercancel = e => {
   dedos.delete(e.pointerId);
   if (!ini || dedos.size) return;                                     // espera o último dedo sair
-  const {linha, logo, sobre, pinca, mexeu, leg} = ini; ini = null; dica(); if (leg && mexeu) marcaLeg();
-  if (!mexeu){ if (logo === 'dupla' && !pinca && e.type === 'pointerup') troca(); if (ehTx(logo) && !pinca && e.type === 'pointerup') abreTx(logo); return; }
+  const {linha, logo, sobre, pinca, mexeu, leg} = ini; ini = null; dica(); zona(tela, ''); if (leg && mexeu) marcaLeg();
+  if (!mexeu){ if (logo === 'dupla' && !pinca && e.type === 'pointerup') troca(); if (ehTx(logo) && !pinca && e.type === 'pointerup') abreTx(logo); if (!logo && !linha && !leg && !pinca && !can.on && e.type === 'pointerup') abreTx(); return; }
   if (pinca && alvo === 'dupla' && outra){ pronto(); return; }
   pronto(sobre || (!pinca && (linha || !!logo)));
 };
