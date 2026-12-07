@@ -61,7 +61,14 @@ button:focus-visible,label:focus-within{outline:2px solid #0a84ff;outline-offset
 #canais{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column}
 #canais button{flex:1;border:0;display:grid;place-items:center;cursor:pointer;padding:0}
 #canais canvas{height:auto;max-height:none;aspect-ratio:auto;border-radius:0;background:none;touch-action:auto}
-#irMichel{background:#000}#irMDD{background:#fd4434;align-content:center;gap:18px}#kitDica{font:600 15px/1.3 -apple-system,system-ui,sans-serif;color:#212121;padding:0 24px;text-align:center}
+#irMichel{background:#000}#irMDD{background:#fd4434;align-content:center;gap:18px}#irWBC{background:#1b252f}
+.wbc .b,.wbc .mold{font-family:"Helvetica Neue",Helvetica,-apple-system,sans-serif;font-weight:500;letter-spacing:.01em}
+.wbc .b{border-radius:999px}
+.wbc .b[aria-pressed=true],.wbc .b.post{background:#fea6e9;color:#1b252f}
+.wbc .mold[aria-pressed=true] canvas{box-shadow:0 0 0 2px #000,0 0 0 4px #fea6e9}
+.wbc #cSimb{background:#1b252f}
+.wbc #rotVazio{background:#fbedd8;color:#1b252f;font:500 22px "Helvetica Neue",Helvetica,sans-serif;border-radius:999px;padding:14px 30px;transform:translate(-50%,-50%)}
+.wbc .poeM,.wbc #txM{display:none!important}#kitDica{font:600 15px/1.3 -apple-system,system-ui,sans-serif;color:#212121;padding:0 24px;text-align:center}
 #cMichel{width:54vw;max-width:300px}#cMDD{width:88vw;max-width:500px}
 #tvTx{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px 16px}#tvTx>.linha{width:100%;max-width:520px;flex-wrap:nowrap}#tvTx>.linha:first-child{justify-content:space-between}#tvTx>.linha:first-child .b{flex:0 0 auto;padding:0 20px}#txF .b{flex:1}#txF #txM{flex:0 0 auto;order:9}#txC{width:auto;flex:none;gap:6px}#txC .cor{flex:0 0 34px;position:relative}#tvTx>.linha .b{padding:0 12px}#tvTx{overflow-y:auto}#txI{display:flex;align-items:center;gap:6px}#txI>button,#txCorW{flex:none;width:38px;height:38px;border:0;border-radius:19px;padding:0;background:rgba(255,255,255,.14);color:#fff;font:600 16px -apple-system,system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;position:relative}#txCorW{background:none}#txCorW label.cor{flex:none;width:38px;height:38px}#txCorW .cor i{width:24px;height:24px;box-shadow:0 0 0 2px #fff}#txR{position:absolute;top:-7px;right:-9px;width:22px;height:22px;border:0;border-radius:11px;padding:0;background:#fff;color:#111;font:700 13px/22px -apple-system,sans-serif;cursor:pointer}#txEf span{font:900 21px Georgia,serif;line-height:1}#txDq span{font:700 15px -apple-system,system-ui,sans-serif;padding:0 3px;background:linear-gradient(transparent 52%,var(--c,#f7b62b) 52%,var(--c,#f7b62b) 92%,transparent 92%)}#txDq[aria-pressed=true]{background:#fff;color:#111}
 #tvTx.tvtx{background:rgba(0,0,0,.6);-webkit-backdrop-filter:none;backdrop-filter:none;overflow:hidden;gap:0;padding:max(10px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));bottom:auto;height:100%;justify-content:flex-start}#tvTx.tvtx.teclado{padding-bottom:6px}#tvTx.tvtx>#txTop{max-width:none;padding:0 10px;gap:6px;flex:none}#tvTx.tvtx>#txTop>.b{flex:none;min-height:38px;border-radius:19px;padding:0 13px;font-size:15px;background:rgba(255,255,255,.14)}#tvTx.tvtx>#txTop>.post{background:#fff;color:#111}
@@ -163,7 +170,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
   <label class="cor" id="outra" style="--c:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)"><i></i><input type="color" id="livre" value="#ffffff" aria-label="Outra cor"></label>
 </div>
 <div class="linha rola" id="tvMold" hidden></div>
-<div class="linha rola" id="tvPecas" hidden><button class="b" data-peca="legenda" aria-pressed="false" hidden>Legendar</button><button class="b" data-peca="livre" aria-pressed="false">Texto</button><button class="b" data-peca="nome" aria-pressed="false">Nome</button><button class="b" data-peca="link" aria-pressed="false">Link</button><button class="b" data-peca="black" aria-pressed="false">Black</button><button class="b" data-peca="abertura" aria-pressed="false" hidden>Abertura</button><button class="b" data-peca="textos">Textos</button></div>
+<div class="linha rola" id="tvPecas" hidden><button class="b" data-peca="legenda" aria-pressed="false" hidden>Legendar</button><button class="b" data-peca="livre" aria-pressed="false">Texto</button><button class="b" data-peca="nome" aria-pressed="false">Nome</button><button class="b" data-peca="link" aria-pressed="false">Link</button><button class="b" data-peca="black" aria-pressed="false">Black</button><button class="b" data-peca="abertura" aria-pressed="false" hidden>Abertura</button><button class="b" data-peca="textos">Textos</button><button class="b soWBC" data-peca="parceiro" aria-pressed="false" hidden>Logo do parceiro</button></div>
 <div class="linha" id="logos" hidden>
   <button class="b" id="faixaWeb" aria-pressed="false" hidden>Black</button>
   <button class="b" id="textoWeb" aria-pressed="false" hidden>Texto</button>
@@ -191,6 +198,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
 <div id="canais" role="dialog" aria-label="Escolha o canal" hidden>
   <button id="irMichel" aria-label="Michel TV"><canvas id="cMichel"></canvas></button>
   <button id="irMDD" aria-label="Manual de Donos"><canvas id="cMDD"></canvas><span id="kitDica" hidden>Abra pelo link do Manual de Donos</span></button>
+  <button id="irWBC" aria-label="Wellness Builders Club"><canvas id="cWBC"></canvas></button>
 </div>
 <div id="tvTx" role="dialog" aria-label="Texto" hidden>
   <div class="linha" id="txTop"><button class="b" id="txX">Cancelar</button><span class="tvso" id="txI"><button id="txK" aria-label="Maiúsculas e minúsculas">Aa</button><button id="txEf" aria-label="Efeito"><span>A</span></button><span id="txCorW"><label class="cor" id="txCorL" aria-label="Cor do texto"><i></i><input type="color" id="txCor" value="#f7b62b"></label><button id="txR" aria-label="Voltar à cor do modelo" hidden>↺</button></span><button id="txDq" aria-label="Destacar palavras" aria-pressed="false"><span>ab</span></button></span><button class="b post" id="txP">Pronto</button></div>
@@ -302,13 +310,13 @@ function escrTxt(x, s, a, y, k){
 const BLACK = ['# Na Black', 'Compre um, leve dois | Seu sócio entra grátis', 'MBA de Donos | Bônus: +10 mentorias ao vivo', 'Imersão de Implementação de IA | Bônus', 'Coleção de Donos física | Bônus: edição 2027', '# Tudo do Manual', 'Mentoria ao vivo | Toda terça, às 19h', '+50 manuais | De negócios e de IA', '+30 sistemas de IA | Prontos para usar', 'IA de Donos | Seus diretores de IA', '+80h gravadas | De conteúdo', '+7 mil donos | Na comunidade', 'Marketplace | Negócios entre donos', 'App do Manual | Até no modo avião', 'Garantia | 1 ano + 7 dias'];
 // Cada item acha a própria imagem pela palavra. As imagens também vêm de dentro do app; sem elas a faixa vai só com texto.
 const FOTOS = [[/leve dois|sócio|2 por 1/i, 'dois'], [/\bMBA\b/i, 'mba'], [/imersão/i, 'imersao'], [/coleção|físic/i, 'colecao'], [/mentoria/i, 'mentoria'], [/manuais/i, 'manuais'], [/sistemas/i, 'sistemas'], [/IA de donos|diretor/i, 'ia'], [/grava|80h/i, 'gravado'], [/comunidade|7 mil/i, 'comunidade'], [/\bapp\b|aplicativo/i, 'app']], fotos = {};
-const can = {on: false, pronto: false, moldura: 'limpa', cor: 'salmao', nome: false, abertura: false, legenda: false, link: false, black: false, livre: false, fundo: 'chumbo',
+const can = {on: false, pronto: false, marca: '', moldura: 'limpa', cor: 'salmao', nome: false, abertura: false, legenda: false, link: false, black: false, livre: false, fundo: 'chumbo',
   txt: {nome: 'Michel Cohen', cargo: 'Manual de Donos', black: BLACK.join('\n')}, leg: {blocos: [], pos: 'baixo', tam: 'p'}, lum: null};
 try { can.fundo = localStorage.getItem('tvFundo') || 'chumbo'; } catch (e) {}
 try { Object.assign(can.txt, JSON.parse(localStorage.getItem('tvTextos') || '{}')); delete can.txt.livre; delete can.txt.link; delete can.txt.frase; Object.assign(can.leg, JSON.parse(localStorage.getItem('tvLeg') || '{}'), {blocos: []}); } catch (e) {}
 const MOLDURAS = {limpa: 'Limpa', lombada: 'Lombada', reticula: 'Retícula'};
 const tema = () => TEMAS[can.cor] || TEMAS.salmao;
-const janela = () => null;                                  // a imagem é sempre a tela inteira
+const janela = () => can.marca === 'wbc' && JANW[can.moldura] || null;   // no MDD a imagem é sempre a tela inteira; na WBC o Cartão tem janela
 const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
 const limpa = w => w.replace(/[*.,;:…]+$/g, '').replace(/^[*"“]+|[*"”]+$/g, '');
 
@@ -443,7 +451,7 @@ function linhasTx(x, s){
   const o = []; for (const p of s.split('\n')){ let l = ''; for (const w of p.trim().split(/\s+/)){ const n = l ? l + ' ' + w : w; if (l && mede(x, n) > 880){ o.push(l); l = w; } else l = n; } o.push(l); } return o;
 }
 function acertaTx(x, t){
-  const m = marcas[t.k]; x.font = TXF[t.f][1](PXT); const id = t.s + t.f + can.pronto; m.on = can.on || !KIT;
+  const m = marcas[t.k]; x.font = TXF[t.f][1](PXT); const id = t.s + t.f + can.pronto + can.marca; m.on = can.on || !KIT;
   if (m.id !== id){ const e = m.id ? m.w / m.w0 : 1; t.l = linhasTx(x, t.s); t.lw = t.l.map(q => mede(x, q)); m.w0 = Math.max(60, ...t.lw) + TXLADO * 2; m.h0 = t.l.length * PXT * TXF[t.f][2] + TXALTO * 2; m.w = !m.id && /^M[*✱]$/.test(t.s) ? 300 : Math.min(W, m.w0 * e); m.id = id; }
   return m;
 }
@@ -452,8 +460,8 @@ function pintaTx(x, t){
   const m = acertaTx(x, t); if (!m.on) return; const e = m.w / m.w0, lh = PXT * TXF[t.f][2], [cor, sobre] = TXC[t.c];
   x.translate(m.x - m.w / 2, m.y - m.h0 * e / 2); x.scale(e, e); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fontKerning = 'normal';
   const cap = x.measureText('H').actualBoundingBoxAscent, a = i => t.al === 'l' ? TXLADO : (m.w0 - t.lw[i]) / 2;
-  if (t.b){ x.fillStyle = cor; t.l.forEach((q, i) => { if (!q) return; x.beginPath(); x.roundRect(a(i) - 22, TXALTO + i * lh - 7, t.lw[i] + 44, lh + 14, 10); x.fill(); }); x.fillStyle = sobre; }
-  else { x.fillStyle = cor; x.shadowColor = t.c === 'bege' ? 'rgba(0,0,0,.5)' : t.c === 'salmao' ? 'rgba(0,0,0,.28)' : 'rgba(255,241,223,.4)'; x.shadowBlur = 26; }
+  if (t.b){ x.fillStyle = cor; t.l.forEach((q, i) => { if (!q) return; x.beginPath(); x.roundRect(a(i) - 22, TXALTO + i * lh - 7, t.lw[i] + 44, lh + 14, ehWBC() ? (lh + 14) / 2 : 10); x.fill(); }); x.fillStyle = sobre; }
+  else { x.fillStyle = cor; x.shadowColor = t.c === 'bege' || t.c === 'offwhite' ? 'rgba(0,0,0,.5)' : t.c === 'salmao' || t.c === 'rosa' ? 'rgba(0,0,0,.28)' : 'rgba(255,241,223,.4)'; x.shadowBlur = 26; }
   t.l.forEach((q, i) => { if (q) escr(x, q, a(i), TXALTO + i * lh + (lh + cap) / 2, .046); });
 }
 function pintaLivre(x){ for (const t of TX){ if (txE && txE.k === t.k && !can.on) continue; x.save(); pintaTx(x, t); x.restore(); } }
@@ -556,8 +564,143 @@ function pintaTxTV(x, t){
   return mx;
 }
 
+// ---------------------------------------------------------------- WELLNESS BUILDERS CLUB
+// Michel, 07/12: terceiro canal, minimalista e do universo da marca (manual da Flamma).
+// Azul, off-white e rosa; logotipo oficial; Instrument Serif (a serifada dos PPTs da WBC) e Helvetica Neue.
+const AZ = '#1b252f', RO = '#fea6e9', OF = '#fbedd8';
+const WLOGO = new Path2D(LOGOS.wbc[2]), WASS = new Path2D("M350.88,103.02l-95.61,209.67c-1.06,2.79-7.5,2.16-6.12-.91,47.73-105.43,98.22-214.11,97.24-213.5l-144,137.95c-3.96,2.19-8.38.83-7.35-2.2l26.23-77.13-85.21,105.38c-3.08,3.53-9.33,1.67-8.39-2.06l42.6-98.51c1.09-2.55,6.81-2.08,6.51,1.1l-37.19,85.52,76.71-94.41c7.84-10.65,16.21-11.47,14.97-4.56l-27.24,77.5,137.41-131.33c4.74-4.46,9.11-6.23,11.32-5.54,2.93.83.3,7.92-1.88,13.02Z M311.8,254.13c-13.48,2.44-1.06-19.4,8.23-35.29,1.41-2.83,7.91-1.73,5.81,1.19-.29.52-12.62,23.07-13.39,25.34-4.01,10.15,8.18.4,22.92-17.15,3.46-3.34,6.35-.09,4.88,2.27-8.15,10.93-20.54,21.91-28.45,23.64ZM326.83,202.78c1.73-3.11,6.55-1.32,6.07.43l-4.31,7.78c-1.18,1.84-6.64.61-5.58-2.18l3.83-6.03Z M348.18,248.29c-23.54,3.97-1.56-37.18,14.78-36.61,13.84.41,4.93,16.5-.97,14.59-2.18-.45-2.3-1.4-1.09-3,2.16-2.44,5.1-7.16,1.21-7.14-7.81-.22-23.52,29.04-15.2,27.74,16.52-3.55,33.97-21.93,34.26-22.45,1.27-1.13,3.01-1.35,4.87-.62,3.36,4.15-25.05,25.37-37.86,27.49Z M443.35,215.42c1.23,1.29-27,35.03-33.19,28.1-3.9-2.88,12.3-39.43,10.09-40.11-2.04-2.15-28.59,25.35-36.55,40.59-2.96,4.48-7.53,1.92-6.47-.86l46.68-83.11c1.63-3.82,8.14-2.72,6.13.91l-31.62,57.08c10.12-12.14,17.71-19.14,22.96-19.57,14.04-.82-8.38,39.65-5.51,40.01.79.62,16.2-14.36,21.47-22.99.83-1.8,4.66-2.28,6-.04Z M451.42,234.4c13.31-.97,38.44-28.53,41.55-26.27,1.17.82,1.66,1.96.71,2.8-6.93,6.67-28.72,27.05-42.04,28.02-40.31,2.73,18.27-61.89,24.58-37.37,1.88,9.16-17.12,20.99-30.48,24.38-1.83,5.05-.65,8.76,5.67,8.44ZM469.65,202.66c-1.68-4.85-15.6,8.02-21.98,18.96,4.37-1.76,24.14-10.31,21.98-18.96Z M520.87,155.14c17.4-35.49,36.69-70.02,40.48-76.29,2.04-3.39,7.47-2.4,6.12.91-.35.05-21.01,37.64-40.1,76.49-11.22,22.89-19.45,41.54-24.34,55.91-5.75,15.92-7.78,27.76-4.72,29.54,9.08,4.63,30.59-37.42,31.28-37.51,1.6-4.06,7.91-1.73,6.16,1.14-5.46,9.86-20.1,39.21-35.41,41.16-14.96,1.91-10.72-14.79-4.13-35.16,5.23-14.41,13.43-33.3,24.66-56.19Z M671.91,83.56c35.05-32.92,85.03-56.89,108.53-44.45,14.14,8.32,4.81,32.18-10.74,48.87-2.48,2.73-8.64,1.58-6.19-1.38,3.66-4.56,26.97-35.27,12.07-43.98-15.65-9.1-68.33,15.94-97.34,43.51-42.31,36.98-102,140.08-61.98,148.96,26.83,5.26,86.34-38.25,112.27-62.3,2.01-3.63,8.09-.31,5.55,1.95-23.17,23.45-76.74,60.9-107.7,64.85-66.45,8.47-8.09-110.61,45.52-156.03Z M761.38,183.56c-4.2,11.39-20.39,17.55-26.11,11.53-3.24-3.2-2.42-13.44,1.76-13.97-5.84-6.97,2.93-21.36,14.45-22.58,10.56-.38,13.49,11.54,11.36,19.77,3.36-1.39,7.35-3.35,12.27-6.39,3.9-2.67,6.94,1.77,4.28,3.07-6.22,3.93-12.21,6.86-18,8.56ZM740.93,184c-1.38,3.07-2.42,8.75,1.88,9.16,5.28-.19,9.06-3.81,11.01-7.92-5.57.71-10.62-.09-12.89-1.25ZM751.01,163.18c-4.52.58-8.64,7.13-9.17,11.3-1.39,5.72,5.9,7.45,14.19,5.9,1.62-6.71.29-17.15-5.02-17.2Z M839.27,164.96c1.23,1.29-27,35.03-33.19,28.1-3.9-2.88,12.3-39.43,10.09-40.11-2.04-2.15-28.59,25.35-36.55,40.59-2.96,4.48-7.53,1.92-6.47-.86l46.68-83.11c1.63-3.83,8.14-2.73,6.13.91l-31.62,57.08c10.12-12.14,17.71-19.14,22.96-19.57,14.04-.82-8.38,39.65-5.51,40.01.79.63,16.2-14.36,21.46-22.99.83-1.8,4.66-2.28,6.01-.04Z M847.35,183.94c13.31-.97,38.44-28.53,41.55-26.27,1.16.82,1.66,1.96.71,2.8-6.93,6.67-28.73,27.05-42.04,28.03-40.31,2.73,18.28-61.89,24.58-37.37,1.87,9.16-17.12,20.99-30.48,24.38-1.83,5.05-.65,8.76,5.67,8.44ZM865.58,152.2c-1.68-4.85-15.6,8.02-21.98,18.96,4.37-1.76,24.14-10.31,21.98-18.96Z M899.77,151.46s-1.09,2.55-1.77,5.53l-.94,3.74c2.51-2.49,6.2-6.82,9.89-11.15,7.96-9.69,15.05-17.83,20.65-12.76,2.83,2.77-4.12,23.19-6.4,30.23-1,3.26,8.95-7.41,16.46-15.12.57-1.04,3.27-2.11,5.1-1.61,4.54,2.31-17.82,21.08-23.26,22.74-7.1,2.59-4.06-9.61-1.57-17.88,1.2-4.5,2.94-10.26,3.59-13.48-.33-2.61-17.24,20.04-21.09,23.18-6.76,5.2-10.88.66-9.09-7.52,1.45-10.8,10.68-10.53,8.44-5.9Z M877.48,227.03c17.24-2.92,25.63.11,6.87,3.7-229.22,35.73-328.31,49.81-545.93,76.09-23.63,3.01-22.66-1.93-8.48-3.74,3.15-.4,293.28-35.69,547.53-76.06Z"), WASSW = 1080.0, WASSH = 350.25;
+const ins = px => `400 ${px}px "Instrument Serif", Georgia, serif`, hel = (px, p = 500) => `${p} ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+const ehWBC = () => can.marca === 'wbc';
+const prontaMarca = () => can.on && (ehWBC() || can.pronto);
+// desenha um caminho pela largura: a = esquerda, y = topo
+function caminho(x, p, w0, h0, a, y, w, cor){ const k = w / w0; x.save(); x.fillStyle = cor; x.translate(a, y); x.scale(k, k); x.fill(p); x.restore(); return h0 * k; }
+const logoW = (x, a, y, w, cor) => caminho(x, WLOGO, 700, 117.81, a, y, w, cor);
+const altoW = w => w * 117.81 / 700;
+const tintaW = (a, y, w, h) => tinta(a, y, w, h) === BEG ? OF : AZ;
+function soltaW(x, cor, f){ x.save(); x.fillStyle = cor; x.shadowColor = cor === AZ ? 'rgba(251,237,216,.35)' : 'rgba(0,0,0,.42)'; x.shadowBlur = 24; f(); x.restore(); }
+// Retícula de pontos do manual, só na beirada da tela.
+const pontosProntos = {};
+function pontosW(x, cor){
+  if (!pontosProntos[cor]){
+    const t = document.createElement('canvas'); t.width = W; t.height = H; const z = t.getContext('2d'), p = 14, alto = 560; z.fillStyle = cor;
+    for (let cy = H - p / 2, r = 0; cy > H - alto; cy -= p, r++) for (let cx = p / 2 + (r % 2) * p / 2; cx < W; cx += p){
+      const f = Math.pow(1 - (H - cy) / alto, 2.1); if (f < .05) continue;
+      z.beginPath(); z.arc(cx, cy, p * .5 * f, 0, Math.PI * 2); z.fill();
+    }
+    pontosProntos[cor] = t;
+  }
+  x.drawImage(pontosProntos[cor], 0, 0);
+}
+// O logo do parceiro (ex.: Natural Tech) entra numa cor só, como marca d'água.
+const parceiroCor = {};
+function parceiroW(cor){
+  const m = marcas.meu; if (!m.img) return null; const id = cor + (m.img.src || '').length + m.w0;
+  if (parceiroCor.id !== id){ const t = document.createElement('canvas'), e = Math.min(1, 900 / Math.max(m.w0, m.h0)); t.width = Math.max(1, Math.round(m.w0 * e)); t.height = Math.max(1, Math.round(m.h0 * e)); const z = t.getContext('2d'); z.drawImage(m.img, 0, 0, t.width, t.height); z.globalCompositeOperation = 'source-in'; z.fillStyle = cor; z.fillRect(0, 0, t.width, t.height); parceiroCor.id = id; parceiroCor.c = t; }
+  return parceiroCor.c;
+}
+// Onde fica a imagem em cada moldura (null = tela inteira).
+const JANW = {cartao: {x: 40, y: 40, w: 1000, h: 1540, r: 34}};
+// Seta do manual: bolinha rosa com a seta dentro.
+function setaW(x, cx, cy, r, cor, fundo){ x.save(); x.fillStyle = fundo; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); x.strokeStyle = cor; x.lineWidth = r * .16; x.lineCap = x.lineJoin = 'round'; const k = r * .38;
+  x.beginPath(); x.moveTo(cx - k, cy + k); x.lineTo(cx + k, cy - k); x.moveTo(cx - k * .35, cy - k); x.lineTo(cx + k, cy - k); x.lineTo(cx + k, cy + k * .35); x.stroke(); x.restore(); }
+// Pílula do manual: off-white, letra azul, com a seta rosa na frente.
+function pilulaW(x, s, a, y, px, seta){
+  x.save(); x.font = hel(px); const w = x.measureText(s).width, h = px * 1.9, r = h / 2, ps = seta ? h + px * .3 : 0;
+  if (seta) setaW(x, a + r, y + r, r, AZ, RO);
+  x.fillStyle = OF; x.beginPath(); x.roundRect(a + ps, y, w + px * 1.5, h, r); x.fill();
+  x.fillStyle = AZ; x.textBaseline = 'middle'; x.fillText(s, a + ps + px * .75, y + h / 2 + px * .04); x.restore(); return ps + w + px * 1.5;
+}
+function legendaW(x, t, teto, cx){
+  const b = falaDeAgora(t); if (!b) return; const L = can.leg, s = b.ps.map(p => p.w).join(' ').replace(/[.,;:…]+$/, '');
+  x.save(); const E = escLeg(), px = cabeTxt(x, s, hel, 40 * E, 860), w = x.measureText(s).width, k = ease((t - b.ini + .08) / .14), h = Math.round(px * 1.9), lw = w + px * 1.6, a = cx - lw / 2;
+  const y = L.pos === 'cima' ? 220 : L.pos === 'meio' ? 960 - h / 2 : Math.min(1600, teto || 1600) - h;
+  x.globalAlpha = k; x.fillStyle = OF; x.beginPath(); x.roundRect(a, y + (1 - k) * 10, lw, h, h / 2); x.fill();
+  x.fillStyle = AZ; x.font = hel(px); x.textBaseline = 'middle'; x.fillText(s, a + px * .8, y + h / 2 + px * .04 + (1 - k) * 10); x.restore();
+}
+function pintaWBC(x, t){
+  const C = tema(), fala = can.legenda && can.leg.blocos.length && t != null, m = MOLDURAS[can.moldura] ? can.moldura : 'limpa', hora = hm(); x.save(); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fontKerning = 'normal';
+  let pe = 1590, ex = 64, cx = W / 2;
+  // rodapé: logotipo pequeno e a hora, na cor que aparece em cima da imagem
+  const rodape = (a, b, y) => { const lw = 262, c1 = tintaW(a, y - 10, lw, 60), c2 = tintaW(b - 180, y - 10, 180, 60); soltaW(x, c1, () => logoW(x, a, y, lw, c1)); x.save(); x.textAlign = 'right'; x.font = hel(30, 400); soltaW(x, c2, () => x.fillText(hora, b, y + altoW(lw) - 3)); x.restore(); };
+  if (m === 'limpa') rodape(64, W - 64, 1680);
+  if (m === 'pontos'){ pontosW(x, C.d === AZ ? RO : C.d); const lw = 340, y = 1650; soltaW(x, OF, () => { logoW(x, (W - lw) / 2, y, lw, OF); x.textAlign = 'center'; x.font = hel(26, 400); x.fillText(hora, W / 2, y + altoW(lw) + 50); }); pe = 1520; }
+  if (m === 'cartao'){
+    const J = JANW.cartao; fora(x, C.f, () => x.roundRect(J.x, J.y, J.w, J.h, J.r));
+    const lw = 900; logoW(x, (W - lw) / 2, J.y + J.h + (H - J.y - J.h - altoW(lw)) / 2 - 4, lw, C.t);
+    pe = J.y + J.h - 50; ex = 88;
+  }
+  if (m === 'faixa'){
+    const l = 132; x.fillStyle = C.f; x.fillRect(0, 0, l, H); const lw = 620, lh = altoW(lw);
+    emPe(x, l / 2, 1460 - lw / 2, () => logoW(x, -lw / 2, -lh / 2 + 4, lw, C.t)); emPe(x, l / 2, 200, () => { x.font = hel(26, 400); x.textAlign = 'center'; x.fillStyle = C.t; x.fillText(hora, 0, 9); });
+    ex = 176; cx = W / 2 + l / 2; pe = 1700;
+  }
+  if (m === 'evento'){
+    // marca d'água do evento: WBC · Fitfeed · parceiro, numa linha, numa cor só
+    const y = 1712, hh = 52, wW = 700 * hh / 117.81, fh = 32, wF = 2000 * fh / 443, img = parceiroW('#fff'), ph = 58;
+    let wP = 0; if (img) wP = Math.min(250, img.width * ph / img.height);
+    const gap = 40, itens = [wW, wF].concat(img ? [wP] : []), tot = itens.reduce((s, v) => s + v, 0) + gap * 2 * (itens.length - 1); let a = (W - tot) / 2;
+    const cor = tintaW(a, y - 20, tot, 70), pc = img ? parceiroW(cor) : null;
+    soltaW(x, cor, () => {
+      logoW(x, a, y, wW, cor); a += wW + gap; x.fillRect(a - 1, y - 4, 2, hh + 8); a += gap;
+      caminho(x, marcas.fit.p, 2000, 443, a, y + (hh - fh) / 2 + 2, wF, cor); a += wF;
+      if (pc){ a += gap; x.fillRect(a - 1, y - 4, 2, hh + 8); a += gap; const h2 = wP * pc.height / pc.width; x.drawImage(pc, a, y + hh / 2 - h2 / 2, wP, h2); }
+    });
+    pe = 1640;
+  }
+  let teto = null;
+  if (can.link){
+    const lw = 620, lh = 136, y = pe - lh; x.beginPath(); x.roundRect(cx - lw / 2, y, lw, lh, lh / 2); x.lineWidth = 6; x.strokeStyle = m === 'cartao' || m === 'faixa' ? tintaW(cx - lw / 2, y, lw, lh) : C.d === AZ ? AZ : RO; x.stroke();
+    pe = y - 44; teto = pe;
+  }
+  // Nome: Instrument grande (ou a assinatura do Michel, em rosa) e o cargo numa pílula com a seta.
+  if (can.nome && can.txt.nome.trim() && (t == null || t < 4.2)){
+    const n = can.txt.nome.trim(), cg = can.txt.cargo.trim(), ass = /^michel cohen$/i.test(n), sai = t == null ? 1 : 1 - ease((t - 3.7) / .4), k = t == null ? 1 : Math.min(ease((t - .35) / .4), sai), r = t == null ? 1 : ease((t - .7) / .45);
+    const pc = 36, ph = pc * 1.9, yb = fala ? 330 + (ass ? 150 : 100) : pe - (cg ? ph + 26 : 0); x.save(); x.globalAlpha = k;
+    if (ass){ const aw = 470, ah = aw * WASSH / WASSW; x.save(); x.beginPath(); x.rect(ex - 20, yb - ah - 20, (aw + 40) * r, ah + 40); x.clip(); caminho(x, WASS, WASSW, WASSH, ex - 6, yb - ah + (1 - k) * 14, aw, RO); x.restore(); }
+    else { const px = cabeTxt(x, n, ins, 112, W - ex * 2 - 40), cor = tintaW(ex, yb - 120, 700, 140); soltaW(x, cor, () => { x.font = ins(px); x.fillText(n, ex, yb - 14 + (1 - k) * 14); }); }
+    if (cg){ x.globalAlpha = k * r; pilulaW(x, cg, ex, yb + 12, pc, true); }
+    x.restore(); if (!fala) pe = yb - (ass ? 470 * WASSH / WASSW : 112) - 40;
+  }
+  legendaW(x, t, teto, cx);
+  pintaLivre(x);
+  // Abertura: o azul com o logotipo, e um círculo de pontos rosa abre a imagem.
+  if (can.abertura && t != null && t < 1.75){
+    const z = ABRE.getContext('2d'); z.setTransform(1, 0, 0, 1, 0, 0); z.globalCompositeOperation = 'source-over'; z.clearRect(0, 0, W, H); z.fillStyle = C.f; z.fillRect(0, 0, W, H);
+    const lw = 640, p = ease(t / .45), s = Math.max(0, (t - .8) / .95); z.globalAlpha = p * (1 - Math.min(1, s * 3)); logoW(z, (W - lw) / 2, 960 - altoW(lw) / 2 + (1 - p) * 30, lw, C.t); z.globalAlpha = 1;
+    if (s > 0){ const R = Math.pow(s, 2.2) * 1150; z.globalCompositeOperation = 'destination-out'; z.beginPath(); z.arc(W / 2, H / 2, R, 0, Math.PI * 2); z.fill(); z.globalCompositeOperation = 'source-over';
+      z.fillStyle = C.d === AZ ? RO : C.d; for (let i = 0; i < 3; i++){ const rr = R + 18 + i * 20, n = Math.max(12, Math.round(rr * 2 * Math.PI / 20)), d = 5.5 - i * 1.6; for (let j = 0; j < n; j++){ const a = j / n * Math.PI * 2; z.beginPath(); z.arc(W / 2 + Math.cos(a) * rr, H / 2 + Math.sin(a) * rr, d, 0, Math.PI * 2); z.fill(); } } }
+    x.drawImage(ABRE, 0, 0);
+  }
+  x.restore();
+}
+// Cada canal com as suas molduras, cores e letras. A troca é feita no lugar, para o resto do app não mudar.
+const MARCA = {
+  mdd: {MOLD: {...MOLDURAS}, TEMAS: {...TEMAS}, TXF: {...TXF}, TXC: {...TXC}},
+  wbc: {MOLD: {limpa: 'Limpa', pontos: 'Pontos', cartao: 'Cartão', faixa: 'Faixa', evento: 'Evento'},
+    TEMAS: {azul: {f: AZ, t: OF, d: RO, dt: AZ, nome: 'Azul'}, rosa: {f: RO, t: AZ, d: AZ, dt: OF, nome: 'Rosa'}, offwhite: {f: OF, t: AZ, d: RO, dt: AZ, nome: 'Off-white'}},
+    TXF: {inst: ['Instrument', ins, 1], helv: ['Helvetica', px => hel(px, 500), 1.15]},
+    TXC: {offwhite: [OF, AZ, 'Off-white'], rosa: [RO, AZ, 'Rosa'], azul: [AZ, OF, 'Azul']}}
+};
+const TXTM = can.txt, TXTW = {nome: 'Michel Cohen', cargo: 'Founder', black: ''};
+try { Object.assign(TXTW, JSON.parse(localStorage.getItem('tvTextosW') || '{}')); } catch (e) {}
+const corMarca = {mdd: can.cor, wbc: 'azul'}; try { corMarca.wbc = localStorage.getItem('tvCorW') || 'azul'; } catch (e) {}
+function poeMarca(mk){
+  const b = MARCA[mk === 'wbc' ? 'wbc' : 'mdd'], igual = (o, n) => { for (const k in o) delete o[k]; Object.assign(o, n); };
+  if (can.marca) corMarca[can.marca] = can.cor; can.marca = mk === 'wbc' ? 'wbc' : 'mdd';
+  igual(MOLDURAS, b.MOLD); igual(TEMAS, b.TEMAS); igual(TXF, b.TXF); igual(TXC, b.TXC);
+  can.txt = ehWBC() ? TXTW : TXTM; can.cor = TEMAS[corMarca[can.marca]] ? corMarca[can.marca] : Object.keys(TEMAS)[0]; if (!MOLDURAS[can.moldura]) can.moldura = 'limpa';
+  if (!TXF[txU.f]) txU.f = Object.keys(TXF)[0]; if (!TXC[txU.c]) txU.c = Object.keys(TXC)[0];
+  if (ehWBC()) can.black = false; document.querySelectorAll('.soWBC').forEach(e => e.hidden = !ehWBC()); document.querySelectorAll('.soApp').forEach(e => e.hidden = !KIT && !ehWBC());
+  $('tx-cargo').closest('label').firstChild.textContent = ehWBC() ? 'Na pílula' : 'Embaixo do nome';
+  $('tvMold').textContent = ''; document.querySelectorAll('#tvPecas [data-tcor]').forEach(e => e.remove());
+  for (const k in MOLDURAS){ const e = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('span'); e.className = 'mold'; e.dataset.mold = k; c.width = 108; c.height = 192; n.textContent = MOLDURAS[k]; e.append(c, n); $('tvMold').append(e); }
+  const cs = $('tvPecas'), pr = cs.firstChild;
+  for (const k in TEMAS){ const e = document.createElement('button'); e.className = 'cor'; e.dataset.tcor = k; e.setAttribute('aria-label', TEMAS[k].nome); e.style.setProperty('--c', TEMAS[k].f); e.append(document.createElement('i')); cs.insertBefore(e, pr); }
+}
+
 // Pinta tudo que vai por cima da imagem. t = segundos do vídeo (null = foto, tudo parado no lugar).
 function pintaTV(x, t){
+  if (ehWBC()) return pintaWBC(x, t);
   const C = tema(), fala = can.legenda && can.leg.blocos.length && t != null, m = MOLDURAS[can.moldura] ? can.moldura : 'limpa', hora = hm(); x.save(); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fontKerning = 'normal';
   let pe = 1600; const hL = 30, wL = larguraLogo(hL);
   const rodape = (a, b) => { const y = 1668, c1 = tinta(a, y - 10, wL, 60), c2 = tinta(b - 200, y - 10, 200, 60); solta(x, c1, () => logoMDD(x, a, y, hL, c1)); x.save(); x.textAlign = 'right'; x.font = gre(40); solta(x, c2, () => x.fillText(hora, b, y + 29)); x.restore(); };
@@ -1743,7 +1886,7 @@ $('maisLogo').onclick = () => escolhe('fLogo');
 // O logo dele fica guardado no celular.
 function carregaLogo(u, poeJa){
   const i = new Image();
-  i.onload = () => { const m = marcas.meu; m.img = i; m.w0 = i.naturalWidth || 400; m.h0 = i.naturalHeight || 400; document.querySelector('[data-logo=meu]').hidden = false; if (poeJa && (foto || video)){ poe('meu'); selo(); pronto(true); } };
+  i.onload = () => { const m = marcas.meu; m.img = i; m.w0 = i.naturalWidth || 400; m.h0 = i.naturalHeight || 400; document.querySelector('[data-logo=meu]').hidden = false; if (poeJa && ehWBC() && can.on){ parceiroCor.id = null; mudaMoldura('evento'); dica('Logo do parceiro na moldura Evento'); setTimeout(() => { if (!ini) dica(); }, 1800); return; } if (poeJa && (foto || video)){ poe('meu'); selo(); pronto(true); } tvMarca(); };
   i.onerror = () => { if (poeJa) aviso('Não consegui abrir esse logo. Use um PNG com fundo transparente.'); };
   i.src = u;
 }
@@ -1778,18 +1921,18 @@ function mudaMoldura(k){
 }
 const pecaMuda = () => { tvMarca(); if (foto || video) pronto(); else ensaio(); clearTimeout(pecaMuda.t); pecaMuda.t = setTimeout(miniaturas, 120); };
 // Antes de gravar: a moldura escolhida, montada, com o lugar da imagem vazio.
-function ensaio(){ if (!can.on || !can.pronto) return; const x = $('cSimb').getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); x.fillStyle = '#3f3f3f'; x.fillRect(0, 0, W, H); x.drawImage(pintada(), 0, 0); }
+function ensaio(){ if (!prontaMarca()) return; const x = $('cSimb').getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); x.fillStyle = '#3f3f3f'; x.fillRect(0, 0, W, H); x.drawImage(pintada(), 0, 0); }
 function tvMarca(){
   marcaLegM();
   document.querySelectorAll('[data-mold]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mold === can.moldura));
   document.querySelectorAll('[data-tcor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tcor === can.cor));
-  document.querySelectorAll('[data-peca]').forEach(b => { const k = b.dataset.peca; b.setAttribute('aria-pressed', k === 'livre' ? TX.length > 0 : !!(can[k] && (k === 'abertura' || k === 'legenda' || k === 'link' || can.txt[k].trim()))); });
+  document.querySelectorAll('[data-peca]').forEach(b => { const k = b.dataset.peca; b.setAttribute('aria-pressed', k === 'parceiro' ? !!marcas.meu.img : k === 'livre' ? TX.length > 0 : !!(can[k] && (k === 'abertura' || k === 'legenda' || k === 'link' || can.txt[k].trim()))); });
   document.querySelector('[data-peca=abertura]').hidden = !video; document.querySelector('[data-peca=legenda]').hidden = !video;
 }
 // Miniatura de cada moldura com a própria imagem dele.
 function cadaMoldura(f){ const a = can.moldura; try { for (const k in MOLDURAS){ can.moldura = k; f(k); } } finally { can.moldura = a; } }
 function miniaturas(){
-  if (!can.on || !can.pronto) return; if (!(foto || video)) ensaio();
+  if (!prontaMarca()) return; if (!(foto || video)) ensaio();
   const src = foto || video, guarda = [px, py, zoom];
   cadaMoldura(k => {
     const t = document.querySelector(`[data-mold=${k}] canvas`), x = t.getContext('2d'); px = py = 0; zoom = 1; const b = src && caixa();
@@ -1809,22 +1952,26 @@ function capasNativas(){
 }
 function setCanal(mdd){
   if (rec) return;
-  can.on = !!mdd && can.pronto; document.body.classList.toggle('mdd', can.on); $('canais').hidden = true; zeraTx();
+  const wbc = mdd === 'wbc'; if (mdd) poeMarca(wbc ? 'wbc' : 'mdd');
+  can.on = wbc || (!!mdd && can.pronto); document.body.classList.toggle('mdd', can.on); document.body.classList.toggle('wbc', can.on && wbc); $('canais').hidden = true; zeraTx();
+  try { localStorage.setItem('tvCanal', can.on ? can.marca : ''); } catch (e) {}
+  if (wbc) document.fonts.load(ins(60)).then(() => { if (!can.on || !ehWBC()) return; if (foto || video) pronto(true); else ensaio(); miniaturas(); });
   alvo = null; for (const k in marcas) if (k !== 'dupla') marcas[k].on = false; selo();
   if (can.on){ cam = false; if (fx === 'pb' || fx === 'filme') fx = 'grao'; if (horizontal){ horizontal = false; } }
   px = py = 0; zoom = 1; $('rec').setAttribute('aria-pressed', cam); $('cabe').setAttribute('aria-pressed', horizontal);
   document.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fx === fx));
   $('rotVazio').textContent = can.on ? 'Gravar' : 'Tirar foto'; $('camera').textContent = can.on ? 'Câmera' : 'Foto'; $('filmar').hidden = can.on && !!nativo;
-  document.title = can.on ? 'Manual de Donos' : 'Michel TV'; $('postar').style.background = '';
+  document.title = can.on ? (ehWBC() ? 'Wellness Builders Club' : 'Manual de Donos') : 'Michel TV'; $('postar').style.background = '';
   if (outra){ const d = marcas.dupla; Object.assign(d, can.on ? mapa2(d.x, d.y, d.w, null, janela()) : {}); d.on = true; }
   linhasUI(!!(foto || video)); tvMarca(); if (!can.on) ensaioTV(); if (foto || video) pronto();
 }
 $('tvMold').onclick = e => { const b = e.target.closest('[data-mold]'); if (b && !rec){ mudaMoldura(b.dataset.mold); b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); } };
 $('tvPecas').onclick = e => {
   if (rec) return;
-  const c = e.target.closest('[data-tcor]'); if (c){ can.cor = c.dataset.tcor; return pecaMuda(); }
+  const c = e.target.closest('[data-tcor]'); if (c){ can.cor = c.dataset.tcor; if (ehWBC()) try { localStorage.setItem('tvCorW', can.cor); } catch (e) {} return pecaMuda(); }
   const p = e.target.closest('[data-peca]'); if (!p) return; const k = p.dataset.peca;
   if (k === 'textos') return abreTextos();
+  if (k === 'parceiro') return escolhe('fLogo');
   if (k === 'livre') return foto || video ? abreTx() : aviso('Abra uma foto ou um vídeo primeiro.');
   if (k === 'legenda') return pedeLegenda();
   can[k] = !can[k]; if (can[k] && can.txt[k] !== undefined && !can.txt[k].trim()) return abreTextos(k);
@@ -1956,22 +2103,20 @@ $('txOk').onclick = () => {
   for (const k in can.txt){ const v = $('tx-' + k).value.trim(); if (v && v !== can.txt[k] && can[k] !== undefined) can[k] = true; can.txt[k] = v; }
   for (const k of ['nome', 'black']) if (!can.txt[k]) can[k] = false;
   if (can.txt.cargo && can.txt.nome && document.activeElement === $('tx-cargo')) can.nome = true;
-  try { localStorage.setItem('tvTextos', JSON.stringify(can.txt)); } catch (e) {}
+  try { localStorage.setItem(ehWBC() ? 'tvTextosW' : 'tvTextos', JSON.stringify(can.txt)); } catch (e) {}
   if (document.activeElement) document.activeElement.blur(); $('tvTextos').hidden = true; pecaMuda(); $('faixaWeb').setAttribute('aria-pressed', can.black); if (faixaWeb()) fotosWeb().then(() => { if (foto || video) pronto(true); });
 };
 $('faixaWeb').hidden = true; document.querySelector('[data-peca=black]').hidden = true; $('tx-black').closest('label').hidden = true;
 $('faixaWeb').onclick = async () => { if (rec || !(foto || video)) return; can.black = !can.black; $('faixaWeb').setAttribute('aria-pressed', can.black); pronto(true); if (can.black){ await fotosWeb(); if (can.black && (foto || video)) pronto(true); } };
-if (KIT){
-  for (const k in MOLDURAS){ const b = document.createElement('button'), t = document.createElement('canvas'), s = document.createElement('span'); b.className = 'mold'; b.dataset.mold = k; t.width = 108; t.height = 192; s.textContent = MOLDURAS[k]; b.append(t, s); $('tvMold').append(b); }
-  const cs = $('tvPecas'), pr = cs.firstChild;
-  for (const k in TEMAS){ const b = document.createElement('button'); b.className = 'cor'; b.dataset.tcor = k; b.setAttribute('aria-label', TEMAS[k].nome); b.style.setProperty('--c', TEMAS[k].f); b.append(document.createElement('i')); cs.insertBefore(b, pr); }
-}
+poeMarca('mdd');
 {
   const pinta = (id, w, h, f) => { const t = $(id); t.width = w; t.height = h; const x = t.getContext('2d'); f(x); };
   $('canal').hidden = false; $('canais').hidden = false; $('canal').onclick = () => { if (!rec) $('canais').hidden = false; };
   pinta('cMichel', 760, 100, x => { const d = escreve('MICHEL ✱ TV'), k = 700 / d.w; x.fillStyle = '#fff'; x.setTransform(k, 0, 0, k, 30, 84); x.fill(d.p); });
   $('irMichel').onclick = () => setCanal(false); $('irMDD').onclick = () => { if (can.pronto) setCanal(true); else if (!KIT) abreLink(); };
   pinta('cMDD', 1000, 160, x => logoMDD(x, (1000 - larguraLogo(70)) / 2, 45, 70, '#212121'));
+  pinta('cWBC', 1000, 200, x => logoW(x, 150, 100 - altoW(700) / 2, 700, OF));
+  $('irWBC').onclick = () => setCanal('wbc');
   if (KIT) ligaKit().then(() => { $('cSimb').width = 540; $('cSimb').height = 960; }).catch(() => { try { localStorage.removeItem('mddKit'); } catch (e) {} kitDica('Não abriu. Feche e abra o link de novo.'); });
   else abreLink();
   function kitDica(t){ $('kitDica').hidden = false; $('kitDica').textContent = t; }
