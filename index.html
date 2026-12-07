@@ -75,7 +75,7 @@ body.escreve #abas,body.escreve #painel,body.escreve #barra,body.escreve #captur
 #tvTextos .b{flex:none;margin-top:6px}
 #tvLeg{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#0c0c0c;border-radius:20px 20px 0 0;display:flex;flex-direction:column;gap:10px;padding:16px 14px max(16px,env(safe-area-inset-bottom))}
 #tvLeg textarea{height:24vh;font:17px/1.5 -apple-system,sans-serif;padding:12px 14px;border-radius:12px;border:0;background:#222;color:#fff;resize:none}
-#tvLeg p{margin:0;font-size:13px;color:#a8a8a8}#legPrev{display:block;width:100%;height:auto;max-width:100%;max-height:none;aspect-ratio:1080/300;border-radius:12px;background:#000;flex:none}#legCor{max-width:none;justify-content:flex-start;gap:8px;flex-wrap:nowrap}#legCor .cor{flex:none;width:40px;height:40px}#legCor .cor i{width:28px;height:28px;box-shadow:0 0 0 1px #555}#legCor .cor[aria-pressed=true] i{box-shadow:0 0 0 2px #0c0c0c,0 0 0 4px #fff}#legCor .livre i{background:conic-gradient(#e63a2a,#f7b62b,#3fbf5f,#2f7fe0,#9b4fe0,#e63a2a)}#legCor .livre[aria-pressed=true] i{background:var(--c)}#legEst .b{white-space:nowrap}#tvLeg .b{min-height:42px;font-size:14px}
+#tvLeg p{margin:0;font-size:13px;color:#a8a8a8}#legTam{max-width:none;gap:12px;font:600 14px -apple-system,system-ui,sans-serif;min-height:44px}#legEsc{flex:1;min-width:0;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}#legEsc::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,30%),#4a4a4a 0)}#legEsc::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-11.5px}#legEscN{font:600 14px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;width:32px;text-align:right}#legPrev{display:block;width:100%;height:auto;max-width:100%;max-height:none;aspect-ratio:1080/300;border-radius:12px;background:#000;flex:none}#legCor{max-width:none;justify-content:flex-start;gap:8px;flex-wrap:nowrap}#legCor .cor{flex:none;width:40px;height:40px}#legCor .cor i{width:28px;height:28px;box-shadow:0 0 0 1px #555}#legCor .cor[aria-pressed=true] i{box-shadow:0 0 0 2px #0c0c0c,0 0 0 4px #fff}#legCor .livre i{background:conic-gradient(#e63a2a,#f7b62b,#3fbf5f,#2f7fe0,#9b4fe0,#e63a2a)}#legCor .livre[aria-pressed=true] i{background:var(--c)}#legEst .b{white-space:nowrap}#tvLeg .b{min-height:42px;font-size:14px}
 #dupla{position:fixed;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;align-items:center;gap:14px;padding:max(8px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))}
 #dupla .quadro{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;container-type:size}
 #dupla .moldura{position:relative;height:min(100cqh,177.78cqw);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#141414}
@@ -209,7 +209,7 @@ body:not(.mdd) #rotVazio{position:absolute;left:50%;top:50%;transform:translate(
 <div id="tvLeg" role="dialog" aria-label="Legenda" hidden>
   <canvas id="legPrev" width="1080" height="300" aria-label="Prévia da legenda"></canvas>
   
-  <div class="linha" id="legTam"><button class="b" data-tam="p">Pequena</button><button class="b" data-tam="m">Média</button><button class="b" data-tam="g">Grande</button></div>
+  <div class="linha" id="legTam"><span>Tamanho</span><input type="range" id="legEsc" min="40" max="160" step="1" value="74" aria-label="Tamanho da legenda"><output id="legEscN">74</output></div>
   <div class="rola" id="legEst"></div>
   <div class="linha" id="legCor" role="group" aria-label="Cor da legenda"></div>
   <textarea id="legTxt" spellcheck="true" aria-label="Texto da legenda" placeholder="Escreva o que é falado"></textarea>
@@ -391,9 +391,11 @@ function falaDeAgora(t){
   const i = L.blocos.findIndex((b, i) => t >= b.ini - .08 && t < (L.blocos[i + 1] ? Math.min(L.blocos[i + 1].ini - .08, b.fim + .7) : b.fim + .5)); return i < 0 ? null : L.blocos[i];
 }
 const TAMLEG = {p: .74, m: .87, g: 1};
+// Michel, 07/12: tamanho livre na régua (40 a 160); quem nunca mexeu fica no tamanho antigo
+const escLeg = () => can.leg.esc >= .4 && can.leg.esc <= 1.6 ? can.leg.esc : (TAMLEG[can.leg.tam] || 1);
 function legenda(x, t, teto, cx){
   const b = falaDeAgora(t); if (!b) return; const L = can.leg, s = b.ps.map(p => p.w).join(' ').replace(/[.,;:…]+$/, '');
-  x.save(); x.textAlign = 'left'; const E = TAMLEG[L.tam] || 1, px = cabeTxt(x, s, ser, 48 * E, 880), w = mede(x, s), k = ease((t - b.ini + .08) / .14), h = Math.round(74 * E), lw = w + Math.round(48 * E), a = cx - lw / 2;
+  x.save(); x.textAlign = 'left'; const E = escLeg(), px = cabeTxt(x, s, ser, 48 * E, 880), w = mede(x, s), k = ease((t - b.ini + .08) / .14), h = Math.round(74 * E), lw = w + Math.round(48 * E), a = cx - lw / 2;
   const y = L.pos === 'cima' ? 220 : L.pos === 'meio' ? 960 - h / 2 : Math.min(1610, teto || 1610) - h;
   x.globalAlpha = k; x.fillStyle = CHU; x.beginPath(); x.roundRect(a, y, lw, h, 10); x.fill();
   x.globalAlpha = k; x.font = ser(px); x.fillStyle = BEG; escr(x, s, a + Math.round(24 * E), y + h / 2 + px * CAP * .47, .046); x.restore();
@@ -1501,7 +1503,7 @@ const LEGC = {y0: 0, y1: 0};   // onde a legenda está, para o dedo pegar
 function legendaM(x){
   const p = palavraDe(tempoV()); if (!p) return; UV.AG = p; let y = legY();
   if (can.leg.y == null){ const B = marcaDe(est).b; if (B[0] < 900 && B[2] > 180 && B[1] < y + 70 && B[3] > y - 170) y = B[1] - 90; }
-  const E = TAMLEG[can.leg.tam] || 1; UV.LEGE = E; UV.LEGCOR = /^#[0-9a-f]{6}$/i.test(can.leg.cor || '') ? can.leg.cor : null; LEGC.y0 = y - 260 * E; LEGC.y1 = y + 60 * E; x.save(); x.translate(540, y); x.scale(E, E); x.translate(-540, -1440); x.textAlign = 'left'; try { UV.LEG[LE].f(x, {ast: AE}, 0); } finally { x.restore(); }
+  const E = escLeg(); UV.LEGE = E; UV.LEGCOR = /^#[0-9a-f]{6}$/i.test(can.leg.cor || '') ? can.leg.cor : null; LEGC.y0 = y - 260 * E; LEGC.y1 = y + 60 * E; x.save(); x.translate(540, y); x.scale(E, E); x.translate(-540, -1440); x.textAlign = 'left'; try { UV.LEG[LE].f(x, {ast: AE}, 0); } finally { x.restore(); }
 }
 
 // Desenha e já deixa o arquivo pronto: o iPhone só abre o compartilhar se for no toque, sem espera.
@@ -1872,31 +1874,33 @@ function mandaPartes(u){ const p = 786432; for (let i = 0; i < u.length; i += p)
 const botaoLeg = s => { document.querySelector('[data-peca=legenda]').textContent = s; $('legM').textContent = s === 'Legendar' ? 'Legenda' : s; $('legM').setAttribute('aria-busy', /…$/.test(s)); };
 function marcaLegM(){ document.body.classList.toggle('vid', !!video); $('legM').hidden = !video || !nativo || can.on; $('legM').setAttribute('aria-pressed', !!can.legenda); }
 async function pedeLegenda(){
-  if (!video || rec || ouvindo) return;
-  if (can.leg.blocos.length){ can.legenda = true; return abreLegenda(); }
-  ouvindo = true; botaoLeg('Ouvindo…'); aviso(''); const minha = ouvindo = {};
+  if (!video || rec) return;
+  if (can.leg.blocos.length || ouvindo){ if (can.leg.blocos.length) can.legenda = true; return abreLegenda(); }
+  ouvindo = true; botaoLeg('Ouvindo…'); aviso(''); abreLegenda(); const minha = ouvindo = {};
   try { let som, nome = 'voz.wav'; try { som = await somDe(arqVideo); } catch (e) { som = new Uint8Array(await arqVideo.arrayBuffer()); nome = 'voz.mp4'; } if (ouvindo !== minha) return; vozes = achaVozes(nome === 'voz.wav' && som, video.duration); if (!nativo) return nome === 'voz.wav' ? ouveWeb(som, minha) : escreveLeg('Não achei som nesse vídeo. Escreva a legenda.'); mandaPartes(som); nativo.postMessage({acao: 'legenda', nome}); aviso('Ouvindo a fala do vídeo. Leva uns segundos.'); setTimeout(() => { if (ouvindo === minha) legFalhou('Demorou demais para ouvir. Escreva a legenda.'); }, arqVideo && arqVideo.story ? 300000 : 120000); }
   catch (e) { legFalhou('Não consegui ouvir o som desse vídeo.'); }
 }
 function legFalhou(t){ if (!ouvindo) return; if (video) return escreveLeg(t); ouvindo = false; botaoLeg('Legendar'); aviso(t); }
 function escreveLeg(t){ ouvindo = false; botaoLeg('Legendar'); if (!vozes.length) vozes = achaVozes(null, video.duration); abreLegenda(); aviso(t || ''); }
 function chegouLegenda(ps){
-  if (!ouvindo) return; ouvindo = false; botaoLeg('Legendar'); aviso(''); if (!ps.length) return can.on && video ? escreveLeg('Não ouvi fala nesse vídeo.') : aviso('Não ouvi fala nesse vídeo.');
+  if (!ouvindo) return; ouvindo = false; botaoLeg('Legendar'); aviso(''); if (!ps.length) return video ? escreveLeg('Não ouvi fala nesse vídeo. Escreva a legenda no quadro.') : aviso('Não ouvi fala nesse vídeo.');
   can.leg.blocos = montaBlocos(ps.map(([w, ini, fim]) => ({w, ini, fim}))); can.legenda = true; tvMarca(); pronto(); if (video){ video.currentTime = 0; video.play().catch(() => {}); } abreLegenda();
 }
-function abreLegenda(){ $('legTxt').value = textoLegenda(); marcaLeg(); $('tvLeg').hidden = false; tvMarca(); sobSuja = true; legPrevia(); }
+function abreLegenda(){ $('legTxt').placeholder = ouvindo ? 'Ouvindo a fala do vídeo… enquanto isso, escolha tamanho, letra e cor.' : 'Escreva o que é falado'; if (!(ouvindo && $('legTxt').value.trim())) $('legTxt').value = textoLegenda(); marcaLeg(); $('tvLeg').hidden = false; tvMarca(); sobSuja = true; legPrevia(); }
 // o painel cobre a legenda: no alto dele aparece a faixa do vídeo onde ela está, ao vivo (cor e letra na hora)
 let legPV = false;
 function legPrevia(){ if (legPV) return; legPV = true; const z = $('legPrev'), x = z.getContext('2d');
-  const passo = () => { if ($('tvLeg').hidden){ legPV = false; return; } const src = !$('g').hidden ? $('g') : $('c'), E = TAMLEG[can.leg.tam] || 1, y = (LEGC.y1 ? LEGC.y1 - 60 * E : legY()) - 40 * E;
+  const passo = () => { if ($('tvLeg').hidden){ legPV = false; return; } const src = !$('g').hidden ? $('g') : $('c'), E = escLeg(), y = (LEGC.y1 ? LEGC.y1 - 60 * E : legY()) - 40 * E;
     x.fillStyle = '#000'; x.fillRect(0, 0, 1080, 300); try { x.drawImage(src, 0, Math.max(0, Math.min(1620, Math.round(y - 150))), 1080, 300, 0, 0, 1080, 300); } catch (e) {} requestAnimationFrame(passo); };
   passo(); }
-function marcaLeg(){ document.querySelectorAll('[data-tam]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tam === can.leg.tam)); try { localStorage.setItem('tvLeg', JSON.stringify({tam: can.leg.tam, y: can.leg.y, cor: can.leg.cor || ''})); } catch (e) {} }
+function marcaLeg(){ const v = Math.round(escLeg() * 100), r = $('legEsc'); r.value = v; $('legEscN').value = v; r.style.setProperty('--p', (v - 40) / 1.2 + '%');
+  try { localStorage.setItem('tvLeg', JSON.stringify({tam: can.leg.tam, esc: can.leg.esc || 0, y: can.leg.y, cor: can.leg.cor || ''})); } catch (e) {} }
+$('legEsc').oninput = () => { can.leg.esc = +$('legEsc').value / 100; marcaLeg(); if (video) pronto(true); };
 function corLegUI(){ const v = /^#[0-9a-f]{6}$/i.test(can.leg.cor || '') ? can.leg.cor.toLowerCase() : '', pronta = LEGCORES.some(q => q[0] === v), l = $('legCor').querySelector('.livre');
   $('legCor').querySelectorAll('[data-lc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lc === v)); l.setAttribute('aria-pressed', !pronta); if (!pronta){ l.style.setProperty('--c', v); $('legCorL').value = v; } }
 $('tvLeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.tam) can.leg.tam = b.dataset.tam; else return; marcaLeg(); pronto(); };
 $('legOk').onclick = () => { if ($('legTxt').value.trim() !== textoLegenda().trim()) corrigeLegenda($('legTxt').value); can.legenda = can.leg.blocos.length > 0; fechaLeg(); };
-$('legTira').onclick = () => { can.legenda = false; fechaLeg(); };
+$('legTira').onclick = () => { can.legenda = false; if (ouvindo){ ouvindo = false; botaoLeg('Legendar'); aviso(''); } fechaLeg(); };
 function fechaLeg(){ if (document.activeElement) document.activeElement.blur(); $('tvLeg').hidden = true; tvMarca(); pronto(); }
 // Último campo em que ele escreveu: é lá que o M✱ entra, no lugar do cursor.
 let campo = null;
