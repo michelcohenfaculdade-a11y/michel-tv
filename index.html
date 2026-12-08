@@ -2186,7 +2186,7 @@ const txVale = () => {
     $('txK').textContent = k[1]; $('txK').setAttribute('aria-label', 'Maiúsculas e minúsculas: ' + k[2]);
     $('txEf').setAttribute('aria-label', 'Efeito: ' + TVEN[o.ef]);   // o "A" do botão mostra o efeito
     f.color = '#fff'; f.textShadow = o.ef === 'suave' ? '0 2px 5px rgba(0,0,0,.95)' : o.ef === 'volume' ? '1px 1px 0 #9a9a9a,2px 2px 0 #7a7a7a,3px 3px 0 #5a5a5a' : 'none'; f.webkitTextStroke = o.ef === 'contorno' ? '1.4px #fff' : '0'; if (o.ef === 'contorno') f.color = 'transparent';
-    $('txCorL').style.setProperty('--c', o.cor); $('txCor').value = o.cor; $('txR').hidden = !t.cor;
+    $('txCorL').style.setProperty('--c', o.cor); if (!txCorSel) if (!txCorSel) $('txCor').value = o.cor; $('txR').hidden = !t.cor;
     $('txC3L').style.setProperty('--c', o.c3); $('txC3').value = o.c3; $('txDq').style.setProperty('--c', o.c3);
     $('txDq').setAttribute('aria-pressed', $('tvTx').classList.contains('dq'));
     txSUI(); chipsTx(); return previaTx();
@@ -2201,6 +2201,38 @@ const txVale = () => {
 const txEv = e => Math.max(0, Math.min(1, Math.log(e / TXEMIN) / Math.log(TXEMAX / TXEMIN))), txVe = v => TXEMIN * (TXEMAX / TXEMIN) ** v;
 const txSUI = () => { const v = txEv(txE.e || 1); $('txS').lastChild.style.top = (1 - v) * 100 + '%'; $('txS').setAttribute('aria-valuenow', Math.round(v * 100)); };
 let txPisca = true;
+// Michel, 08/12: como no Story, tocar no texto põe o cursor ali; arrastar, segurar ou tocar duas vezes seleciona.
+// O mapa diz onde cada letra do campo cai no desenho, com a mesma quebra de linha do tvQuebra.
+function txMapa(x, o, s, lg){
+  const id = JSON.stringify([s, o.f, o.caixa, o.px, o.sp, [...o.dq], lg]), c = txMapa.c; if (c && c.id === id) return c;
+  const L = [], par = []; let ini = 0;
+  for (const p of s.split('\n')){
+    par.push(L.length); let lin = null;
+    for (const m of p.matchAll(/\S+/g)){
+      const w = {a: ini + m.index, b: ini + m.index + m[0].length}, n = lin ? lin.txt + ' ' + m[0] : m[0];
+      if (lin && tvLarg(x, o, n) > lg){ L.push(lin); lin = null; }
+      if (!lin) lin = {txt: m[0], ws: [{...w, off: 0}]}; else { lin.ws.push({...w, off: lin.txt.length + 1}); lin.txt = n; }
+    }
+    L.push(lin || {txt: '', ws: [], ini}); ini += p.length + 1;
+  }
+  const P = [];   // [índice no campo, linha, x desde o começo da linha]
+  L.forEach((l, li) => { if (!l.ws.length) return P.push([l.ini, li, 0]); for (const w of l.ws) for (let i = w.a; i <= w.b; i++) P.push([i, li, tvLarg(x, o, l.txt.slice(0, w.off + i - w.a))]); });
+  return txMapa.c = {id, L, P, par, esp: tvLarg(x, o, ' ')};
+}
+// onde fica o cursor de um índice do campo: linha e x
+function txOnde(M, s, i){
+  let r = null; for (const p of M.P){ if (p[0] <= i) r = p; else break; }
+  if (!r) return {li: 0, x: 0};
+  if (r[0] === i) return {li: r[1], x: r[2]};
+  if (s.slice(r[0], i).includes('\n')) return {li: M.par[s.slice(0, i).split('\n').length - 1] || 0, x: 0};
+  return {li: r[1], x: r[2] + M.esp};
+}
+// o índice do campo mais perto de um ponto da prévia (px do canvas)
+function txIndice(G, X, Y){
+  const {t, M, z} = G, n = M.L.length - 1, li = Math.max(0, Math.min(n, Math.round(((Y - G.my) / z + t.alto / 2 - t.cap / 2) / t.passo)));
+  let r = 0, d = Infinity; for (const p of M.P) if (p[1] === li){ const q = Math.abs(G.mx + (-(t.lw[li] || 0) / 2 + p[2]) * z - X); if (q < d){ d = q; r = p[0]; } }
+  return r;
+}
 function previaTx(){
   if (!txE || can.on || $('tvTx').hidden) return;
   const c = $('txV'), r = c.getBoundingClientRect(), dp = devicePixelRatio || 1, cw = Math.round(r.width * dp), ch = Math.round(r.height * dp); if (!cw || !ch) return;
@@ -2212,13 +2244,28 @@ function previaTx(){
   const m = acertaTxTV(x, t), e = Math.min(txE.e || 1, W * 1.5 / m.w0), lado = 58 * dp;
   let z = k * dp * e; z = Math.min(z, (cw - lado * 2) / m.w0, (ch - 24 * dp) / m.h0);      // não cabe: encolhe só na prévia
   const meio = R.height ? (R.top + R.height / 2 - r.top) * dp : ch * .46, mh = m.h0 * z / 2 + 12 * dp; m.y = Math.max(mh, Math.min(ch - mh, meio)); if (R.width) m.x = (R.left + R.width / 2 - r.left) * dp;   // no meio da foto
-  m.w = m.w0 * z; if (vazio) x.globalAlpha = .45; pintaTxTV(x, t); x.restore();
+  m.w = m.w0 * z;
+  const ativo = document.activeElement === a && !vazio, si = Math.min(a.selectionStart, a.selectionEnd), sf = Math.max(a.selectionStart, a.selectionEnd), M = vazio ? null : txMapa(x, tvEst(t), s, t.lg);
+  previaTx.geo = M ? {mx: m.x, my: m.y, z, t, M} : null; previaTx.alcas = null;
+  const yl = li => -t.alto / 2 + li * t.passo;   // topo da letra na linha li
+  if (ativo && sf > si){   // o trecho escolhido fica com um fundo azul, como no iPhone
+    const p = txOnde(M, s, si), q = txOnde(M, s, sf); x.save(); x.translate(m.x, m.y); x.scale(z, z); x.fillStyle = 'rgba(64,140,255,.42)';
+    for (let li = p.li; li <= q.li; li++){ const a0 = -(t.lw[li] || 0) / 2, x0 = li === p.li ? p.x : 0, x1 = li === q.li ? q.x : t.lw[li] || 0; if (x1 > x0) x.fillRect(a0 + x0, yl(li) - t.cap * .12, x1 - x0, t.cap * 1.3); }
+    x.restore();
+    const ponto = (o, li, baixo) => ({x: (m.x + (-(t.lw[li] || 0) / 2 + o.x) * z) / dp, y: (m.y + (yl(li) + (baixo ? t.cap * 1.18 : -t.cap * .12)) * z) / dp});
+    previaTx.alcas = [ponto(p, p.li, false), ponto(q, q.li, true)];
+  }
+  if (vazio) x.globalAlpha = .45; pintaTxTV(x, t); x.restore();
   previaTx.caixa = {x0: (m.x - m.w / 2) / dp - 24, x1: (m.x + m.w / 2) / dp + 24, y0: (m.y - m.h0 * z / 2) / dp - 24, y1: (m.y + m.h0 * z / 2) / dp + 24};
-  if (document.activeElement === a && txPisca){   // o cursor: onde ele está no texto
-    const o = tvEst(t), pre = vazio ? '' : s.slice(0, a.selectionStart), L = tvQuebra(x, o, pre, t.lg), i = Math.min(L.length - 1, t.l.length - 1);
-    let p = vazio ? 0 : tvLarg(x, o, L[L.length - 1]); if (/[^\S\n]$/.test(pre) && L[L.length - 1]) p += tvLarg(x, o, ' ');
+  if (previaTx.alcas){   // as duas alças: arrastar muda o começo ou o fim do trecho
+    x.save(); x.fillStyle = x.strokeStyle = '#408cff'; x.lineWidth = 2.4 * dp; const hh = t.cap * 1.3 * z;
+    previaTx.alcas.forEach((h, k) => { const X = h.x * dp, Y = h.y * dp, y0 = k ? Y - hh : Y; x.beginPath(); x.moveTo(X, y0); x.lineTo(X, y0 + hh); x.stroke(); x.beginPath(); x.arc(X, k ? Y + 5 * dp : Y - 5 * dp, 6 * dp, 0, Math.PI * 2); x.fill(); });
+    x.restore();
+  }
+  else if (document.activeElement === a && txPisca){   // o cursor: onde ele está no texto
+    const o = vazio ? {li: 0, x: 0} : txOnde(M, s, a.selectionStart), i = Math.min(o.li, t.l.length - 1);
     x.save(); x.translate(m.x, m.y); x.scale(z, z); x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 4;
-    const cx = -t.lw[i] / 2 + p, cy = -t.alto / 2 + t.cap + i * t.passo; x.fillRect(cx + 4 / z, cy - t.cap * 1.08, 2.6 * dp / z, t.cap * 1.28); x.restore();
+    const cx = -(t.lw[i] || 0) / 2 + o.x, cy = -t.alto / 2 + t.cap + i * t.passo; x.fillRect(cx + 4 / z, cy - t.cap * 1.08, 2.6 * dp / z, t.cap * 1.28); x.restore();
   }
   delete marcas._previa;
 }
@@ -2241,11 +2288,51 @@ $('txS').onpointermove = e => { if ($('txS').arr) txRegua(e); };
 $('txS').onpointerup = $('txS').onpointercancel = () => { $('txS').arr = false; };
 function txRegua(e){ const r = $('txS').getBoundingClientRect(); txE.e = txVe(Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height))); txSUI(); txMexeu(); }
 // tocar no texto volta a escrever; tocar fora dele termina (como no Instagram)
-$('txPal').onpointerdown = e => { if (!e.target.closest('#txS')) e.preventDefault(); };
-$('txPal').onclick = e => {
-  if (e.target.closest('#txS') || !txE) return; const b = previaTx.caixa, q = $('txPal').getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top;
-  if (!$('txA').value.trim() || (b && x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1)) txFoco(); else $('txP').click();
+// Michel, 08/12: como no Story. Um toque põe o cursor onde tocou; arrastar seleciona; segurar ou tocar duas vezes pega a palavra;
+// as alças azuis mudam o começo e o fim. Com um trecho escolhido, escrever troca o trecho; "ab" e a cor mudam só ele.
+let txToque = null, txUlt = {t: 0, i: -1}, txAvisou = false;
+const txPonto = e => { const G = previaTx.geo, c = $('txV').getBoundingClientRect(), dp = devicePixelRatio || 1; return G ? txIndice(G, (e.clientX - c.left) * dp, (e.clientY - c.top) * dp) : $('txA').value.length; };
+function txSel(i, j){
+  const a = $('txA'); if (document.activeElement !== a) a.focus();
+  try { a.setSelectionRange(Math.min(i, j), Math.max(i, j), j < i ? 'backward' : 'forward'); } catch (e) {}
+  if (i !== j && !txAvisou){ txAvisou = true; txAviso('Escreva para trocar o trecho'); }
+  txMexeu();
+}
+function txPalavra(i){
+  const s = $('txA').value;
+  for (const m of s.matchAll(/\S+/g)){
+    const a = m.index, b = a + m[0].length; if (i < a || i > b) continue;
+    const ini = m[0].match(/^[^\p{L}\p{N}]*/u)[0].length, fim = m[0].match(/[^\p{L}\p{N}]*$/u)[0].length;
+    return ini + fim < m[0].length ? txSel(a + ini, b - fim) : txSel(a, b);
+  }
+  txSel(i, i);
+}
+const txXY = e => { const q = $('txPal').getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
+$('txPal').onpointerdown = e => {
+  if (e.target.closest('#txS')) return; e.preventDefault(); if (!txE) return;
+  const a = $('txA'), b = previaTx.caixa, [x, y] = txXY(e), dentro = !a.value.trim() || !!(b && x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
+  let alca = -1; if (previaTx.alcas) previaTx.alcas.forEach((p, k) => { if (Math.hypot(p.x - x, p.y - y) < 30) alca = k; });
+  const T = txToque = {id: e.pointerId, x, y, dentro, alca, mexeu: false, i0: dentro ? txPonto(e) : 0, fixo: alca === 0 ? Math.max(a.selectionStart, a.selectionEnd) : Math.min(a.selectionStart, a.selectionEnd)};
+  try { $('txPal').setPointerCapture(e.pointerId); } catch (z) {}
+  if (dentro && alca < 0 && a.value.trim()) T.longo = setTimeout(() => { if (txToque === T && !T.mexeu){ T.mexeu = true; txPalavra(T.i0); } }, 450);
 };
+$('txPal').onpointermove = e => {
+  const T = txToque; if (!T || T.id !== e.pointerId) return; const [x, y] = txXY(e);
+  if (!T.mexeu && Math.hypot(x - T.x, y - T.y) < 8) return;
+  if (T.alca >= 0){ T.mexeu = true; return txSel(T.fixo, txPonto(e)); }
+  if (!T.dentro || !$('txA').value.trim()) return; clearTimeout(T.longo); T.mexeu = true; txSel(T.i0, txPonto(e));
+};
+$('txPal').onpointerup = e => {
+  const T = txToque; if (!T || T.id !== e.pointerId) return; txToque = null; clearTimeout(T.longo); if (T.mexeu) return;
+  if (!T.dentro && T.alca < 0) return $('txP').click();      // tocar fora termina, como no Instagram
+  if (!$('txA').value.trim()) return txFoco();
+  const i = T.i0, ag = performance.now();
+  if (ag - txUlt.t < 340 && Math.abs(i - txUlt.i) <= 2){ txUlt.t = 0; return txPalavra(i); }
+  txUlt = {t: ag, i}; txSel(i, i);
+};
+$('txPal').onpointercancel = () => { if (txToque) clearTimeout(txToque.longo); txToque = null; };
+// palavras do trecho escolhido (as chaves do destaque)
+const txTrecho = () => { const a = $('txA'), i = Math.min(a.selectionStart, a.selectionEnd), j = Math.max(a.selectionStart, a.selectionEnd); return j > i ? [...new Set((a.value.slice(i, j).match(/\S+/g) || []).map(txChave).filter(Boolean))] : []; };
 // o teclado do iPhone cobre a parte de baixo: o editor acompanha a área visível
 const txVV = () => {
   const d = $('tvTx'), v = window.visualViewport; if (d.hidden || can.on || !v){ d.style.top = d.style.height = ''; d.classList.remove('teclado'); return; }
@@ -2287,9 +2374,17 @@ $('txB').onclick = () => { txE.b = txE.b ? 0 : 1; txVale(); }; $('txL').onclick 
 $('txM').onclick = () => { $('txA').focus(); $('txA').setRangeText('M✱', $('txA').selectionStart, $('txA').selectionEnd, 'end'); };
 $('txK').onclick = () => { const i = TVK.findIndex(q => q[0] === tvEst(txE).caixa), q = TVK[(i + 1) % TVK.length]; txE.caixa = q[0]; txVale(); txAviso(q[2]); };
 $('txEf').onclick = () => { const M = TVM[txE.m], l = [...new Set([M.ef, 'volume', 'contorno'])], n = l[(l.indexOf(txE.ef || M.ef) + 1) % l.length]; txE.ef = n === M.ef ? 0 : n; txVale(); txAviso(TVEN[n]); };
-$('txDq').onclick = () => { const d = $('tvTx'), on = !d.classList.contains('dq'); d.classList.toggle('dq', on); txVale(); txAviso(on ? 'Toque nas palavras para destacar' : 'Destaque pronto'); };
-$('txCor').addEventListener('change', () => { if (txE && !can.on) txFoco(); });     // depois de escolher a cor, volta a escrever
-$('txCor').oninput = e => { const v = e.target.value.toLowerCase(); txE.cor = v === TVM[txE.m].cor ? '' : v; txVale(); };
+$('txDq').onclick = () => {
+  const w = txTrecho(); if (w.length && !can.on){ const tudo = w.every(k => txE.dq.includes(k)); txE.dq = tudo ? txE.dq.filter(k => !w.includes(k)) : [...new Set([...txE.dq, ...w])]; txVale(); return txAviso(tudo ? 'Destaque tirado' : 'Trecho destacado'); }
+  const d = $('tvTx'), on = !d.classList.contains('dq'); d.classList.toggle('dq', on); txVale(); txAviso(on ? 'Toque nas palavras para destacar' : 'Destaque pronto'); };
+let txCorSel = null;   // o trecho que estava escolhido quando a bolinha foi tocada
+$('txCorL').addEventListener('pointerdown', () => { const a = $('txA'), w = txTrecho(); txCorSel = w.length && !can.on ? [a.selectionStart, a.selectionEnd, w] : null; if (txCorSel) $('txCor').value = tvEst(txE).c3; });
+$('txCor').addEventListener('change', () => { if (!txE || can.on) return; const q = txCorSel; txCorSel = null; if (q) txSel(q[0], q[1]); else txFoco(); });     // depois de escolher a cor, volta a escrever
+$('txCor').oninput = e => {
+  const v = e.target.value.toLowerCase();
+  if (txCorSel){ txE.c3 = v; txE.dq = [...new Set([...txE.dq, ...txCorSel[2]])]; return txVale(); }   // trecho escolhido: só ele muda de cor
+  txE.cor = v === TVM[txE.m].cor ? '' : v; txVale();
+};
 $('txR').onclick = () => { txE.cor = ''; txVale(); };
 $('txC3').oninput = e => { txE.c3 = e.target.value.toLowerCase(); txVale(); };
 $('txDw').onclick = e => { const b = e.target.closest('[data-dq]'); if (!b) return; const k = b.dataset.dq, i = txE.dq.indexOf(k); if (i < 0) txE.dq.push(k); else txE.dq.splice(i, 1); txVale(); };
