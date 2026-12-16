@@ -2786,6 +2786,30 @@ function poeFita(s){
   }
   gl.uniform4f(U.fita, f.e, f.y, (W - f.e) * ease((s - .15) / .55), 0); gl.uniform4f(U.corF, ...corHex(f.cor), 1); gl.uniform2f(U.anda, andaFita(f, s), f.w);
 }
+// Vídeo HDR do iPhone (Michel, 16/12): alguns navegadores mandam o HDR direto para a placa sem converter a cor, e a pele sai lavada.
+// O desenho comum do navegador converte certo. Compara os dois uma vez por vídeo; se discordarem, a imagem passa pelo desenho comum.
+let corGL = null;
+function corLavada(src, sw, sh){
+  try {
+    const cw = 270, ch = Math.max(2, Math.round(270 * sh / sw)), c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(src, 0, 0, cw, ch); const d = x.getImageData(0, 0, cw, ch).data;
+    if (!corGL){ const k = document.createElement('canvas'); k.width = k.height = 1; const g2 = k.getContext('webgl2'); if (!g2) return false; corGL = {g2, t: g2.createTexture(), f: g2.createFramebuffer()}; }
+    const {g2, t, f} = corGL, p = new Uint8Array(4); let dif = 0, luz = 0, n = 0;
+    g2.bindTexture(g2.TEXTURE_2D, t); g2.texImage2D(g2.TEXTURE_2D, 0, g2.RGBA, g2.RGBA, g2.UNSIGNED_BYTE, src);
+    g2.bindFramebuffer(g2.FRAMEBUFFER, f); g2.framebufferTexture2D(g2.FRAMEBUFFER, g2.COLOR_ATTACHMENT0, g2.TEXTURE_2D, t, 0);
+    for (let j = 1; j < 16; j++) for (let i = 1; i < 9; i++){
+      const u = i / 9, v = j / 16, k = (Math.floor(v * ch) * cw + Math.floor(u * cw)) * 4; g2.readPixels(Math.floor(u * sw), Math.floor(v * sh), 1, 1, g2.RGBA, g2.UNSIGNED_BYTE, p);
+      for (let z = 0; z < 3; z++){ dif += Math.abs(p[z] - d[k + z]); luz += d[k + z]; } n += 3;
+    }
+    g2.bindFramebuffer(g2.FRAMEBUFFER, null); g2.texImage2D(g2.TEXTURE_2D, 0, g2.RGBA, 1, 1, 0, g2.RGBA, g2.UNSIGNED_BYTE, null);
+    return luz / n < 16 ? null : dif / n > 10;          // quadro quase preto: mede de novo no próximo
+  } catch (e) { return false; }
+}
+const lavC = document.createElement('canvas'), lavX = lavC.getContext('2d', {alpha: false});
+function pela2D(s, sw, sh, w, h){
+  const e = Math.min(1, Math.max(w / sw, h / sh)), a = Math.max(2, Math.round(sw * e)), b = Math.max(2, Math.round(sh * e));
+  if (lavC.width !== a || lavC.height !== b){ lavC.width = a; lavC.height = b; } lavX.imageSmoothingQuality = 'high'; lavX.drawImage(s, 0, 0, a, b); return lavC;
+}
 function quadro(fo, ts, gira){
   if (!video || !gl || (fo ? false : video.readyState < 2 || rec && rec.so)) return;
   const {x, y, w, h, Y, bh} = caixa(), s = fo ? ts : video.currentTime;
@@ -2800,7 +2824,9 @@ function quadro(fo, ts, gira){
   }
   poeFita(s);
   gl.activeTexture(gl.TEXTURE0);
-  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fo || video); } catch (e) { if (fo) throw e; return; }
+  let fonte = fo || video;
+  if (fonte instanceof HTMLVideoElement && fonte.videoWidth){ if (fonte.lavada == null) fonte.lavada = corLavada(fonte, fonte.videoWidth, fonte.videoHeight); if (fonte.lavada) fonte = pela2D(fonte, fonte.videoWidth, fonte.videoHeight, w, h); }
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fonte); } catch (e) { if (fo) throw e; return; }
   gl.uniform1i(U.gr, gira || 0); if (flash && seg) pedeLuz(video);
   gl.uniform4f(U.caixa, x, y, w, h); gl.uniform2f(U.faixa, Y, bh);
   gl.uniform2f(U.pulo, Math.floor(Math.random() * W), Math.floor(Math.random() * H));
@@ -3131,7 +3157,7 @@ async function prepara(){
         if (!fila.length){ if (acabou) break; await espera(); continue; }
         const q = fila.shift(), ts = plano.get(q.timestamp);
         try { if (ts){                                                 // o quadro vai direto para a placa, do mesmo jeito que na prévia: a cor sai igual
-          if (!pronto1){ pronto1 = true; gl.getError(); try { gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q); direto = gl.getError() === gl.NO_ERROR; } catch (e) { direto = false; } }
+          if (!pronto1){ pronto1 = true; gl.getError(); try { gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q); direto = gl.getError() === gl.NO_ERROR; } catch (e) { direto = false; } if (direto && (v.lavada || corLavada(q, q.displayWidth, q.displayHeight))) direto = false; }
           if (!direto){ const a = q.displayWidth, b = q.displayHeight, e = Math.min(1, Math.max(w / (tr ? b : a), h / (tr ? a : b))); tela.width = Math.max(2, Math.round(a * e)); tela.height = Math.max(2, Math.round(b * e)); tx.imageSmoothingQuality = 'high'; tx.drawImage(q, 0, 0, tela.width, tela.height); }
           fei++; for (const t of ts) await pinta(direto ? q : tela, t, t, T.gira);
         } } finally { q.close(); }
